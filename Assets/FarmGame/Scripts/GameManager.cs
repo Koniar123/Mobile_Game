@@ -30,14 +30,9 @@ namespace FarmGame
         float tickTimer, saveTimer;
         PlotState[] lastStates = Array.Empty<PlotState>();
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Boot()
-        {
-            if (Instance != null) return;
-            var go = new GameObject("FarmGame");
-            DontDestroyOnLoad(go);
-            go.AddComponent<GameManager>();
-        }
+        // Gra NIE uruchamia się sama w każdej scenie. Działa tylko tam, gdzie na scenie
+        // jest obiekt z tym komponentem (menu: FarmGame > Dodaj grę do otwartej sceny).
+        static void Spawn() => new GameObject("FarmGame").AddComponent<GameManager>();
 
         void Awake()
         {
@@ -234,7 +229,7 @@ namespace FarmGame
             if (ui != null) Destroy(ui.Root);
             Destroy(gameObject);
             Instance = null;
-            Boot();
+            Spawn();
         }
     }
 }

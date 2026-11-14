@@ -51,7 +51,7 @@ Assets/FarmGame/Scripts
 ├── Market/        IMarketService + LocalMarketService (rynek offline z botami)
 ├── Services/      powiadomienia (Android / edytor), monetyzacja (stub)
 ├── UI/            tymczasowy interfejs (Farma, Magazyn, Rynek, Sklep)
-└── GameManager.cs uruchamia się automatycznie i spina wszystko razem
+└── GameManager.cs spina wszystko razem (obiekt "FarmGame" na scenie)
 ```
 
 UI tylko wywołuje metody logiki i nasłuchuje zdarzenia `Changed`, więc grafiki można wymienić bez ruszania logiki gry.
@@ -85,7 +85,7 @@ Przed użyciem trzeba sprawdzić licencję każdego assetu (szczególnie pod ką
 
 ## Jak uruchomić
 
-1. Otwórz projekt w Unity 6000.6.7f1 i otwórz scenę `Assets/Scenes/SampleScene`.
-2. W oknie Game wybierz widok **Simulator** i dowolny telefon z Androidem.
-3. Wciśnij **Play**. Gra uruchamia się sama, nie trzeba niczego ustawiać na scenie.
+1. Otwórz projekt w Unity 6000.6.7f1.
+2. Z menu **FarmGame** wybierz „Utwórz osobną scenę gry (Farm)”, albo w dowolnej scenie „Dodaj grę do otwartej sceny” i zapisz scenę (Ctrl+S). Gra działa tylko w scenach, do których ją dodano.
+3. W oknie Game wybierz widok **Simulator** i dowolny telefon z Androidem, potem wciśnij **Play**.
 4. Przycisk **TEST** w górnym pasku przewija czas (+10 min, +1 h, +24 h) i pokazuje powiadomienia, które przyszłyby na telefon.

@@ -93,7 +93,6 @@ namespace FarmGame.UI
         {
             if (FindAnyObjectByType<EventSystem>() != null) return;
             var es = new GameObject("EventSystem", typeof(EventSystem));
-            DontDestroyOnLoad(es);
 #if ENABLE_INPUT_SYSTEM
             var module = es.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
             module.AssignDefaultActions();
