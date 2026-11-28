@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85fe12cac18e3fd43a07cf947a1e6b88, type: 3}
+  m_Name: Lily of the Valley
+  m_EditorClassIdentifier: Assembly-CSharp::FlowerData
+  id: Lily of the Valley
+  displayName: Lily of the Valley
+  description: 
+  category: 1
+  rarity: 2
+  isProtected: 1
+  daysToBloom: 6
+  harvestAmount: 2
+  seedPrice: 0
+  sellPrice: 45
+  icon: {fileID: 0}
+  growthStages: []
+  color: {r: 1, g: 1, b: 1, a: 1}
