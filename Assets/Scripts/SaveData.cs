@@ -35,5 +35,7 @@ public class SaveData
     public List<PlotSave> plots = new List<PlotSave>();
     public List<ItemStack> items = new List<ItemStack>();
     public List<string> atlas = new List<string>();   // znalezione gatunki
+    public int adsDay = -1;              // dzień, w którym liczymy obejrzane reklamy
+    public int adsWatched;               // ile reklam z nagrodą obejrzano tego dnia
     public long debugOffsetTicks;
 }
