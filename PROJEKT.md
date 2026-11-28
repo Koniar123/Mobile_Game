@@ -1,0 +1,61 @@
+# Flower Farm – opis projektu
+
+**Autor:** Kacper Koniarczyk
+**Silnik:** Unity 6.6 (6000.6.7f1), Universal Render Pipeline (szablon mobilny)
+**Platforma:** Android (pionowo, IL2CPP, ARM64)
+**Repozytorium:** https://github.com/Koniar123/Mobile_Game
+
+## Krótki opis
+
+Flower Farm to mobilna gra, w której prowadzi się własną farmę kwiatów. Na początku są to zwykłe kwiaty, które rosną w Polsce: stokrotka, mak polny, chaber, rumianek, mniszek, niezapominajka, wrzos, zawilec, konwalia i kaczeniec. Kwiaty są podzielone na kategorie: polne, leśne, wodne, miejskie, górskie, a później także tropikalne.
+
+Najważniejsza w grze jest **systematyczność**. Każdą roślinę trzeba podlewać codziennie, a ona rośnie tylko w dni, w które była podlana. Kwiat, który nie dostanie wody, traci „serca”, a w końcu usycha. Codzienna opieka buduje **serię dni (streak)**. Seria daje dzienną nagrodę i bonus do cen sprzedaży.
+
+Kwiaty i nasiona zdobywa się w stylu Pokémon GO. Gracz wybiera się na **wyprawę**: idzie w prawdziwe miejsce (las, łąka, okolice wody, park), a gra losuje szansę na znalezienie kwiatu z danego terenu. Tylko część kwiatów da się kupić w sklepie. Niektóre (konwalia, kaczeniec) są dostępne wyłącznie z wypraw.
+
+## Ekonomia i monetyzacja
+
+- Walutą gry są **płatki (petals)**. Gracz zdobywa je za codzienną opiekę (seria dni) i za sprzedaż zebranych kwiatów.
+- Za płatki kupuje się nasiona, nowe grządki i „zamrożenie serii”, które chroni serię, gdy gracz zapomni podlać kwiaty.
+- **Zakupy w aplikacji (IAP):** paczki płatków za prawdziwe pieniądze, 100 / 600 / 1300 płatków.
+- **Reklamy z nagrodą:** obejrzenie reklamy daje +20 płatków, maksymalnie 5 razy dziennie.
+- Płatków nie da się wymienić z powrotem na prawdziwe pieniądze (zgodnie z zasadami Google Play).
+
+## Stan projektu
+
+Zrobione:
+- logika farmy: sadzenie, codzienne podlewanie, zdrowie roślin, kwitnienie, zbiory,
+- seria dni opieki i zapis gry,
+- interfejs: farma, okno wyboru nasion, dolny pasek zakładek,
+- sklep: nasiona i zamrożenie serii za płatki,
+- IAP (paczki płatków) i reklamy z nagrodą,
+- skrypt budowania APK na Androida.
+
+Planowane:
+- wyprawy z GPS (pomiar przejścia, rozpoznawanie terenu, losowanie kwiatów),
+- magazyn i sprzedaż kwiatów,
+- rynek wymiany kwiatów,
+- atlas znalezionych gatunków,
+- powiadomienia przypominające o podlewaniu.
+
+## Lista assetów i pakietów
+
+| Asset / pakiet | Do czego służy | Link |
+|---|---|---|
+| Unity 6.6 (6000.6.7f1) | silnik gry | https://unity.com/releases/unity-6 |
+| Universal Render Pipeline 17.6 | renderowanie (szablon mobilny) | https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@latest |
+| Input System 1.20 | obsługa dotyku i kliknięć | https://docs.unity3d.com/Packages/com.unity.inputsystem@latest |
+| Unity UI (uGUI) 2.6 + TextMesh Pro | interfejs i teksty | https://docs.unity3d.com/Packages/com.unity.ugui@latest |
+| Unity In-App Purchasing 5.6 | zakupy w aplikacji (paczki płatków) | https://docs.unity.com/ugs/en-us/manual/iap/manual/overview |
+| Unity LevelPlay 9.6 | reklamy z nagrodą | https://docs.unity3d.com/Packages/com.unity.services.levelplay@latest |
+| Czcionka Lilita One (Google Fonts, licencja OFL) | czcionka interfejsu | https://fonts.google.com/specimen/Lilita+One |
+| Czcionka Liberation Sans (w TextMesh Pro, licencja OFL) | zapasowa czcionka | https://github.com/liberationfonts/liberation-fonts |
+
+Planowane do użycia:
+
+| Asset / pakiet | Do czego | Link |
+|---|---|---|
+| Unity Mobile Notifications | przypomnienia o podlewaniu | https://docs.unity3d.com/Packages/com.unity.mobile.notifications@latest |
+| OpenStreetMap (dane mapy, licencja ODbL) | rozpoznawanie terenu na wyprawach | https://www.openstreetmap.org/copyright |
+
+Dane kwiatów i cały kod gry są wykonane samodzielnie. Gra nie używa na razie gotowych grafik: kwiaty są wyświetlane jako kolorowe kształty, które rosną z każdym dniem podlewania.
