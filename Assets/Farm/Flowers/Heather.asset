@@ -14,14 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FlowerData
   id: Heather
   displayName: Heather
-  description: 
+  description: A low shrub covering mountain slopes and heaths with purple-pink flowers in late summer.
   category: 4
   rarity: 1
-  isProtected: 0
   daysToBloom: 5
   harvestAmount: 3
   seedPrice: 20
   sellPrice: 16
-  icon: {fileID: 0}
-  growthStages: []
-  color: {r: 1, g: 1, b: 1, a: 1}
+  icon: {fileID: 21300000, guid: 7f6f2a05d40f9284096eacd14a858a61, type: 3}
+  growthStages:
+  - {fileID: 21300000, guid: 4b9e0cbdbc0ae8e4799ea2824ad73fa1, type: 3}
+  - {fileID: 21300000, guid: fc591021d8a444642b104c915d792a55, type: 3}
+  - {fileID: 21300000, guid: 46ee9b867b46fbe4384908b56bf7153b, type: 3}
+  - {fileID: 21300000, guid: 85f25b98d6946e0449a1880b8ce518ef, type: 3}
+  - {fileID: 21300000, guid: cdc21ae301c701c44bfb959f998815ec, type: 3}
+  color: {r: 0.78431374, g: 0.41960785, b: 0.8392157, a: 1}

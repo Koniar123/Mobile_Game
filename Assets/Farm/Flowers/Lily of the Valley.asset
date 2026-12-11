@@ -14,14 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FlowerData
   id: Lily of the Valley
   displayName: Lily of the Valley
-  description: 
+  description: A very rare forest flower with tiny white bells and a beautiful scent. Protected in Poland!
   category: 1
   rarity: 2
-  isProtected: 1
   daysToBloom: 6
   harvestAmount: 2
   seedPrice: 0
   sellPrice: 45
-  icon: {fileID: 0}
-  growthStages: []
+  icon: {fileID: 21300000, guid: a2dbc6327d77a1a4390178071322ce0d, type: 3}
+  growthStages:
+  - {fileID: 21300000, guid: 76bd0d43268109a41b43468c0b0d2e23, type: 3}
+  - {fileID: 21300000, guid: 391cb219aa499ac44923326461730984, type: 3}
+  - {fileID: 21300000, guid: ac8cdd579451169458b154c235cac574, type: 3}
+  - {fileID: 21300000, guid: bc31c25ae4db78b47b3b49101250aa09, type: 3}
+  - {fileID: 21300000, guid: 0df31a19df1efb448b4389ef72b3a06b, type: 3}
   color: {r: 1, g: 1, b: 1, a: 1}

@@ -14,14 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FlowerData
   id: Daisy
   displayName: Daisy
-  description: 
+  description: A small, cheerful flower that grows on every lawn. Easy to grow - perfect for beginners.
   category: 3
   rarity: 0
-  isProtected: 0
   daysToBloom: 2
   harvestAmount: 3
   seedPrice: 5
   sellPrice: 4
-  icon: {fileID: 0}
-  growthStages: []
+  icon: {fileID: 21300000, guid: e2d4cb08dda2c2841ab89bbb13a581fb, type: 3}
+  growthStages:
+  - {fileID: 21300000, guid: bd646c32af57deb4a8582fc8e8840a14, type: 3}
+  - {fileID: 21300000, guid: ac166924314d8bd4d8eb6ba6ba88d55d, type: 3}
+  - {fileID: 21300000, guid: e6bbd5cce64151747bc1defb783b5035, type: 3}
+  - {fileID: 21300000, guid: aba0febe868f6234398f88b6f472652b, type: 3}
+  - {fileID: 21300000, guid: 734aa2221bc5bb74c8e1a06b8a3f87d6, type: 3}
   color: {r: 1, g: 1, b: 1, a: 1}

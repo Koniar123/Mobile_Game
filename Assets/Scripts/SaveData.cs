@@ -37,5 +37,11 @@ public class SaveData
     public List<string> atlas = new List<string>();   // znalezione gatunki
     public int adsDay = -1;              // dzień, w którym liczymy obejrzane reklamy
     public int adsWatched;               // ile reklam z nagrodą obejrzano tego dnia
+    public bool expeditionActive;        // czy trwa wyprawa
+    public float expeditionMeters;       // ile metrów przeszedłeś na tej wyprawie
+    public float expeditionNextFind;     // przy ilu metrach następne szukanie kwiatka
+    public int expeditionDay = -1;       // dzień, w którym liczymy wyprawy
+    public int expeditionsToday;         // ile wypraw rozpoczęto tego dnia
+    public List<string> expeditionFinds = new List<string>();
     public long debugOffsetTicks;
 }
