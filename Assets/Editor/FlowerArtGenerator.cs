@@ -8,7 +8,7 @@ using UnityEngine;
 // Menu: Farma > Generate flower art. Pliki trafiają do Assets/Farm/Art.
 public static class FlowerArtGenerator
 {
-    const int Size = 256;
+    static int Size = 256;
     const string OutDir = "Assets/Farm/Art";
 
     enum Shape { Radial, Bells, Spike }
@@ -78,6 +78,13 @@ public static class FlowerArtGenerator
                 paths.Add(Save(DrawStage(st, stage), $"{OutDir}/{baseName}_stage{stage}.png"));
         }
 
+        paths.Add(Save(DrawEmptySoil(), $"{OutDir}/EmptySoil.png"));
+
+        // Ikona aplikacji w większej rozdzielczości.
+        Size = 512;
+        string iconPath = Save(DrawAppIcon(), $"{OutDir}/AppIcon.png");
+        Size = 256;
+
         AssetDatabase.Refresh();
         foreach (var p in paths)
         {
@@ -101,6 +108,14 @@ public static class FlowerArtGenerator
             if (string.IsNullOrEmpty(f.description) && st.description != null) f.description = st.description;
             EditorUtility.SetDirty(f);
         }
+        var iconImp = (TextureImporter)AssetImporter.GetAtPath(iconPath);
+        iconImp.textureType = TextureImporterType.Default;
+        iconImp.mipmapEnabled = false;
+        iconImp.alphaIsTransparency = true;
+        iconImp.SaveAndReimport();
+        var iconTex = AssetDatabase.LoadAssetAtPath<Texture2D>(iconPath);
+        PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { iconTex }, IconKind.Any);
+
         AssetDatabase.SaveAssets();
         Debug.Log($"Flower art generated for {flowers.Count} flowers.");
     }
@@ -253,6 +268,37 @@ public static class FlowerArtGenerator
                 Spike(cv, st, c + new Vector2(0, -80), c + new Vector2(0, 95), 1.7f, true);
                 break;
         }
+        return cv.px;
+    }
+
+    // Pusta grządka: kopczyk ziemi z bruzdami i kamyczkami.
+    static Color[] DrawEmptySoil()
+    {
+        var cv = new Canvas();
+        var c = new Vector2(Size / 2f, 70);
+        cv.Draw(Ellipse(c, 112, 50, 0), Soil, 5f);
+        for (int i = -1; i <= 1; i++)
+            cv.Draw(Ellipse(c + new Vector2(0, i * 20), 78 - Mathf.Abs(i) * 18, 5, 0), SoilDark, 0f);
+        cv.Draw(Circle(c + new Vector2(-70, 12), 7), new Color32(0xA8, 0x9F, 0x94, 255), 3f);
+        cv.Draw(Circle(c + new Vector2(76, -10), 5), new Color32(0xA8, 0x9F, 0x94, 255), 3f);
+        cv.Draw(Circle(c + new Vector2(52, 26), 4), SoilDark, 0f);
+        cv.Draw(Circle(c + new Vector2(-40, -26), 4), SoilDark, 0f);
+        return cv.px;
+    }
+
+    // Ikona aplikacji: duża stokrotka na niebieskim tle.
+    static Color[] DrawAppIcon()
+    {
+        var cv = new Canvas();
+        float s = Size / 256f;
+        cv.Draw(p => -1000f, new Color32(0x3D, 0x9B, 0xFF, 255), 0f);
+        cv.Draw(Circle(new Vector2(Size * 0.5f, 160 * s), Size * 0.36f), new Color32(0x6F, 0xB9, 0xFF, 255), 0f);
+        cv.Draw(Ellipse(new Vector2(Size * 0.5f, 52 * s), 120 * s, 44 * s, 0), Soil, 6f * s);
+        cv.Draw(Segment(new Vector2(Size * 0.5f, 60 * s), new Vector2(Size * 0.5f, 160 * s), 7 * s), Stem, 5f * s);
+        cv.Draw(Ellipse(new Vector2(Size * 0.5f - 30 * s, 100 * s), 30 * s, 12 * s, 0.5f), Leaf, 5f * s);
+        cv.Draw(Ellipse(new Vector2(Size * 0.5f + 30 * s, 100 * s), 30 * s, 12 * s, -0.5f), Leaf, 5f * s);
+        var daisy = StyleFor("Daisy");
+        FlowerHead(cv, daisy, new Vector2(Size * 0.5f, 160 * s), 0.95f * s);
         return cv.px;
     }
 

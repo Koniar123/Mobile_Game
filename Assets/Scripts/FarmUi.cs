@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -28,6 +28,7 @@ public class FarmUI : MonoBehaviour
     [SerializeField] Button resetButton;
 
     readonly List<PlotView> plotViews = new List<PlotView>();
+    readonly Queue<string> toastQueue = new Queue<string>();
     float toastTimer;
     FarmManager farm;
 
@@ -48,6 +49,26 @@ public class FarmUI : MonoBehaviour
         toastPanel.SetActive(false);
         seedPicker.Close();
         Refresh();
+        ShowStartTips();
+    }
+
+    // Przy pierwszym uruchomieniu krótki samouczek, potem codziennie podpowiedź z rynku.
+    void ShowStartTips()
+    {
+        var d = farm.Data;
+        if (!d.tipsShown)
+        {
+            ShowToast("Welcome to your Flower Farm!");
+            ShowToast("Tap Plant on an empty plot to sow seeds.");
+            ShowToast("Water every day - flowers grow only on watered days.");
+            ShowToast("Harvest blooms and sell them at the Market!");
+            d.tipsShown = true;
+            farm.Save();
+        }
+        else if (farm.DemandFlower != null)
+        {
+            ShowToast($"Today's market demand: {farm.DemandFlower.displayName} (2x price)");
+        }
     }
 
     void OnDestroy()
@@ -62,7 +83,11 @@ public class FarmUI : MonoBehaviour
         if (toastTimer > 0)
         {
             toastTimer -= Time.deltaTime;
-            if (toastTimer <= 0) toastPanel.SetActive(false);
+            if (toastTimer <= 0)
+            {
+                if (toastQueue.Count > 0) ShowNext();
+                else toastPanel.SetActive(false);
+            }
         }
     }
 
@@ -92,10 +117,21 @@ public class FarmUI : MonoBehaviour
 
     public void OpenSeedPicker(int plotIndex) => seedPicker.Open(plotIndex);
 
+    // Komunikaty ustawiają się w kolejce, żeby jeden nie zasłaniał drugiego.
     void ShowToast(string message)
     {
-        toastText.text = message;
+        if (toastPanel.activeSelf && toastText.text == message) { toastTimer = toastSeconds; return; }
+        if (toastQueue.Contains(message)) return;
+        if (toastQueue.Count >= 5) toastQueue.Dequeue();
+        toastQueue.Enqueue(message);
+        if (!toastPanel.activeSelf) ShowNext();
+    }
+
+    void ShowNext()
+    {
+        toastText.text = toastQueue.Dequeue();
         toastPanel.SetActive(true);
-        toastTimer = toastSeconds;
+        // Gdy w kolejce coś czeka, pokazujemy krócej.
+        toastTimer = toastQueue.Count > 0 ? toastSeconds * 0.7f : toastSeconds;
     }
 }

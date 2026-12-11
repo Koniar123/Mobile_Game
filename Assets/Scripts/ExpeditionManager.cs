@@ -14,7 +14,7 @@ public class ExpeditionManager : MonoBehaviour
     public static ExpeditionManager Instance { get; private set; }
 
     [SerializeField] float goalMeters = 1000f;     // długość całej wyprawy
-    [SerializeField] float searchEveryMeters = 250f; // co ile metrów szukamy kwiatka
+    [SerializeField] float searchEveryMeters = 150f; // co ile metrów szukamy kwiatka
     [Range(0, 1)] [SerializeField] float findChance = 0.7f;
     [SerializeField] int maxPerDay = 3;
     [SerializeField] int finishReward = 30;        // płatki za ukończenie wyprawy
@@ -22,6 +22,7 @@ public class ExpeditionManager : MonoBehaviour
 
     public GpsState Gps { get; private set; } = GpsState.Off;
     public float GoalMeters => goalMeters;
+    public float SearchEveryMeters => searchEveryMeters;
 
     FarmManager Farm => FarmManager.Instance;
     SaveData D => Farm.Data;

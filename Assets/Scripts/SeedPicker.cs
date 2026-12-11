@@ -31,6 +31,8 @@ public class SeedPicker : MonoBehaviour
 
             var button = Instantiate(seedButtonPrefab, listParent);
             button.GetComponentInChildren<TMP_Text>().text = $"{f.displayName}  (x{count})  -  {f.daysToBloom} days";
+            var icon = button.transform.Find("Icon");
+            if (icon != null && f.icon != null) icon.GetComponent<Image>().sprite = f.icon;
             string id = f.id;
             button.onClick.AddListener(() =>
             {

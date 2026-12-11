@@ -33,12 +33,13 @@ Zrobione:
 - **Market (rynek):** sprzedaż kwiatów za płatki, premia za serię dni i „kwiat dnia” sprzedawany za podwójną cenę,
 - sklep: nasiona i zamrożenie serii za płatki,
 - IAP (paczki płatków) i reklamy z nagrodą,
-- skrypt budowania APK na Androida.
+- skrypt budowania APK na Androida,
+- powiadomienia przypominające o podlewaniu (codziennie o 18:00, jeśli kwiaty nie są podlane),
+- samouczek przy pierwszym uruchomieniu, kolejka komunikatów, ikonki nasion, obrazek pustej grządki i ikona aplikacji.
 
 Planowane:
 - rozpoznawanie terenu na wyprawach (las, łąka, woda) na podstawie mapy,
 - wymiana kwiatów między graczami,
-- powiadomienia przypominające o podlewaniu.
 
 ## Lista assetów i pakietów
 
@@ -50,6 +51,7 @@ Planowane:
 | Unity UI (uGUI) 2.6 + TextMesh Pro | interfejs i teksty | https://docs.unity3d.com/Packages/com.unity.ugui@latest |
 | Unity In-App Purchasing 5.6 | zakupy w aplikacji (paczki płatków) | https://docs.unity.com/ugs/en-us/manual/iap/manual/overview |
 | Unity LevelPlay 9.6 | reklamy z nagrodą | https://docs.unity3d.com/Packages/com.unity.services.levelplay@latest |
+| Unity Mobile Notifications 2.5 | przypomnienia o podlewaniu | https://docs.unity3d.com/Packages/com.unity.mobile.notifications@latest |
 | Czcionka Lilita One (Google Fonts, licencja OFL) | czcionka interfejsu | https://fonts.google.com/specimen/Lilita+One |
 | Czcionka Liberation Sans (w TextMesh Pro, licencja OFL) | zapasowa czcionka | https://github.com/liberationfonts/liberation-fonts |
 
@@ -57,7 +59,6 @@ Planowane do użycia:
 
 | Asset / pakiet | Do czego | Link |
 |---|---|---|
-| Unity Mobile Notifications | przypomnienia o podlewaniu | https://docs.unity3d.com/Packages/com.unity.mobile.notifications@latest |
 | OpenStreetMap (dane mapy, licencja ODbL) | rozpoznawanie terenu na wyprawach | https://www.openstreetmap.org/copyright |
 
 Gra nie używa gotowych grafik z zewnątrz: wszystkie obrazki kwiatów są rysowane w Unity przez skrypt `Assets/Editor/FlowerArtGenerator.cs` i zapisane w `Assets/Farm/Art`.
