@@ -23,7 +23,7 @@ public class ExplorePage : MonoBehaviour
     {
         startButton.onClick.AddListener(() => ExpeditionManager.Instance.StartExpedition());
         stopButton.onClick.AddListener(() => ExpeditionManager.Instance.StopExpedition());
-        testWalkButton.onClick.AddListener(() => ExpeditionManager.Instance.DebugWalk(100f));
+        testWalkButton.onClick.AddListener(() => ExpeditionManager.Instance.DebugWalk(250f));
         testWalkButton.gameObject.SetActive(Application.isEditor || Debug.isDebugBuild);
     }
 
@@ -52,35 +52,41 @@ public class ExplorePage : MonoBehaviour
         if (farm == null || exp == null || farm.Data == null) return;
 
         bool active = exp.Active;
-        float progress = Mathf.Clamp01(exp.Meters / exp.GoalMeters);
+        float kmStart = exp.NextKmMeters - 1000f;
+        float progress = Mathf.Clamp01((exp.Meters - kmStart) / 1000f);
         progressFill.anchorMax = new Vector2(active ? progress : 0f, 1f);
         distanceText.text = active
-            ? $"{Mathf.RoundToInt(exp.Meters)} / {Mathf.RoundToInt(exp.GoalMeters)} m"
-            : $"0 / {Mathf.RoundToInt(exp.GoalMeters)} m";
+            ? $"{Mathf.RoundToInt(exp.Meters)} m  (next km bonus at {Mathf.RoundToInt(exp.NextKmMeters)} m)"
+            : "0 m";
 
+        string[] zones = { "Near home: mostly common flowers", "Far away: more rare flowers!", "Wild lands: very rare flowers!" };
+        string charm = exp.CharmActive ? "\n<color=#C77DFF>Lucky Charm active!</color>"
+                     : exp.CharmReady ? "\n<color=#C77DFF>Lucky Charm ready for this expedition</color>" : "";
         int left = exp.ExpeditionsLeftToday;
         if (active)
-            statusText.text = $"Expedition in progress! Every {Mathf.RoundToInt(exp.SearchEveryMeters)} m you search for flowers.\n<color=#FFC93C>Keep the app open while you walk.</color>";
+            statusText.text = $"{zones[exp.Tier]}{charm}\n<color=#FFC93C>Keep the app open while you walk.</color>";
         else if (left > 0)
-            statusText.text = $"Go for a real walk and find wild flower seeds.\nExpeditions left today: {left}";
+            statusText.text = $"Walk to find seeds. The longer you walk, the rarer the flowers (1 km, 3 km).{charm}";
         else
             statusText.text = "You are tired after today's walks.\nCome back tomorrow for new expeditions!";
 
         startButton.gameObject.SetActive(!active);
         startButton.interactable = left > 0;
-        startButtonText.text = left > 0 ? "Start expedition" : "No expeditions left";
+        startButtonText.text = left > 0 ? $"Start expedition ({left} left)" : "No expeditions left";
         stopButton.gameObject.SetActive(active);
         testWalkButton.interactable = active;
 
         var sb = new StringBuilder();
-        if (exp.Finds.Count == 0) sb.Append(active ? "Nothing found yet..." : "Finds from your last expedition will show up here.");
+        if (exp.Finds.Count == 0) sb.Append(active ? "Nothing found yet... keep walking!" : "Finds from your last expedition will show up here.");
         else
         {
-            sb.Append(active ? "Found so far:" : "Last expedition finds:");
-            foreach (var id in exp.Finds)
+            sb.Append(active ? $"Found so far ({exp.Finds.Count}):" : $"Last expedition finds ({exp.Finds.Count}):");
+            foreach (var f in farm.Database.flowers)
             {
-                var f = farm.Database.Get(id);
-                if (f != null) sb.Append($"\n- {f.displayName} seeds ({ExpeditionManager.RarityName(f.rarity)})");
+                if (f == null) continue;
+                int count = 0;
+                foreach (var id in exp.Finds) if (id == f.id) count++;
+                if (count > 0) sb.Append($"\n- {f.displayName} x{count} ({ExpeditionManager.RarityName(f.rarity)})");
             }
         }
         findsText.text = sb.ToString();

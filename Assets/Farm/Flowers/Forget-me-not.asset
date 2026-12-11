@@ -18,9 +18,9 @@ MonoBehaviour:
   category: 2
   rarity: 1
   daysToBloom: 4
-  harvestAmount: 3
-  seedPrice: 15
-  sellPrice: 12
+  harvestAmount: 2
+  seedPrice: 40
+  sellPrice: 22
   icon: {fileID: 21300000, guid: 2445f097bd3c5354aaecb9788bb26cc6, type: 3}
   growthStages:
   - {fileID: 21300000, guid: 56f21af1d025f0c42b45e1097c7651b6, type: 3}

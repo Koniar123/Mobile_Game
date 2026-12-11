@@ -19,20 +19,30 @@ Product ID w Google Play muszą być identyczne jak w kodzie (`Assets/Scripts/Ia
 
 ## Na co gracz wydaje płatki (w grze, nie w Google Play)
 
-| Element                    | Cena w płatkach         |
-|----------------------------|-------------------------|
-| Nasiona (Daisy, Dandelion) | 5                       |
-| Nasiona (Chamomile)        | 8                       |
-| Nasiona (Corn Poppy)       | 10                      |
-| Nasiona (Cornflower, Forget-me-not) | 15             |
-| Nasiona (Wood Anemone)     | 18                      |
-| Nasiona (Heather)          | 20                      |
-| Zamrożenie serii (Streak Freeze) | 100               |
-| Nowa grządka               | 50, 100, 150… (rośnie)  |
+| Element                                   | Cena w płatkach                          |
+|-------------------------------------------|------------------------------------------|
+| **Lucky Charm** – lepsze szanse na rzadkie kwiaty przez całą wyprawę | 120                |
+| **Mystery Seeds** – 3 losowe nasiona, duża szansa na rzadkie        | 150                |
+| **Grow now** – roślina rośnie o 1 dzień od razu                     | 15 / 30 / 50 (zależnie od rzadkości) |
+| Zamrożenie serii (Streak Freeze)          | 100                                      |
+| Nowa grządka                              | 100, 200, 350, 500, 750, 1000, 1500, 2000 |
+| Nasiona: Daisy, Dandelion                 | 12                                       |
+| Nasiona: Chamomile / Corn Poppy           | 18 / 20                                  |
+| Nasiona: Cornflower, Forget-me-not        | 40                                       |
+| Nasiona: Wood Anemone / Heather           | 45 / 50                                  |
 
-Lily of the Valley i Marsh Marigold nie są w sklepie – można je znaleźć tylko na wyprawach.
+Lily of the Valley i Marsh Marigold nie są w sklepie – można je znaleźć tylko na wyprawach albo w Mystery Seeds.
 
-## Darmowe płatki
+## Skąd gracz ma kwiaty i płatki za darmo
 
-- Codzienne podlewanie: nagroda za serię dni (im dłuższa seria, tym większy bonus, max +30%).
-- Reklama z nagrodą (LevelPlay / Unity Ads): **+20 płatków**, maksymalnie **5 reklam dziennie**.
+- **Wyprawy (główne źródło kwiatów):** gracz naprawdę chodzi z telefonem. Co 200 m jest 40% szans na losowe nasiono.
+  Im dłuższy spacer, tym rzadsze kwiaty: do 1 km głównie pospolite, od 1 km więcej rzadkich, od 3 km „dzikie tereny” z największą szansą na bardzo rzadkie. Każdy przebyty kilometr daje +10 płatków.
+- Zbiór kwiatów: 2 kwiaty do sprzedania na rynku; nasiono wraca tylko czasem (35% przy pełnym zdrowiu rośliny).
+- Codzienne podlewanie: 3–8 płatków dziennie, a za pełną serię 7 / 14 / 30 dni bonus 25 / 50 / 100 płatków.
+- Reklama z nagrodą (LevelPlay / Unity Ads): **+15 płatków**, maksymalnie **3 reklamy dziennie**.
+
+## Dlaczego warto kupić płatki
+
+Kupione nasiona dają tylko mały zysk, a najlepsze kwiaty są losowe i trzeba po nie chodzić. Płatki pozwalają to przyspieszyć:
+Lucky Charm (rzadsze kwiaty na spacerze), Mystery Seeds (szansa na rzadki gatunek bez wychodzenia), Grow now (szybszy zbiór)
+i Streak Freeze (ochrona serii). Paczka 100 płatków za $0.99 to np. jeden Lucky Charm albo zamrożenie serii.

@@ -13,16 +13,19 @@ public class ExpeditionManager : MonoBehaviour
 
     public static ExpeditionManager Instance { get; private set; }
 
-    [SerializeField] float goalMeters = 1000f;     // długość całej wyprawy
-    [SerializeField] float searchEveryMeters = 150f; // co ile metrów szukamy kwiatka
-    [Range(0, 1)] [SerializeField] float findChance = 0.7f;
-    [SerializeField] int maxPerDay = 3;
-    [SerializeField] int finishReward = 30;        // płatki za ukończenie wyprawy
+    [SerializeField] float searchEveryMeters = 200f; // co ile metrów szukamy kwiatka
+    [Range(0, 1)] [SerializeField] float findChance = 0.4f;
+    [Range(0, 1)] [SerializeField] float charmFindBonus = 0.25f; // dodatkowa szansa z Lucky Charm
+    [SerializeField] int maxPerDay = 5;
+    [SerializeField] int kmReward = 10;            // płatki za każdy przebyty kilometr
     [SerializeField] float maxWalkSpeed = 4f;      // m/s; szybciej = jazda autem, nie liczymy
 
     public GpsState Gps { get; private set; } = GpsState.Off;
-    public float GoalMeters => goalMeters;
     public float SearchEveryMeters => searchEveryMeters;
+    // Pasek postępu pokazuje drogę do następnego pełnego kilometra.
+    public float NextKmMeters => (D.expeditionKm + 1) * 1000f;
+    public bool CharmActive => D.expeditionCharm;
+    public bool CharmReady => D.luckyCharmReady;
 
     FarmManager Farm => FarmManager.Instance;
     SaveData D => Farm.Data;
@@ -36,6 +39,17 @@ public class ExpeditionManager : MonoBehaviour
 
     public int ExpeditionsLeftToday =>
         maxPerDay - (D.expeditionDay == GameClock.Today ? D.expeditionsToday : 0);
+
+    // Im dłużej idziesz, tym rzadsze kwiaty: 0 = do 1 km, 1 = do 3 km, 2 = dalej.
+    public int Tier
+    {
+        get
+        {
+            int t = D.expeditionMeters < 1000 ? 0 : D.expeditionMeters < 3000 ? 1 : 2;
+            if (D.expeditionCharm) t++;
+            return Mathf.Min(t, 2);
+        }
+    }
 
     void Awake() => Instance = this;
 
@@ -55,11 +69,16 @@ public class ExpeditionManager : MonoBehaviour
         D.expeditionsToday++;
         D.expeditionActive = true;
         D.expeditionMeters = 0;
+        D.expeditionKm = 0;
         D.expeditionNextFind = searchEveryMeters;
         D.expeditionFinds.Clear();
+        D.expeditionCharm = D.luckyCharmReady;
+        D.luckyCharmReady = false;
 
         StartCoroutine(StartGps());
-        Farm.Message("Expedition started! Go for a walk to find flowers.");
+        Farm.Message(D.expeditionCharm
+            ? "Expedition started with a Lucky Charm! Rare flowers are easier to find."
+            : "Expedition started! The longer you walk, the rarer the flowers.");
         Farm.Changed();
         Farm.Save();
     }
@@ -67,66 +86,79 @@ public class ExpeditionManager : MonoBehaviour
     public void StopExpedition()
     {
         if (!Active) return;
-        Finish(false);
+        Farm.Message($"Expedition ended: {Mathf.RoundToInt(D.expeditionMeters)} m walked, {D.expeditionFinds.Count} seeds found.");
+        D.expeditionActive = false;
+        D.expeditionCharm = false;
+        StopGps();
+        Farm.Changed();
+        Farm.Save();
+    }
+
+    // Lucky Charm kupiony w sklepie: działa na trwającą wyprawę albo na następną.
+    public bool ActivateCharm()
+    {
+        if (D.expeditionCharm || D.luckyCharmReady) { Farm.Message("You already have an active Lucky Charm."); return false; }
+        if (Active) { D.expeditionCharm = true; Farm.Message("Lucky Charm active for this expedition!"); }
+        else { D.luckyCharmReady = true; Farm.Message("Lucky Charm ready - it will work on your next expedition!"); }
+        return true;
     }
 
     public void AddDistance(float meters)
     {
         if (!Active || meters <= 0) return;
+        int tierBefore = Tier;
         D.expeditionMeters += meters;
 
-        while (D.expeditionMeters >= D.expeditionNextFind && D.expeditionNextFind <= goalMeters)
+        while (D.expeditionMeters >= D.expeditionNextFind)
         {
             Search();
             D.expeditionNextFind += searchEveryMeters;
         }
 
-        if (D.expeditionMeters >= goalMeters) Finish(true);
-        else Farm.Changed();
+        while (D.expeditionMeters >= (D.expeditionKm + 1) * 1000f)
+        {
+            D.expeditionKm++;
+            Farm.AddPetals(kmReward);
+            Farm.Message($"{D.expeditionKm} km walked! +{kmReward} petals");
+        }
+
+        if (Tier > tierBefore)
+            Farm.Message(Tier == 2 ? "You reached the wild lands - very rare flowers appear more often!"
+                                   : "You are far from home - rare flowers appear more often!");
+        Farm.Changed();
+        Farm.Save();
     }
 
     void Search()
     {
-        if (Random.value <= findChance) FindFlower();
-        else Farm.Message("You searched the area, but found nothing this time...");
-    }
+        float chance = findChance + (D.expeditionCharm ? charmFindBonus : 0f);
+        if (Random.value > chance) return;   // nic nie znaleziono - bez komunikatu, żeby nie spamować
 
-    void FindFlower()
-    {
-        var f = PickFlower();
+        var f = PickFlower(Tier);
         if (f == null) return;
         Farm.AddItem(f.id, ItemType.Nasiono, 1);
         D.expeditionFinds.Add(f.id);
         Farm.Message($"You found {f.displayName} seeds! ({RarityName(f.rarity)})");
     }
 
-    void Finish(bool completed)
+    // Szanse na rzadkość zależą od poziomu (tier): pospolity / rzadki / bardzo rzadki.
+    static readonly float[][] RarityOdds =
     {
-        if (completed)
-        {
-            FindFlower();   // na mecie zawsze coś znajdziesz
-            Farm.AddPetals(finishReward);
-            Farm.Message($"Expedition complete! +{finishReward} petals, {D.expeditionFinds.Count} finds");
-        }
-        else
-        {
-            Farm.Message($"Expedition ended. You walked {Mathf.RoundToInt(D.expeditionMeters)} m.");
-        }
+        new[] { 0.75f, 0.22f, 0.03f },
+        new[] { 0.60f, 0.32f, 0.08f },
+        new[] { 0.45f, 0.40f, 0.15f },
+    };
 
-        D.expeditionActive = false;
-        StopGps();
-        Farm.Changed();
-        Farm.Save();
-    }
-
-    // Losujemy najpierw rzadkość (60% pospolity, 30% rzadki, 10% bardzo rzadki), potem gatunek.
-    FlowerData PickFlower()
+    public FlowerData PickFlower(int tier)
     {
         var all = Farm.Database.flowers;
         if (all.Count == 0) return null;
 
+        var odds = RarityOdds[Mathf.Clamp(tier, 0, 2)];
         float roll = Random.value;
-        var rarity = roll < 0.6f ? FlowerRarity.Pospolity : roll < 0.9f ? FlowerRarity.Rzadki : FlowerRarity.BardzoRzadki;
+        var rarity = roll < odds[0] ? FlowerRarity.Pospolity
+                   : roll < odds[0] + odds[1] ? FlowerRarity.Rzadki
+                   : FlowerRarity.BardzoRzadki;
         var pool = all.FindAll(f => f != null && f.rarity == rarity);
         if (pool.Count == 0) pool = all.FindAll(f => f != null);
         return pool[Random.Range(0, pool.Count)];

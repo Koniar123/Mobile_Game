@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 // Serce gry: grządki, podlewanie, seria dni, ekwipunek i płatki.
@@ -10,6 +10,7 @@ public class FarmManager : MonoBehaviour
     [SerializeField] FlowerDatabase database;
     [SerializeField] int startPlots = 4;
     [SerializeField] int maxPlots = 12;
+    [Range(0, 1)] [SerializeField] float seedReturnChance = 0.35f; // szansa na nasiono przy zbiorze (tylko przy 3 sercach)
 
     public SaveData Data { get; private set; }
     public FlowerDatabase Database => database;
@@ -133,12 +134,15 @@ public class FarmManager : MonoBehaviour
 
         // Lepsza opieka = większy zbiór. Przy 3 sercach dostajesz też dodatkowe nasiono.
         int flowers = Mathf.Max(1, f.harvestAmount * p.hearts / 3);
-        int seeds = p.hearts == 3 ? 2 : 1;
+        // Nasiona wracają rzadko - trzeba je kupować w sklepie albo szukać na wyprawach.
+        int seeds = p.hearts == 3 && UnityEngine.Random.value < seedReturnChance ? 1 : 0;
         AddItem(f.id, ItemType.Kwiat, flowers);
         AddItem(f.id, ItemType.Nasiono, seeds);
 
         ClearPlot(plotIndex);
-        Message($"Harvested {flowers}x {f.displayName} and {seeds} seeds");
+        Message(seeds > 0
+            ? $"Harvested {flowers}x {f.displayName} and found a seed!"
+            : $"Harvested {flowers}x {f.displayName}");
     }
 
     public void ClearPlot(int plotIndex)
@@ -147,7 +151,39 @@ public class FarmManager : MonoBehaviour
         Changed();
     }
 
-    public int NextPlotPrice => 50 * (Data.plots.Count - startPlots + 1);
+    // Każda kolejna grządka jest wyraźnie droższa.
+    static readonly int[] PlotPrices = { 100, 200, 350, 500, 750, 1000, 1500, 2000 };
+
+    public int NextPlotPrice
+    {
+        get
+        {
+            int i = Mathf.Clamp(Data.plots.Count - startPlots, 0, PlotPrices.Length - 1);
+            return PlotPrices[i];
+        }
+    }
+
+    // ---------------- PRZYSPIESZANIE WZROSTU ----------------
+
+    // Cena za jeden dodatkowy dzień wzrostu (zależy od rzadkości kwiatu).
+    public int GrowNowPrice(FlowerData f) =>
+        f.rarity == FlowerRarity.Pospolity ? 15 : f.rarity == FlowerRarity.Rzadki ? 30 : 50;
+
+    public bool CanGrowNow(PlotSave p) => !p.IsEmpty && !p.dead && !IsBloomed(p) && WateredToday(p);
+
+    // Dodaje roślinie jeden dzień wzrostu za płatki (gdy dziś już była podlana).
+    public void GrowNow(int plotIndex)
+    {
+        var p = Data.plots[plotIndex];
+        if (!CanGrowNow(p)) return;
+        var f = Flower(p);
+        if (!SpendPetals(GrowNowPrice(f))) return;
+
+        p.daysWatered++;
+        Message(IsBloomed(p) ? $"{f.displayName} is blooming! Ready to harvest." : $"{f.displayName} grew a day!");
+        Changed();
+        Save();
+    }
 
     public void BuyPlot()
     {
@@ -176,9 +212,21 @@ public class FarmManager : MonoBehaviour
         else Data.streak = 1;
         Data.lastCareDay = today;
 
-        int reward = 5 + Mathf.Min(Data.streak, 30);
-        Data.petals += reward;
-        Message($"Streak: {Data.streak} days! +{reward} petals for today's care");
+        // Mała nagroda codziennie, duże nagrody za pełne tygodnie i miesiące.
+        int reward = 3 + Mathf.Min(Data.streak, 20) / 4;
+        int bonus = StreakMilestoneBonus(Data.streak);
+        Data.petals += reward + bonus;
+        Message(bonus > 0
+            ? $"{Data.streak}-day streak! +{reward + bonus} petals (milestone bonus!)"
+            : $"Streak: {Data.streak} days! +{reward} petals for today's care");
+    }
+
+    static int StreakMilestoneBonus(int streak)
+    {
+        if (streak == 7) return 25;
+        if (streak == 14) return 50;
+        if (streak > 0 && streak % 30 == 0) return 100;
+        return 0;
     }
 
     // Seria "na żywo": jeśli wczoraj nic nie podlałeś i nie masz zamrożeń, jest już stracona.

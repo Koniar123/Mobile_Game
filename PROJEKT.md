@@ -16,9 +16,9 @@ Kwiaty i nasiona zdobywa się w stylu Pokémon GO. Gracz wybiera się na **wypra
 ## Ekonomia i monetyzacja
 
 - Walutą gry są **płatki (petals)**. Gracz zdobywa je za codzienną opiekę (seria dni) i za sprzedaż zebranych kwiatów.
-- Za płatki kupuje się nasiona, nowe grządki i „zamrożenie serii”, które chroni serię, gdy gracz zapomni podlać kwiaty.
+- Za płatki kupuje się nasiona, nowe grządki (100–2000), „zamrożenie serii”, **Lucky Charm** (rzadsze kwiaty na wyprawie), **Mystery Seeds** (3 losowe nasiona) i **Grow now** (szybszy wzrost rośliny).
 - **Zakupy w aplikacji (IAP):** paczki płatków za prawdziwe pieniądze, 100 / 600 / 1300 płatków.
-- **Reklamy z nagrodą:** obejrzenie reklamy daje +20 płatków, maksymalnie 5 razy dziennie.
+- **Reklamy z nagrodą:** obejrzenie reklamy daje +15 płatków, maksymalnie 3 razy dziennie.
 - Płatków nie da się wymienić z powrotem na prawdziwe pieniądze (zgodnie z zasadami Google Play).
 
 ## Stan projektu
@@ -29,7 +29,7 @@ Zrobione:
 - interfejs: farma, okno wyboru nasion, dolny pasek zakładek,
 - grafiki kwiatów: ikonka i 5 etapów wzrostu dla każdego z 10 gatunków (rysowane narzędziem `Farma > Generate flower art`),
 - **Storage (magazyn):** nasiona, zebrane kwiaty i atlas odkrytych gatunków,
-- **Explore (wyprawy):** prawdziwy spacer z GPS – co 250 m szansa na nasiona (pospolite 60%, rzadkie 30%, bardzo rzadkie 10%), 1000 m = koniec wyprawy i nagroda, 3 wyprawy dziennie, jazda szybsza niż 4 m/s się nie liczy,
+- **Explore (wyprawy) – główne źródło kwiatów:** prawdziwy spacer z GPS, co 200 m 40% szans na losowe nasiono; im dłuższy spacer, tym rzadsze kwiaty (progi 1 km i 3 km), +10 płatków za każdy kilometr, jazda szybsza niż 4 m/s się nie liczy,
 - **Market (rynek):** sprzedaż kwiatów za płatki, premia za serię dni i „kwiat dnia” sprzedawany za podwójną cenę,
 - sklep: nasiona i zamrożenie serii za płatki,
 - IAP (paczki płatków) i reklamy z nagrodą,
