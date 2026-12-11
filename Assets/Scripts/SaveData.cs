@@ -43,5 +43,6 @@ public class SaveData
     public int expeditionDay = -1;       // dzień, w którym liczymy wyprawy
     public int expeditionsToday;         // ile wypraw rozpoczęto tego dnia
     public List<string> expeditionFinds = new List<string>();
+    public bool tipsShown;               // czy pokazaliśmy już wskazówki na start
     public long debugOffsetTicks;
 }

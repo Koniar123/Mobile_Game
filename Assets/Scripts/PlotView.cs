@@ -11,6 +11,7 @@ public class PlotView : MonoBehaviour
     [SerializeField] TMP_Text heartsText;
     [SerializeField] Button actionButton;
     [SerializeField] TMP_Text actionText;
+    [SerializeField] Sprite emptySoilSprite;   // pusta grządka: sama ziemia
 
     [Header("Kolory przycisku (zależą od stanu grządki)")]
     [SerializeField] Image actionBg;
@@ -43,7 +44,10 @@ public class PlotView : MonoBehaviour
             nameText.text = $"Plot {index + 1}";
             statusText.text = "Empty";
             heartsText.text = "";
-            flowerImage.enabled = false;
+            flowerImage.enabled = emptySoilSprite != null;
+            flowerImage.sprite = emptySoilSprite;
+            flowerImage.color = Color.white;
+            flowerImage.rectTransform.localScale = Vector3.one;
             SetAction("Plant", plantColor);
             return;
         }

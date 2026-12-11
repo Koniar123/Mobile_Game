@@ -60,7 +60,7 @@ public class ExplorePage : MonoBehaviour
 
         int left = exp.ExpeditionsLeftToday;
         if (active)
-            statusText.text = "Expedition in progress!\nWalk around - every 250 m you search for flowers.";
+            statusText.text = $"Expedition in progress! Every {Mathf.RoundToInt(exp.SearchEveryMeters)} m you search for flowers.\n<color=#FFC93C>Keep the app open while you walk.</color>";
         else if (left > 0)
             statusText.text = $"Go for a real walk and find wild flower seeds.\nExpeditions left today: {left}";
         else

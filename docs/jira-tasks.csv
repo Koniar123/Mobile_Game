@@ -19,7 +19,7 @@ Summary,Issue Type,Status,Description
 "Selling flowers for petals",Zadanie,Gotowe,"Sell harvested flowers; price bonus from the streak."
 "Market",Zadanie,Gotowe,"Market screen: sell flowers, streak price bonus and daily demand flower (2x price)."
 "Flower atlas",Zadanie,Gotowe,"Collection of discovered flower species."
-"Daily watering notifications",Zadanie,Do zrobienia,"Android notification reminding to water the flowers."
+"Daily watering notifications",Zadanie,Gotowe,"Android notification reminding to water the flowers."
 "Project document with asset list",Zadanie,Gotowe,"Short project description and list of used assets with links."
 "Google Play release",Zadanie,Do zrobienia,"Google Play Console account, app listing and IAP products (petals_small, petals_medium, petals_large)."
 "Flower artwork",Zadanie,Gotowe,"Icon and 5 growth stages for all 10 flowers (FlowerArtGenerator.cs)."
