@@ -1,0 +1,190 @@
+/* Side panel (UI Toolkit). Sizes in px for a 1080x1920 reference resolution. */
+
+.sp-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.sp-dim {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(5, 10, 25, 0.6);
+    opacity: 0;
+    visibility: hidden;
+    transition-property: opacity;
+    transition-duration: 0.25s;
+}
+
+.sp-dim--visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.sp-drawer {
+    position: absolute;
+    left: 0;
+    top: 14%;
+    bottom: 14%;
+    flex-direction: row;
+    align-items: center;
+    translate: -780px 0;
+    transition-property: translate;
+    transition-duration: 0.3s;
+    transition-timing-function: ease-out-cubic;
+}
+
+.sp-drawer--open {
+    translate: 0 0;
+}
+
+.sp-panel {
+    width: 780px;
+    height: 100%;
+    padding: 48px 40px 40px 40px;
+    align-items: center;
+    background-color: rgb(30, 42, 74);
+    border-width: 8px;
+    border-left-width: 0;
+    border-color: rgb(15, 24, 48);
+    border-top-right-radius: 56px;
+    border-bottom-right-radius: 56px;
+}
+
+.sp-hero-image {
+    width: 320px;
+    height: 320px;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(61, 155, 255);
+    border-width: 10px;
+    border-color: rgb(255, 255, 255);
+    border-radius: 160px;
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.sp-hero-letter {
+    font-size: 170px;
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+    -unity-text-outline-width: 3px;
+    -unity-text-outline-color: rgb(15, 24, 48);
+}
+
+.sp-hero-name {
+    margin-top: 28px;
+    font-size: 72px;
+    color: rgb(255, 201, 60);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 3px;
+    -unity-text-outline-color: rgb(15, 24, 48);
+}
+
+.sp-hero-stats {
+    margin-top: 8px;
+    font-size: 38px;
+    color: rgb(200, 212, 240);
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.sp-section {
+    align-self: stretch;
+    margin-top: 40px;
+    margin-bottom: 16px;
+    font-size: 50px;
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgb(15, 24, 48);
+}
+
+.sp-inventory {
+    align-self: stretch;
+    flex-grow: 1;
+}
+
+.sp-empty {
+    position: absolute;
+    left: 40px;
+    right: 40px;
+    bottom: 45%;
+    font-size: 40px;
+    color: rgb(140, 155, 190);
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.sp-item {
+    flex-direction: row;
+    align-items: center;
+    height: 120px;
+    margin-bottom: 14px;
+    padding: 0 28px;
+    background-color: rgb(43, 63, 107);
+    border-radius: 28px;
+}
+
+.sp-item-icon {
+    width: 76px;
+    height: 76px;
+    border-radius: 38px;
+    border-width: 5px;
+    border-color: rgb(255, 255, 255);
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.sp-item-texts {
+    flex-grow: 1;
+    margin-left: 26px;
+}
+
+.sp-item-name {
+    font-size: 42px;
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+}
+
+.sp-item-type {
+    font-size: 30px;
+    color: rgb(160, 175, 210);
+}
+
+.sp-item-count {
+    font-size: 52px;
+    color: rgb(255, 201, 60);
+    -unity-font-style: bold;
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgb(15, 24, 48);
+}
+
+.sp-toggle {
+    width: 96px;
+    height: 200px;
+    margin: 0;
+    padding: 0;
+    font-size: 64px;
+    color: rgb(15, 24, 48);
+    -unity-font-style: bold;
+    background-color: rgb(255, 201, 60);
+    border-width: 8px;
+    border-left-width: 0;
+    border-color: rgb(15, 24, 48);
+    border-radius: 0;
+    border-top-right-radius: 40px;
+    border-bottom-right-radius: 40px;
+}
+
+.sp-toggle:hover {
+    background-color: rgb(255, 214, 102);
+}
+
+.sp-toggle:active {
+    background-color: rgb(230, 170, 30);
+}
