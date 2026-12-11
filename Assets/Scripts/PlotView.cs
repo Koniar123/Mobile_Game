@@ -20,8 +20,10 @@ public class PlotView : MonoBehaviour
     [SerializeField] Color harvestColor = new Color32(0xFF, 0xB8, 0x1C, 255); // żółty - Zbierz
     [SerializeField] Color removeColor  = new Color32(0xE0, 0x43, 0x4F, 255); // czerwony - Usuń
     [SerializeField] Color waitColor    = new Color32(0x6B, 0x7A, 0x99, 255); // szary - Wróć jutro
+    [SerializeField] Color boostColor   = new Color32(0x9B, 0x5D, 0xE5, 255); // fioletowy - Przyspiesz za płatki
 
     int index;
+    float confirmUntil;   // "Grow now" wymaga drugiego kliknięcia, żeby nie wydać płatków przez pomyłkę
     FarmUI ui;
     Sprite placeholderSprite; // kółko pokazywane, gdy kwiat nie ma jeszcze grafik
 
@@ -73,9 +75,16 @@ public class PlotView : MonoBehaviour
             bool watered = farm.WateredToday(p);
             string water = watered ? "Watered today" : "Thirsty!";
             statusText.text = $"Day {p.daysWatered}/{f.daysToBloom}\n{water}";
-            SetAction(watered ? "Come back tomorrow" : "Water", watered ? waitColor : waterColor);
-            actionButton.interactable = !watered;
+            if (!watered) SetAction("Water", waterColor);
+            else if (Time.unscaledTime < confirmUntil) SetAction("Tap again to confirm", boostColor);
+            else SetAction($"Grow now: {farm.GrowNowPrice(f)} petals", boostColor);
         }
+    }
+
+    void Update()
+    {
+        // Po 3 sekundach bez drugiego kliknięcia wracamy do zwykłego napisu.
+        if (confirmUntil > 0 && Time.unscaledTime >= confirmUntil) { confirmUntil = 0; Refresh(); }
     }
 
     void SetAction(string text, Color color)
@@ -110,6 +119,11 @@ public class PlotView : MonoBehaviour
         if (p.IsEmpty) ui.OpenSeedPicker(index);
         else if (p.dead) farm.ClearPlot(index);
         else if (farm.IsBloomed(p)) farm.Harvest(index);
+        else if (farm.CanGrowNow(p))
+        {
+            if (Time.unscaledTime < confirmUntil) { confirmUntil = 0; farm.GrowNow(index); }
+            else { confirmUntil = Time.unscaledTime + 3f; Refresh(); }
+        }
         else farm.Water(index);
     }
 }

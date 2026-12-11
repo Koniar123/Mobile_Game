@@ -43,6 +43,9 @@ public class SaveData
     public int expeditionDay = -1;       // dzień, w którym liczymy wyprawy
     public int expeditionsToday;         // ile wypraw rozpoczęto tego dnia
     public List<string> expeditionFinds = new List<string>();
+    public int expeditionKm;             // ile pełnych kilometrów już nagrodzono
+    public bool expeditionCharm;         // czy na tej wyprawie działa Lucky Charm
+    public bool luckyCharmReady;         // kupiony Lucky Charm czeka na następną wyprawę
     public bool tipsShown;               // czy pokazaliśmy już wskazówki na start
     public long debugOffsetTicks;
 }
