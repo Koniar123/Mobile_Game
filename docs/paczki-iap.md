@@ -9,11 +9,11 @@ W sklepie Google Play sprzedawane są tylko **płatki** (waluta gry). Wszystkie 
 
 ## Produkty w aplikacji (Google Play Console → Monetyzacja → Produkty w aplikacji)
 
-| Product ID      | Nazwa w sklepie   | Typ        | Zawartość   | Cena (PLN) | Uwagi                       |
+| Product ID      | Nazwa w sklepie   | Typ        | Zawartość   | Cena (USD / PLN) | Uwagi                       |
 |-----------------|-------------------|------------|-------------|-----------:|-----------------------------|
-| `petals_small`  | Handful of Petals | Consumable | 100 płatków |       4,99 | paczka startowa             |
-| `petals_medium` | Basket of Petals  | Consumable | 600 płatków |      19,99 | +20% płatków za złotówkę    |
-| `petals_large`  | Cart of Petals    | Consumable | 1300 płatków |     39,99 | „najlepsza oferta”, +30%    |
+| `petals_small`  | Handful of Petals | Consumable | 100 płatków | $0.99 / 3,99 zł | paczka startowa             |
+| `petals_medium` | Basket of Petals  | Consumable | 600 płatków | $4.99 / 19,99 zł | +20% płatków za złotówkę    |
+| `petals_large`  | Cart of Petals    | Consumable | 1300 płatków | $9.99 / 39,99 zł | „najlepsza oferta”, +30%    |
 
 Product ID w Google Play muszą być identyczne jak w kodzie (`Assets/Scripts/IapManager.cs`, lista `packs`).
 
