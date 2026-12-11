@@ -27,15 +27,17 @@ Zrobione:
 - logika farmy: sadzenie, codzienne podlewanie, zdrowie roślin, kwitnienie, zbiory,
 - seria dni opieki i zapis gry,
 - interfejs: farma, okno wyboru nasion, dolny pasek zakładek,
+- grafiki kwiatów: ikonka i 5 etapów wzrostu dla każdego z 10 gatunków (rysowane narzędziem `Farma > Generate flower art`),
+- **Storage (magazyn):** nasiona, zebrane kwiaty i atlas odkrytych gatunków,
+- **Explore (wyprawy):** prawdziwy spacer z GPS – co 250 m szansa na nasiona (pospolite 60%, rzadkie 30%, bardzo rzadkie 10%), 1000 m = koniec wyprawy i nagroda, 3 wyprawy dziennie, jazda szybsza niż 4 m/s się nie liczy,
+- **Market (rynek):** sprzedaż kwiatów za płatki, premia za serię dni i „kwiat dnia” sprzedawany za podwójną cenę,
 - sklep: nasiona i zamrożenie serii za płatki,
 - IAP (paczki płatków) i reklamy z nagrodą,
 - skrypt budowania APK na Androida.
 
 Planowane:
-- wyprawy z GPS (pomiar przejścia, rozpoznawanie terenu, losowanie kwiatów),
-- magazyn i sprzedaż kwiatów,
-- rynek wymiany kwiatów,
-- atlas znalezionych gatunków,
+- rozpoznawanie terenu na wyprawach (las, łąka, woda) na podstawie mapy,
+- wymiana kwiatów między graczami,
 - powiadomienia przypominające o podlewaniu.
 
 ## Lista assetów i pakietów
@@ -58,4 +60,4 @@ Planowane do użycia:
 | Unity Mobile Notifications | przypomnienia o podlewaniu | https://docs.unity3d.com/Packages/com.unity.mobile.notifications@latest |
 | OpenStreetMap (dane mapy, licencja ODbL) | rozpoznawanie terenu na wyprawach | https://www.openstreetmap.org/copyright |
 
-Dane kwiatów i cały kod gry są wykonane samodzielnie. Gra nie używa na razie gotowych grafik: kwiaty są wyświetlane jako kolorowe kształty, które rosną z każdym dniem podlewania.
+Gra nie używa gotowych grafik z zewnątrz: wszystkie obrazki kwiatów są rysowane w Unity przez skrypt `Assets/Editor/FlowerArtGenerator.cs` i zapisane w `Assets/Farm/Art`.

@@ -14,14 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FlowerData
   id: Chamomile
   displayName: Chamomile
-  description: 
+  description: A meadow herb with a sweet smell. People make calming tea from its flowers.
   category: 0
   rarity: 0
-  isProtected: 0
   daysToBloom: 3
   harvestAmount: 3
   seedPrice: 8
   sellPrice: 6
-  icon: {fileID: 0}
-  growthStages: []
+  icon: {fileID: 21300000, guid: 7699fb5830a94f743a0c2bb36d9c42d0, type: 3}
+  growthStages:
+  - {fileID: 21300000, guid: 7b209901f187fa745b4557876df518c5, type: 3}
+  - {fileID: 21300000, guid: 1eaeeec632a49bc4984c1fd0600a8d07, type: 3}
+  - {fileID: 21300000, guid: 192f856fd454ce3499116fa508685cac, type: 3}
+  - {fileID: 21300000, guid: 9a153addfb2a1ea43b71234fa2cf1ab5, type: 3}
+  - {fileID: 21300000, guid: 4a6d1b6c1f352ae4d9929794302a156a, type: 3}
   color: {r: 1, g: 1, b: 1, a: 1}

@@ -14,14 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FlowerData
   id: Corn Poppy
   displayName: Corn Poppy
-  description: 
+  description: A bright red flower of Polish wheat fields. Its petals are thin like paper.
   category: 0
   rarity: 0
-  isProtected: 0
   daysToBloom: 3
   harvestAmount: 3
   seedPrice: 10
   sellPrice: 8
-  icon: {fileID: 0}
-  growthStages: []
-  color: {r: 1, g: 1, b: 1, a: 1}
+  icon: {fileID: 21300000, guid: d8662cfda2edecf438c0631bd6501d49, type: 3}
+  growthStages:
+  - {fileID: 21300000, guid: d33036c66a2be534f9bbf3f8b69d7299, type: 3}
+  - {fileID: 21300000, guid: d9b16a06836aba049bc307e28f6be137, type: 3}
+  - {fileID: 21300000, guid: b3ed477a30dfde94da1727edbf7c005e, type: 3}
+  - {fileID: 21300000, guid: b893991d80470bf46bdd868db54ae583, type: 3}
+  - {fileID: 21300000, guid: cd8d0428b96003a43b3c67485d313a89, type: 3}
+  color: {r: 0.8980392, g: 0.21960784, b: 0.23137255, a: 1}

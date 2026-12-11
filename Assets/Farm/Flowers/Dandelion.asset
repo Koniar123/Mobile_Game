@@ -14,13 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FlowerData
   id: Dandelion
   displayName: Dandelion
-  description: 
+  description: A bright yellow flower that later turns into a fluffy ball of seeds.
   category: 3
   rarity: 0
   daysToBloom: 2
   harvestAmount: 3
   seedPrice: 5
   sellPrice: 4
-  icon: {fileID: 0}
-  growthStages: []
-  color: {r: 1, g: 1, b: 1, a: 1}
+  icon: {fileID: 21300000, guid: c8fc79cd6558ab249a7313cc6dad304e, type: 3}
+  growthStages:
+  - {fileID: 21300000, guid: 789f0c4edbb3ee744b82db7423d429a8, type: 3}
+  - {fileID: 21300000, guid: 5259a4df3ff24014bbe45ce47c39943a, type: 3}
+  - {fileID: 21300000, guid: cd70c65e7d452024da4c9d20d296b28a, type: 3}
+  - {fileID: 21300000, guid: 17d25af4ba13747468d9a67bb4fee682, type: 3}
+  - {fileID: 21300000, guid: f2709ec51bddf3b4a9f80b2693c90684, type: 3}
+  color: {r: 1, g: 0.81960785, b: 0.18039216, a: 1}

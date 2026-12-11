@@ -188,6 +188,43 @@ public class FarmManager : MonoBehaviour
     // Premia za systematyczność do cen sprzedaży: +1% za dzień serii, maks. +30%.
     public float StreakBonus => 1f + Mathf.Min(CurrentStreak, 30) / 100f;
 
+    // ---------------- RYNEK ----------------
+
+    // Kwiat dnia: codziennie inny gatunek kupowany jest za podwójną cenę.
+    public FlowerData DemandFlower
+    {
+        get
+        {
+            var list = database.flowers;
+            if (list.Count == 0) return null;
+            var rnd = new System.Random(GameClock.Today * 7919 + 13);
+            return list[rnd.Next(list.Count)];
+        }
+    }
+
+    // Cena jednego kwiatu: cena bazowa * premia za serię, x2 dla kwiatu dnia.
+    public int SellPrice(FlowerData f)
+    {
+        float price = f.sellPrice * StreakBonus;
+        if (f == DemandFlower) price *= 2f;
+        return Mathf.Max(1, Mathf.RoundToInt(price));
+    }
+
+    public void SellFlowers(string id, int count)
+    {
+        var f = database.Get(id);
+        if (f == null) return;
+        count = Mathf.Min(count, CountItem(id, ItemType.Kwiat));
+        if (count <= 0) { Message("You have no flowers of this kind."); return; }
+
+        int total = SellPrice(f) * count;
+        TakeItem(id, ItemType.Kwiat, count);
+        Data.petals += total;
+        Message($"Sold {count}x {f.displayName} for {total} petals");
+        Changed();
+        Save();
+    }
+
     // ---------------- EKWIPUNEK I PŁATKI ----------------
 
     public int CountItem(string id, ItemType type) =>

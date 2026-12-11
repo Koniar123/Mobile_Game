@@ -14,14 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FlowerData
   id: Wood Anemone
   displayName: Wood Anemone
-  description: 
+  description: A white forest flower that carpets the ground in early spring, before the trees get leaves.
   category: 1
   rarity: 1
-  isProtected: 0
   daysToBloom: 4
   harvestAmount: 3
   seedPrice: 18
   sellPrice: 14
-  icon: {fileID: 0}
-  growthStages: []
-  color: {r: 1, g: 1, b: 1, a: 1}
+  icon: {fileID: 21300000, guid: 85d416ca886f33f4da3a31bc812eaae0, type: 3}
+  growthStages:
+  - {fileID: 21300000, guid: 7af6531b0668bda42b9044c332038666, type: 3}
+  - {fileID: 21300000, guid: 69c1cb95e377b524fac2111a3bb5942f, type: 3}
+  - {fileID: 21300000, guid: 7117ca1dfb478ed43b8a13543bf12b0e, type: 3}
+  - {fileID: 21300000, guid: bfbe00932ca96c746bb5faa6b087e7be, type: 3}
+  - {fileID: 21300000, guid: 6be70343a8e64994582d8b89f5334c3f, type: 3}
+  color: {r: 1, g: 0.95686275, b: 0.98039216, a: 1}
