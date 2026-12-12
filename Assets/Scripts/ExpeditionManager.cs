@@ -16,7 +16,6 @@ public class ExpeditionManager : MonoBehaviour
     [SerializeField] float searchEveryMeters = 200f; // co ile metrów szukamy kwiatka
     [Range(0, 1)] [SerializeField] float findChance = 0.4f;
     [Range(0, 1)] [SerializeField] float charmFindBonus = 0.25f; // dodatkowa szansa z Lucky Charm
-    [SerializeField] int kmReward = 2;             // płatki za każdy przebyty kilometr
     [SerializeField] float maxWalkSpeed = 4f;      // m/s; szybciej = jazda autem, nie liczymy
 
     public GpsState Gps { get; private set; } = GpsState.Off;
@@ -111,8 +110,7 @@ public class ExpeditionManager : MonoBehaviour
         while (D.expeditionMeters >= (D.expeditionKm + 1) * 1000f)
         {
             D.expeditionKm++;
-            Farm.AddPetals(kmReward);
-            Farm.Message($"{D.expeditionKm} km walked! +{kmReward} petals");
+            Farm.Message($"{D.expeditionKm} km walked! Keep going for rarer flowers.");
         }
 
         if (Tier > tierBefore)

@@ -9,16 +9,16 @@
 
 Flower Farm to mobilna gra, w której prowadzi się własną farmę kwiatów. Na początku są to zwykłe kwiaty, które rosną w Polsce: stokrotka, mak polny, chaber, rumianek, mniszek, niezapominajka, wrzos, zawilec, konwalia i kaczeniec. Kwiaty są podzielone na kategorie: polne, leśne, wodne, miejskie, górskie, a później także tropikalne.
 
-Najważniejsza w grze jest **systematyczność**. Każdą roślinę trzeba podlewać codziennie, a ona rośnie tylko w dni, w które była podlana. Kwiat, który nie dostanie wody, traci „serca”, a w końcu usycha. Codzienna opieka buduje **serię dni (streak)**. Seria daje dzienną nagrodę i bonus do cen sprzedaży.
+Najważniejsza w grze jest **systematyczność**. Każdą roślinę trzeba podlewać codziennie, a ona rośnie tylko w dni, w które była podlana. Kwiat, który nie dostanie wody, traci „serca”, a w końcu usycha. Codzienna opieka buduje **serię dni (streak)**. Seria podnosi ceny sprzedaży i co tydzień daje w prezencie rzadsze nasiona.
 
 Kwiaty i nasiona zdobywa się w stylu Pokémon GO. Gracz wybiera się na **wyprawę**: idzie w prawdziwe miejsce (las, łąka, okolice wody, park), a gra losuje szansę na znalezienie kwiatu z danego terenu. Tylko część kwiatów da się kupić w sklepie. Niektóre (konwalia, kaczeniec) są dostępne wyłącznie z wypraw.
 
 ## Ekonomia i monetyzacja
 
-- Walutą gry są **płatki (petals)**. Gracz zdobywa je za codzienną opiekę (seria dni) i za sprzedaż zebranych kwiatów.
-- Płatków zdobywa się mało, ale wszystko kosztuje niewiele: nowe grządki (25–400), „zamrożenie serii” (25), **Lucky Charm** (30, rzadsze kwiaty na wyprawie), **Mystery Seeds** (40, 3 losowe nasiona) i **Grow now** (5–20, szybszy wzrost). **Nasion nie da się kupić** – zdobywa się je na spacerach.
+- Walutą gry są **płatki (petals)**. Seria dni opieki podnosi ceny na rynku i daje prezenty w postaci rzadszych nasion.
+- **Płatki zarabia się tylko na plonach** (sprzedaż kwiatów na rynku) albo kupuje w sklepie Google Play. Wydaje się je na: nowe grządki (25–400), „zamrożenie serii” (25), **Lucky Charm** (30, rzadsze kwiaty na wyprawie), **Mystery Seeds** (40, 3 losowe nasiona) i **Grow now** (5–20, szybszy wzrost). **Nasion nie da się kupić** – zdobywa się je na spacerach.
 - **Zakupy w aplikacji (IAP):** paczki płatków za prawdziwe pieniądze, 100 / 600 / 1300 płatków.
-- **Reklamy z nagrodą:** obejrzenie reklamy daje +5 płatków, maksymalnie 3 razy dziennie.
+- **Reklamy z nagrodą:** obejrzenie reklamy daje darmowe nasiono, maksymalnie 3 razy dziennie.
 - Płatków nie da się wymienić z powrotem na prawdziwe pieniądze (zgodnie z zasadami Google Play).
 
 ## Stan projektu
@@ -29,8 +29,8 @@ Zrobione:
 - interfejs: farma, okno wyboru nasion, dolny pasek zakładek,
 - grafiki kwiatów: ikonka i 5 etapów wzrostu dla każdego z 10 gatunków (rysowane narzędziem `Farma > Generate flower art`),
 - **Storage (magazyn):** nasiona, zebrane kwiaty i atlas odkrytych gatunków,
-- **Explore (wyprawy) – główne źródło kwiatów, bez limitu:** prawdziwy spacer z GPS, co 200 m 40% szans na losowe nasiono; im dłuższy spacer, tym rzadsze kwiaty (progi 1 km i 3 km), +2 płatki za każdy kilometr, jazda szybsza niż 4 m/s się nie liczy,
-- **Garden Rush:** minigierka na złą pogodę (30 s klikania kwiatów i omijania chwastów), 3 nagradzane gry dziennie,
+- **Explore (wyprawy) – główne źródło kwiatów, bez limitu:** prawdziwy spacer z GPS, co 200 m 40% szans na losowe nasiono; im dłuższy spacer, tym rzadsze kwiaty (progi 1 km i 3 km), jazda szybsza niż 4 m/s się nie liczy,
+- **Garden Rush:** minigierka na złą pogodę – łączenie kwiatów w trójki (plansza 6×6, 25 ruchów, kaskady i combo, 4 w linii czyści cały rząd, chwasty dają bonus), 3 gry dziennie z szansą na nasiono,
 - **Market (rynek):** sprzedaż kwiatów za płatki, premia za serię dni i „kwiat dnia” sprzedawany za podwójną cenę,
 - sklep: nasiona i zamrożenie serii za płatki,
 - IAP (paczki płatków) i reklamy z nagrodą,

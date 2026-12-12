@@ -212,20 +212,33 @@ public class FarmManager : MonoBehaviour
         else Data.streak = 1;
         Data.lastCareDay = today;
 
-        // Mała nagroda codziennie, duże nagrody za pełne tygodnie i miesiące.
-        int reward = 1 + Mathf.Min(Data.streak, 20) / 10;
-        int bonus = StreakMilestoneBonus(Data.streak);
-        Data.petals += reward + bonus;
-        Message(bonus > 0
-            ? $"{Data.streak}-day streak! +{reward + bonus} petals (milestone bonus!)"
-            : $"Streak: {Data.streak} days! +{reward} petals for today's care");
+        // Płatki zarabia się tylko na plonach. Seria podnosi ceny na rynku,
+        // a za pełny tydzień / dwa tygodnie / miesiąc daje rzadsze nasiona.
+        int seeds = StreakMilestoneSeeds(Data.streak);
+        if (seeds > 0 && ExpeditionManager.Instance != null)
+        {
+            var names = new System.Collections.Generic.List<string>();
+            for (int i = 0; i < seeds; i++)
+            {
+                var f = ExpeditionManager.Instance.PickFlower(1);
+                if (f == null) continue;
+                AddItem(f.id, ItemType.Nasiono, 1);
+                names.Add(f.displayName);
+            }
+            Message($"{Data.streak}-day streak! Gift: {string.Join(", ", names)} seeds");
+        }
+        else
+        {
+            int bonus = Mathf.RoundToInt((StreakBonus - 1f) * 100f);
+            Message($"Streak: {Data.streak} days! Market prices +{bonus}%");
+        }
     }
 
-    static int StreakMilestoneBonus(int streak)
+    static int StreakMilestoneSeeds(int streak)
     {
-        if (streak == 7) return 5;
-        if (streak == 14) return 10;
-        if (streak > 0 && streak % 30 == 0) return 25;
+        if (streak == 7) return 1;
+        if (streak == 14) return 2;
+        if (streak > 0 && streak % 30 == 0) return 3;
         return 0;
     }
 

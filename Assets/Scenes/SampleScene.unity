@@ -15920,7 +15920,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Watch ad: +5 petals'
+  m_text: 'Watch ad: free seed'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 21a8a16f03e61474088e6268bba57da1, type: 2}
   m_sharedMaterial: {fileID: 6900397202582900662, guid: 21a8a16f03e61474088e6268bba57da1, type: 2}

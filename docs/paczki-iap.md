@@ -17,9 +17,13 @@ W sklepie Google Play sprzedawane są tylko **płatki** (waluta gry). Wszystkie 
 
 Product ID w Google Play muszą być identyczne jak w kodzie (`Assets/Scripts/IapManager.cs`, lista `packs`).
 
-## Na co gracz wydaje płatki (w grze, nie w Google Play)
+## Skąd się biorą płatki
 
-Płatków zdobywa się mało, więc każdy jest coś wart. Za to wszystko kosztuje niewiele:
+**Płatki zarabia się tylko na plonach.** Gracz zbiera kwiaty z farmy i sprzedaje je na rynku (Market).
+Ceny: 2–8 płatków za zwykłe i rzadkie kwiaty, 15–20 za bardzo rzadkie. Premia za serię dni podnosi ceny (do +30%),
+a „kwiat dnia” sprzedaje się za podwójną cenę. Druga droga to zakup płatków w Google Play.
+
+## Na co gracz wydaje płatki
 
 | Element                                   | Cena w płatkach                          |
 |-------------------------------------------|------------------------------------------|
@@ -29,18 +33,20 @@ Płatków zdobywa się mało, więc każdy jest coś wart. Za to wszystko kosztu
 | Zamrożenie serii (Streak Freeze)          | 25                                       |
 | Nowa grządka                              | 25, 50, 75, 100, 150, 200, 300, 400      |
 
-**Nasion nie da się kupić za płatki.** Zdobywa się je tylko na wyprawach, przy zbiorze (50% szans przy pełnym zdrowiu rośliny), w minigierce albo w Mystery Seeds.
+**Nasion nie da się kupić za płatki.**
 
-## Skąd gracz ma kwiaty i płatki za darmo
+## Skąd gracz ma nasiona za darmo
 
-- **Wyprawy (główne źródło kwiatów, bez limitu):** gracz naprawdę chodzi z telefonem. Co 200 m jest 40% szans na losowe nasiono.
-  Im dłuższy spacer, tym rzadsze kwiaty: do 1 km głównie pospolite, od 1 km więcej rzadkich, od 3 km „dzikie tereny”. Każdy kilometr daje +2 płatki.
-- **Minigierka Garden Rush (na złą pogodę):** 30 sekund klikania kwiatów, omijania chwastów. 3 nagradzane gry dziennie: do 2 płatków za grę i 35% szans na nasiono przy wyniku 40+.
-- **Rynek:** kwiaty sprzedaje się za 1–15 płatków (zależnie od rzadkości), „kwiat dnia” za podwójną cenę.
-- **Codzienne podlewanie:** 1–3 płatki dziennie, a za serię 7 / 14 / 30 dni bonus 5 / 10 / 25 płatków.
-- **Reklama z nagrodą** (LevelPlay / Unity Ads): **+5 płatków**, maksymalnie **3 reklamy dziennie**.
+- **Wyprawy (główne źródło, bez limitu):** prawdziwy spacer z telefonem, co 200 m 40% szans na losowe nasiono.
+  Im dłuższy spacer, tym rzadsze kwiaty: do 1 km głównie pospolite, od 1 km więcej rzadkich, od 3 km „dzikie tereny”.
+- **Zbiór:** 50% szans na nasiono, jeśli roślina miała pełne zdrowie.
+- **Minigierka Garden Rush (na złą pogodę):** 3 nagradzane gry dziennie, za 800+ punktów 50% szans na nasiono, za 1200+ nasiono na pewno, za 1800+ rzadkie nasiono.
+- **Seria dni podlewania:** za 7 / 14 / 30 dni prezent 1 / 2 / 3 rzadsze nasiona.
+- **Reklama z nagrodą** (LevelPlay / Unity Ads): darmowe nasiono, maksymalnie 3 reklamy dziennie.
 
 ## Dlaczego warto kupić płatki
 
-Za darmo gracz zbiera kilka płatków dziennie. Paczka 100 płatków za $0.99 to od razu np. 3 Lucky Charmy albo 2 Mystery Seeds,
-czyli dużo rzadkich kwiatów bez czekania. Płatki z paczki starczają na długo, bo wszystko w grze kosztuje mało.
+Farma z kilkoma grządkami zarabia mniej więcej 5–15 płatków dziennie, zależnie od tego, jakie kwiaty rosną.
+Paczka 100 płatków za $0.99 to więc około tygodnia pracy farmy naraz: np. 3 Lucky Charmy na najbliższe spacery
+albo 2 Mystery Seeds i nowa grządka. Gracz, który nie płaci, może zdobyć wszystko samą grą, tylko wolniej.
+Zakup jest skrótem, a nie warunkiem gry.
