@@ -31,6 +31,8 @@ Zrobione:
 - **Storage (magazyn):** nasiona, zebrane kwiaty i atlas odkrytych gatunków,
 - **Explore (wyprawy) – główne źródło kwiatów, bez limitu:** prawdziwy spacer z GPS, co 200 m 40% szans na losowe nasiono; im dłuższy spacer, tym rzadsze kwiaty (progi 1 km i 3 km), jazda szybsza niż 4 m/s się nie liczy,
 - **Garden Rush:** minigierka na złą pogodę – łączenie kwiatów w trójki (plansza 6×6, 25 ruchów, kaskady i combo, 4 w linii czyści cały rząd, chwasty dają bonus), 3 gry dziennie z szansą na nasiono,
+- **Garden upgrades:** główny długoterminowy cel – 5 stałych ulepszeń po 3 poziomy (Rich Soil, Green Thumb, Explorer Boots, Market Stall, Golden Watering Can) i tytuły od Beginner do Master Gardener.
+- **Minigierka przy podlewaniu:** kropla na pasku, „Perfect” leczy roślinę i daje dodatkowe kwiaty przy zbiorze.
 - **Market (rynek):** sprzedaż kwiatów za płatki, premia za serię dni i „kwiat dnia” sprzedawany za podwójną cenę,
 - sklep: nasiona i zamrożenie serii za płatki,
 - IAP (paczki płatków) i reklamy z nagrodą,

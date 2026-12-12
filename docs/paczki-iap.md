@@ -35,6 +35,25 @@ a „kwiat dnia” sprzedaje się za podwójną cenę. Druga droga to zakup pła
 
 **Nasion nie da się kupić za płatki.**
 
+
+## Główny cel: ulepszenia ogrodu (Garden upgrades)
+
+Stałe ulepszenia kupowane za płatki w sklepie. Każde ma 3 poziomy, razem 15. Za poziomy gracz dostaje tytuły:
+Beginner → Gardener (3) → Skilled Gardener (6) → Expert Gardener (10) → **Master Gardener (15)**.
+Wszystkie kosztują razem ok. 1750 płatków, więc to cel na kilka miesięcy gry albo powód, żeby kupić paczkę.
+
+| Ulepszenie            | Co daje (na poziom)                          | Ceny (poz. 1 / 2 / 3) |
+|-----------------------|----------------------------------------------|-----------------------|
+| Rich Soil             | +1 kwiat z każdego zbioru                    | 40 / 100 / 200        |
+| Green Thumb           | +10% szans na nasiono przy zbiorze           | 30 / 80 / 160         |
+| Explorer Boots        | szukanie nasion co 170 / 140 / 110 m zamiast 200 m | 50 / 120 / 250  |
+| Market Stall          | +10% cen na rynku                            | 60 / 150 / 300        |
+| Golden Watering Can   | większe pole „Perfect” przy podlewaniu       | 25 / 60 / 120         |
+
+## Minigierka przy podlewaniu
+
+Kropla jeździ po pasku, gracz klika „Pour!”, gdy jest w zielonym polu. **Perfect** = roślina odzyskuje 1 serce,
+a co 2 idealne podlania dają +1 kwiat przy zbiorze. Pudło nie karze – roślina i tak jest podlana.
 ## Skąd gracz ma nasiona za darmo
 
 - **Wyprawy (główne źródło, bez limitu):** prawdziwy spacer z telefonem, co 200 m 40% szans na losowe nasiono.
@@ -47,6 +66,6 @@ a „kwiat dnia” sprzedaje się za podwójną cenę. Druga droga to zakup pła
 ## Dlaczego warto kupić płatki
 
 Farma z kilkoma grządkami zarabia mniej więcej 5–15 płatków dziennie, zależnie od tego, jakie kwiaty rosną.
-Paczka 100 płatków za $0.99 to więc około tygodnia pracy farmy naraz: np. 3 Lucky Charmy na najbliższe spacery
+Paczka 100 płatków za $0.99 to więc około tygodnia pracy farmy naraz: np. 2 poziomy ulepszeń ogrodu, 3 Lucky Charmy
 albo 2 Mystery Seeds i nowa grządka. Gracz, który nie płaci, może zdobyć wszystko samą grą, tylko wolniej.
 Zakup jest skrótem, a nie warunkiem gry.

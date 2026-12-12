@@ -80,6 +80,8 @@ public static class FlowerArtGenerator
 
         paths.Add(Save(DrawEmptySoil(), $"{OutDir}/EmptySoil.png"));
         paths.Add(Save(DrawWeed(), $"{OutDir}/Weed.png"));
+        foreach (var up in new[] { "Up_GreenThumb", "Up_Boots", "Up_Stall", "Up_Can", "WaterDrop" })
+            paths.Add(Save(DrawUpgrade(up), $"{OutDir}/{up}.png"));
 
         // Ikona aplikacji w większej rozdzielczości.
         Size = 512;
@@ -296,6 +298,69 @@ public static class FlowerArtGenerator
         cv.Draw(Segment(c + new Vector2(-30, 104), c + new Vector2(-6, 96), 3), Outline, 0f);
         cv.Draw(Segment(c + new Vector2(30, 104), c + new Vector2(6, 96), 3), Outline, 0f);
         return cv.px;
+    }
+
+    // Ikonki ulepszeń ogrodu.
+    static Color[] DrawUpgrade(string kind)
+    {
+        var cv = new Canvas();
+        float m = Size / 2f;
+        switch (kind)
+        {
+            case "Up_GreenThumb":   // dwa listki i nasionko
+                cv.Draw(Segment(new Vector2(m, 40), new Vector2(m, 150), 7), Stem, 4f);
+                cv.Draw(Ellipse(new Vector2(m - 48, 150), 55, 26, 0.6f), Leaf, 5f);
+                cv.Draw(Ellipse(new Vector2(m + 48, 175), 55, 26, -0.6f), Leaf, 5f);
+                cv.Draw(Ellipse(new Vector2(m, 55), 34, 24, 0), Seed, 5f);
+                break;
+            case "Up_Boots":        // but turystyczny
+                var boot = (Color)new Color32(0x9A, 0x5B, 0x2E, 255);
+                cv.Draw(Segment(new Vector2(m - 30, 200), new Vector2(m - 30, 95), 38), boot, 5f);
+                cv.Draw(Segment(new Vector2(m - 30, 80), new Vector2(m + 60, 80), 38), boot, 5f);
+                cv.Draw(Segment(new Vector2(m - 70, 46), new Vector2(m + 95, 46), 12), Outline, 0f);
+                cv.Draw(Segment(new Vector2(m - 60, 205), new Vector2(m + 2, 205), 10), new Color32(0xFF, 0xC9, 0x3C, 255), 4f);
+                break;
+            case "Up_Stall":        // złota moneta z kwiatkiem
+                cv.Draw(Circle(new Vector2(m, m), 100), new Color32(0xFF, 0xC9, 0x3C, 255), 6f);
+                cv.Draw(Circle(new Vector2(m, m), 78), new Color32(0xFF, 0xB0, 0x1C, 255), 4f);
+                for (int i = 0; i < 5; i++)
+                {
+                    float a = i * Mathf.PI * 2 / 5;
+                    var d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                    cv.Draw(Ellipse(new Vector2(m, m) + d * 30, 26, 15, a), Color.white, 4f);
+                }
+                cv.Draw(Circle(new Vector2(m, m), 16), new Color32(0xFF, 0x8C, 0x42, 255), 4f);
+                break;
+            case "Up_Can":          // złota konewka
+                var gold = (Color)new Color32(0xFF, 0xC9, 0x3C, 255);
+                cv.Draw(Segment(new Vector2(m + 25, 120), new Vector2(m + 90, 185), 13), gold, 5f);
+                cv.Draw(Ellipse(new Vector2(m + 92, 187), 24, 12, -0.8f), gold, 5f);
+                cv.Draw(p => Mathf.Abs(Ellipse(new Vector2(m - 85, 130), 34, 48, 0)(p)) - 9f, gold, 5f);
+                cv.Draw(Ellipse(new Vector2(m - 25, 110), 78, 64, 0), gold, 6f);
+                cv.Draw(Segment(new Vector2(m - 75, 182), new Vector2(m + 15, 182), 12), gold, 5f);
+                break;
+            default:                // WaterDrop: kropla wody
+                var blue = (Color)new Color32(0x4F, 0xB3, 0xFF, 255);
+                cv.Draw(p => Mathf.Min(Circle(new Vector2(m, 100), 62)(p), TriangleSdf(p, new Vector2(m - 58, 125), new Vector2(m + 58, 125), new Vector2(m, 225))), blue, 6f);
+                cv.Draw(Ellipse(new Vector2(m - 22, 120), 12, 20, 0.4f), new Color(1, 1, 1, 0.8f), 0f);
+                break;
+        }
+        return cv.px;
+    }
+
+    static float TriangleSdf(Vector2 p, Vector2 a, Vector2 b, Vector2 c)
+    {
+        // Odległość ze znakiem od trójkąta (ujemna w środku).
+        Vector2 e0 = b - a, e1 = c - b, e2 = a - c;
+        Vector2 v0 = p - a, v1 = p - b, v2 = p - c;
+        Vector2 pq0 = v0 - e0 * Mathf.Clamp01(Vector2.Dot(v0, e0) / Vector2.Dot(e0, e0));
+        Vector2 pq1 = v1 - e1 * Mathf.Clamp01(Vector2.Dot(v1, e1) / Vector2.Dot(e1, e1));
+        Vector2 pq2 = v2 - e2 * Mathf.Clamp01(Vector2.Dot(v2, e2) / Vector2.Dot(e2, e2));
+        float s = Mathf.Sign(e0.x * e2.y - e0.y * e2.x);
+        Vector2 d = Vector2.Min(Vector2.Min(new Vector2(pq0.sqrMagnitude, s * (v0.x * e0.y - v0.y * e0.x)),
+                                            new Vector2(pq1.sqrMagnitude, s * (v1.x * e1.y - v1.y * e1.x))),
+                                            new Vector2(pq2.sqrMagnitude, s * (v2.x * e2.y - v2.y * e2.x)));
+        return -Mathf.Sqrt(d.x) * Mathf.Sign(d.y);
     }
 
     // Pusta grządka: kopczyk ziemi z bruzdami i kamyczkami.

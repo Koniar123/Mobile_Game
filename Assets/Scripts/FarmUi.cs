@@ -17,6 +17,7 @@ public class FarmUI : MonoBehaviour
     [SerializeField] Button buyPlotButton;
     [SerializeField] TMP_Text buyPlotText;
     [SerializeField] SeedPicker seedPicker;
+    [SerializeField] WaterGame waterGame;
 
     [Header("Komunikaty")]
     [SerializeField] GameObject toastPanel;
@@ -117,6 +118,11 @@ public class FarmUI : MonoBehaviour
     }
 
     public void OpenSeedPicker(int plotIndex) => seedPicker.Open(plotIndex);
+    public void OpenWaterGame(int plotIndex)
+    {
+        if (waterGame != null) waterGame.Open(plotIndex);
+        else FarmManager.Instance.Water(plotIndex);
+    }
 
     // Komunikaty ustawiają się w kolejce, żeby jeden nie zasłaniał drugiego.
     void ShowToast(string message)

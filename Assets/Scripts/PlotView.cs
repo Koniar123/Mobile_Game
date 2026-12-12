@@ -124,6 +124,6 @@ public class PlotView : MonoBehaviour
             if (Time.unscaledTime < confirmUntil) { confirmUntil = 0; farm.GrowNow(index); }
             else { confirmUntil = Time.unscaledTime + 3f; Refresh(); }
         }
-        else farm.Water(index);
+        else ui.OpenWaterGame(index);
     }
 }

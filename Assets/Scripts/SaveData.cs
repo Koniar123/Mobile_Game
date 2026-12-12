@@ -13,6 +13,7 @@ public class PlotSave
     public int hearts;           // zdrowie 0-3, traci 1 za każdy dzień bez wody
     public int lastPenaltyDay;
     public bool dead;
+    public int perfectWaters;    // ile razy podlany idealnie (minigierka) - bonus przy zbiorze
 
     public bool IsEmpty => string.IsNullOrEmpty(flowerId);
 }
@@ -49,6 +50,7 @@ public class SaveData
     public int miniGameDay = -1;         // dzień, w którym liczymy gry w Garden Rush
     public int miniGamePlays;            // ile nagradzanych gier zagrano tego dnia
     public int miniGameBest;             // najlepszy wynik
+    public List<int> upgradeLevels = new List<int>();   // poziomy ulepszeń ogrodu (Upgrades.Id)
     public bool tipsShown;               // czy pokazaliśmy już wskazówki na start
     public long debugOffsetTicks;
 }

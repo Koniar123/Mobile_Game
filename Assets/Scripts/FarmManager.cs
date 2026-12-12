@@ -108,7 +108,9 @@ public class FarmManager : MonoBehaviour
         Changed();
     }
 
-    public void Water(int plotIndex)
+    // quality: 0 = rozlane, 1 = dobrze, 2 = idealnie (z minigierki podlewania).
+    // Podlewa się zawsze - minigierka daje tylko bonus, nigdy karę.
+    public void Water(int plotIndex, int quality = 1)
     {
         var p = Data.plots[plotIndex];
         if (p.IsEmpty || p.dead) return;
@@ -117,6 +119,11 @@ public class FarmManager : MonoBehaviour
         if (WateredToday(p)) { Message("Already watered today - come back tomorrow!"); return; }
 
         p.lastWateredDay = GameClock.Today;
+        if (quality >= 2)
+        {
+            p.perfectWaters++;
+            if (p.hearts < 3) p.hearts++;
+        }
         if (!IsBloomed(p))
         {
             p.daysWatered++;
@@ -134,15 +141,18 @@ public class FarmManager : MonoBehaviour
 
         // Lepsza opieka = większy zbiór. Przy 3 sercach dostajesz też dodatkowe nasiono.
         int flowers = Mathf.Max(1, f.harvestAmount * p.hearts / 3);
+        // Ulepszenie Rich Soil i idealne podlewanie (co 2 idealne podlania = +1 kwiat).
+        int bonus = Upgrades.ExtraFlowers + p.perfectWaters / 2;
+        flowers += bonus;
         // Nasiona wracają rzadko - trzeba je kupować w sklepie albo szukać na wyprawach.
-        int seeds = p.hearts == 3 && UnityEngine.Random.value < seedReturnChance ? 1 : 0;
+        int seeds = p.hearts == 3 && UnityEngine.Random.value < seedReturnChance + Upgrades.SeedChanceBonus ? 1 : 0;
         AddItem(f.id, ItemType.Kwiat, flowers);
         AddItem(f.id, ItemType.Nasiono, seeds);
 
         ClearPlot(plotIndex);
         Message(seeds > 0
-            ? $"Harvested {flowers}x {f.displayName} and found a seed!"
-            : $"Harvested {flowers}x {f.displayName}");
+            ? $"Harvested {flowers}x {f.displayName}{(bonus > 0 ? $" (+{bonus} bonus)" : "")} and found a seed!"
+            : $"Harvested {flowers}x {f.displayName}{(bonus > 0 ? $" (+{bonus} bonus)" : "")}");
     }
 
     public void ClearPlot(int plotIndex)
@@ -266,7 +276,7 @@ public class FarmManager : MonoBehaviour
     // Cena jednego kwiatu: cena bazowa * premia za serię, x2 dla kwiatu dnia.
     public int SellPrice(FlowerData f)
     {
-        float price = f.sellPrice * StreakBonus;
+        float price = f.sellPrice * StreakBonus * Upgrades.SellMultiplier;
         if (f == DemandFlower) price *= 2f;
         return Mathf.Max(1, Mathf.RoundToInt(price));
     }

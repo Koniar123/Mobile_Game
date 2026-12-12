@@ -19,7 +19,7 @@ public class ExpeditionManager : MonoBehaviour
     [SerializeField] float maxWalkSpeed = 4f;      // m/s; szybciej = jazda autem, nie liczymy
 
     public GpsState Gps { get; private set; } = GpsState.Off;
-    public float SearchEveryMeters => searchEveryMeters;
+    public float SearchEveryMeters => Upgrades.SearchMeters(searchEveryMeters);   // Explorer Boots skracają dystans
     // Pasek postępu pokazuje drogę do następnego pełnego kilometra.
     public float NextKmMeters => (D.expeditionKm + 1) * 1000f;
     public bool CharmActive => D.expeditionCharm;
@@ -62,7 +62,7 @@ public class ExpeditionManager : MonoBehaviour
         D.expeditionActive = true;
         D.expeditionMeters = 0;
         D.expeditionKm = 0;
-        D.expeditionNextFind = searchEveryMeters;
+        D.expeditionNextFind = SearchEveryMeters;
         D.expeditionFinds.Clear();
         D.expeditionCharm = D.luckyCharmReady;
         D.luckyCharmReady = false;
@@ -104,7 +104,7 @@ public class ExpeditionManager : MonoBehaviour
         while (D.expeditionMeters >= D.expeditionNextFind)
         {
             Search();
-            D.expeditionNextFind += searchEveryMeters;
+            D.expeditionNextFind += SearchEveryMeters;
         }
 
         while (D.expeditionMeters >= (D.expeditionKm + 1) * 1000f)
