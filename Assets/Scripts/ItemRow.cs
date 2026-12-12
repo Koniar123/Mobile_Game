@@ -37,6 +37,12 @@ public class ItemRow : MonoBehaviour
         SetButton(buttonB, buttonBText, null, null);
     }
 
+    public void SetIcon(Sprite sprite)
+    {
+        icon.sprite = sprite;
+        icon.color = Color.white;
+    }
+
     public void SetButtons(string a, UnityAction onA, string b = null, UnityAction onB = null)
     {
         SetButton(buttonA, buttonAText, a, onA);
