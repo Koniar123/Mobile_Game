@@ -4,9 +4,9 @@ using UnityEngine;
 // Siedzi na obiekcie GameManager. Przyciski wywołują te metody przez On Click / On Purchase.
 public class ShopManager : MonoBehaviour
 {
-    [SerializeField] int streakFreezePrice = 100;
-    [SerializeField] int luckyCharmPrice = 120;
-    [SerializeField] int mysterySeedsPrice = 150;
+    [SerializeField] int streakFreezePrice = 25;
+    [SerializeField] int luckyCharmPrice = 30;
+    [SerializeField] int mysterySeedsPrice = 40;
 
     FarmManager Farm => FarmManager.Instance;
 
@@ -25,15 +25,6 @@ public class ShopManager : MonoBehaviour
         Farm.Save();
         Farm.Changed();
         Farm.Message($"Streak freeze bought! You have {Farm.Data.streakFreezes}.");
-    }
-
-    public void BuySeeds(FlowerData flower)
-    {
-        if (flower == null || flower.seedPrice <= 0) { Farm.Message("These seeds can't be bought in the shop."); return; }
-        if (!Farm.SpendPetals(flower.seedPrice)) return;
-        Farm.AddItem(flower.id, ItemType.Nasiono, 1);
-        Farm.Save();
-        Farm.Message($"Bought 1x {flower.displayName} seed");
     }
 
     // Lucky Charm: lepsze szanse na rzadkie kwiaty na całej wyprawie.

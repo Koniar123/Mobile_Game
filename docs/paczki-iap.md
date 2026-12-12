@@ -19,30 +19,28 @@ Product ID w Google Play muszą być identyczne jak w kodzie (`Assets/Scripts/Ia
 
 ## Na co gracz wydaje płatki (w grze, nie w Google Play)
 
+Płatków zdobywa się mało, więc każdy jest coś wart. Za to wszystko kosztuje niewiele:
+
 | Element                                   | Cena w płatkach                          |
 |-------------------------------------------|------------------------------------------|
-| **Lucky Charm** – lepsze szanse na rzadkie kwiaty przez całą wyprawę | 120                |
-| **Mystery Seeds** – 3 losowe nasiona, duża szansa na rzadkie        | 150                |
-| **Grow now** – roślina rośnie o 1 dzień od razu                     | 15 / 30 / 50 (zależnie od rzadkości) |
-| Zamrożenie serii (Streak Freeze)          | 100                                      |
-| Nowa grządka                              | 100, 200, 350, 500, 750, 1000, 1500, 2000 |
-| Nasiona: Daisy, Dandelion                 | 12                                       |
-| Nasiona: Chamomile / Corn Poppy           | 18 / 20                                  |
-| Nasiona: Cornflower, Forget-me-not        | 40                                       |
-| Nasiona: Wood Anemone / Heather           | 45 / 50                                  |
+| **Lucky Charm** – lepsze szanse na rzadkie kwiaty przez całą wyprawę | 30                 |
+| **Mystery Seeds** – 3 losowe nasiona, duża szansa na rzadkie        | 40                 |
+| **Grow now** – roślina rośnie o 1 dzień od razu                     | 5 / 10 / 20 (zależnie od rzadkości) |
+| Zamrożenie serii (Streak Freeze)          | 25                                       |
+| Nowa grządka                              | 25, 50, 75, 100, 150, 200, 300, 400      |
 
-Lily of the Valley i Marsh Marigold nie są w sklepie – można je znaleźć tylko na wyprawach albo w Mystery Seeds.
+**Nasion nie da się kupić za płatki.** Zdobywa się je tylko na wyprawach, przy zbiorze (50% szans przy pełnym zdrowiu rośliny), w minigierce albo w Mystery Seeds.
 
 ## Skąd gracz ma kwiaty i płatki za darmo
 
-- **Wyprawy (główne źródło kwiatów):** gracz naprawdę chodzi z telefonem. Co 200 m jest 40% szans na losowe nasiono.
-  Im dłuższy spacer, tym rzadsze kwiaty: do 1 km głównie pospolite, od 1 km więcej rzadkich, od 3 km „dzikie tereny” z największą szansą na bardzo rzadkie. Każdy przebyty kilometr daje +10 płatków.
-- Zbiór kwiatów: 2 kwiaty do sprzedania na rynku; nasiono wraca tylko czasem (35% przy pełnym zdrowiu rośliny).
-- Codzienne podlewanie: 3–8 płatków dziennie, a za pełną serię 7 / 14 / 30 dni bonus 25 / 50 / 100 płatków.
-- Reklama z nagrodą (LevelPlay / Unity Ads): **+15 płatków**, maksymalnie **3 reklamy dziennie**.
+- **Wyprawy (główne źródło kwiatów, bez limitu):** gracz naprawdę chodzi z telefonem. Co 200 m jest 40% szans na losowe nasiono.
+  Im dłuższy spacer, tym rzadsze kwiaty: do 1 km głównie pospolite, od 1 km więcej rzadkich, od 3 km „dzikie tereny”. Każdy kilometr daje +2 płatki.
+- **Minigierka Garden Rush (na złą pogodę):** 30 sekund klikania kwiatów, omijania chwastów. 3 nagradzane gry dziennie: do 2 płatków za grę i 35% szans na nasiono przy wyniku 40+.
+- **Rynek:** kwiaty sprzedaje się za 1–15 płatków (zależnie od rzadkości), „kwiat dnia” za podwójną cenę.
+- **Codzienne podlewanie:** 1–3 płatki dziennie, a za serię 7 / 14 / 30 dni bonus 5 / 10 / 25 płatków.
+- **Reklama z nagrodą** (LevelPlay / Unity Ads): **+5 płatków**, maksymalnie **3 reklamy dziennie**.
 
 ## Dlaczego warto kupić płatki
 
-Kupione nasiona dają tylko mały zysk, a najlepsze kwiaty są losowe i trzeba po nie chodzić. Płatki pozwalają to przyspieszyć:
-Lucky Charm (rzadsze kwiaty na spacerze), Mystery Seeds (szansa na rzadki gatunek bez wychodzenia), Grow now (szybszy zbiór)
-i Streak Freeze (ochrona serii). Paczka 100 płatków za $0.99 to np. jeden Lucky Charm albo zamrożenie serii.
+Za darmo gracz zbiera kilka płatków dziennie. Paczka 100 płatków za $0.99 to od razu np. 3 Lucky Charmy albo 2 Mystery Seeds,
+czyli dużo rzadkich kwiatów bez czekania. Płatki z paczki starczają na długo, bo wszystko w grze kosztuje mało.

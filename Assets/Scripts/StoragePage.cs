@@ -89,7 +89,7 @@ public class StoragePage : MonoBehaviour
             }
             summaryText.text = type == ItemType.Nasiono ? $"Seeds in storage: {total}" : $"Flowers in storage: {total}";
             emptyText.text = type == ItemType.Nasiono
-                ? "No seeds. Buy them in the Shop or find them on expeditions!"
+                ? "No seeds. Find them on expeditions or try Mystery Seeds!"
                 : "No flowers yet. Harvest blooming plants on your farm!";
         }
 

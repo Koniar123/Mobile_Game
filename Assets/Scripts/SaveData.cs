@@ -28,7 +28,7 @@ public class ItemStack
 [Serializable]
 public class SaveData
 {
-    public int petals = 50;              // waluta gry: "płatki"
+    public int petals = 10;              // waluta gry: "płatki"
     public int streak;                   // seria dni opieki
     public int lastCareDay = -100;       // ostatni dzień, w którym coś podlałeś
     public int streakFreezes;            // "zamrożenia serii" (do kupienia)
@@ -46,6 +46,9 @@ public class SaveData
     public int expeditionKm;             // ile pełnych kilometrów już nagrodzono
     public bool expeditionCharm;         // czy na tej wyprawie działa Lucky Charm
     public bool luckyCharmReady;         // kupiony Lucky Charm czeka na następną wyprawę
+    public int miniGameDay = -1;         // dzień, w którym liczymy gry w Garden Rush
+    public int miniGamePlays;            // ile nagradzanych gier zagrano tego dnia
+    public int miniGameBest;             // najlepszy wynik
     public bool tipsShown;               // czy pokazaliśmy już wskazówki na start
     public long debugOffsetTicks;
 }

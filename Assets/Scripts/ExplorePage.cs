@@ -15,6 +15,8 @@ public class ExplorePage : MonoBehaviour
     [SerializeField] TMP_Text startButtonText;
     [SerializeField] Button stopButton;
     [SerializeField] Button testWalkButton;
+    [SerializeField] Button miniGameButton;     // "Bad weather?" - minigierka w domu
+    [SerializeField] MiniGame miniGame;
 
     FarmManager farm;
     ExpeditionManager exp;
@@ -25,6 +27,7 @@ public class ExplorePage : MonoBehaviour
         stopButton.onClick.AddListener(() => ExpeditionManager.Instance.StopExpedition());
         testWalkButton.onClick.AddListener(() => ExpeditionManager.Instance.DebugWalk(250f));
         testWalkButton.gameObject.SetActive(Application.isEditor || Debug.isDebugBuild);
+        if (miniGameButton != null) miniGameButton.onClick.AddListener(() => miniGame.Open());
     }
 
     void OnEnable()
@@ -62,17 +65,13 @@ public class ExplorePage : MonoBehaviour
         string[] zones = { "Near home: mostly common flowers", "Far away: more rare flowers!", "Wild lands: very rare flowers!" };
         string charm = exp.CharmActive ? "\n<color=#C77DFF>Lucky Charm active!</color>"
                      : exp.CharmReady ? "\n<color=#C77DFF>Lucky Charm ready for this expedition</color>" : "";
-        int left = exp.ExpeditionsLeftToday;
         if (active)
             statusText.text = $"{zones[exp.Tier]}{charm}\n<color=#FFC93C>Keep the app open while you walk.</color>";
-        else if (left > 0)
-            statusText.text = $"Walk to find seeds. The longer you walk, the rarer the flowers (1 km, 3 km).{charm}";
         else
-            statusText.text = "You are tired after today's walks.\nCome back tomorrow for new expeditions!";
+            statusText.text = $"Walk to find seeds. The longer you walk, the rarer the flowers (1 km, 3 km).{charm}";
 
         startButton.gameObject.SetActive(!active);
-        startButton.interactable = left > 0;
-        startButtonText.text = left > 0 ? $"Start expedition ({left} left)" : "No expeditions left";
+        startButtonText.text = "Start expedition";
         stopButton.gameObject.SetActive(active);
         testWalkButton.interactable = active;
 

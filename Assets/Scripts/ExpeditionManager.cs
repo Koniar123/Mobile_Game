@@ -16,8 +16,7 @@ public class ExpeditionManager : MonoBehaviour
     [SerializeField] float searchEveryMeters = 200f; // co ile metrów szukamy kwiatka
     [Range(0, 1)] [SerializeField] float findChance = 0.4f;
     [Range(0, 1)] [SerializeField] float charmFindBonus = 0.25f; // dodatkowa szansa z Lucky Charm
-    [SerializeField] int maxPerDay = 5;
-    [SerializeField] int kmReward = 10;            // płatki za każdy przebyty kilometr
+    [SerializeField] int kmReward = 2;             // płatki za każdy przebyty kilometr
     [SerializeField] float maxWalkSpeed = 4f;      // m/s; szybciej = jazda autem, nie liczymy
 
     public GpsState Gps { get; private set; } = GpsState.Off;
@@ -36,9 +35,6 @@ public class ExpeditionManager : MonoBehaviour
     public bool Active => D.expeditionActive;
     public float Meters => D.expeditionMeters;
     public IReadOnlyList<string> Finds => D.expeditionFinds;
-
-    public int ExpeditionsLeftToday =>
-        maxPerDay - (D.expeditionDay == GameClock.Today ? D.expeditionsToday : 0);
 
     // Im dłużej idziesz, tym rzadsze kwiaty: 0 = do 1 km, 1 = do 3 km, 2 = dalej.
     public int Tier
@@ -63,10 +59,7 @@ public class ExpeditionManager : MonoBehaviour
     public void StartExpedition()
     {
         if (Active) return;
-        if (ExpeditionsLeftToday <= 0) { Farm.Message("No more expeditions today - come back tomorrow!"); return; }
 
-        if (D.expeditionDay != GameClock.Today) { D.expeditionDay = GameClock.Today; D.expeditionsToday = 0; }
-        D.expeditionsToday++;
         D.expeditionActive = true;
         D.expeditionMeters = 0;
         D.expeditionKm = 0;

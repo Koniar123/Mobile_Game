@@ -10,7 +10,7 @@ public class FarmManager : MonoBehaviour
     [SerializeField] FlowerDatabase database;
     [SerializeField] int startPlots = 4;
     [SerializeField] int maxPlots = 12;
-    [Range(0, 1)] [SerializeField] float seedReturnChance = 0.35f; // szansa na nasiono przy zbiorze (tylko przy 3 sercach)
+    [Range(0, 1)] [SerializeField] float seedReturnChance = 0.5f; // szansa na nasiono przy zbiorze (tylko przy 3 sercach)
 
     public SaveData Data { get; private set; }
     public FlowerDatabase Database => database;
@@ -152,7 +152,7 @@ public class FarmManager : MonoBehaviour
     }
 
     // Każda kolejna grządka jest wyraźnie droższa.
-    static readonly int[] PlotPrices = { 100, 200, 350, 500, 750, 1000, 1500, 2000 };
+    static readonly int[] PlotPrices = { 25, 50, 75, 100, 150, 200, 300, 400 };
 
     public int NextPlotPrice
     {
@@ -167,7 +167,7 @@ public class FarmManager : MonoBehaviour
 
     // Cena za jeden dodatkowy dzień wzrostu (zależy od rzadkości kwiatu).
     public int GrowNowPrice(FlowerData f) =>
-        f.rarity == FlowerRarity.Pospolity ? 15 : f.rarity == FlowerRarity.Rzadki ? 30 : 50;
+        f.rarity == FlowerRarity.Pospolity ? 5 : f.rarity == FlowerRarity.Rzadki ? 10 : 20;
 
     public bool CanGrowNow(PlotSave p) => !p.IsEmpty && !p.dead && !IsBloomed(p) && WateredToday(p);
 
@@ -213,7 +213,7 @@ public class FarmManager : MonoBehaviour
         Data.lastCareDay = today;
 
         // Mała nagroda codziennie, duże nagrody za pełne tygodnie i miesiące.
-        int reward = 3 + Mathf.Min(Data.streak, 20) / 4;
+        int reward = 1 + Mathf.Min(Data.streak, 20) / 10;
         int bonus = StreakMilestoneBonus(Data.streak);
         Data.petals += reward + bonus;
         Message(bonus > 0
@@ -223,9 +223,9 @@ public class FarmManager : MonoBehaviour
 
     static int StreakMilestoneBonus(int streak)
     {
-        if (streak == 7) return 25;
-        if (streak == 14) return 50;
-        if (streak > 0 && streak % 30 == 0) return 100;
+        if (streak == 7) return 5;
+        if (streak == 14) return 10;
+        if (streak > 0 && streak % 30 == 0) return 25;
         return 0;
     }
 
