@@ -79,6 +79,7 @@ public static class FlowerArtGenerator
         }
 
         paths.Add(Save(DrawEmptySoil(), $"{OutDir}/EmptySoil.png"));
+        paths.Add(Save(DrawWeed(), $"{OutDir}/Weed.png"));
 
         // Ikona aplikacji w większej rozdzielczości.
         Size = 512;
@@ -268,6 +269,32 @@ public static class FlowerArtGenerator
                 Spike(cv, st, c + new Vector2(0, -80), c + new Vector2(0, 95), 1.7f, true);
                 break;
         }
+        return cv.px;
+    }
+
+    // Chwast do minigierki: kolczaste ciemnozielone liście z brązowymi końcówkami.
+    static Color[] DrawWeed()
+    {
+        var cv = new Canvas();
+        var c = new Vector2(Size / 2f, 60);
+        var dark = (Color)new Color32(0x3E, 0x6B, 0x2A, 255);
+        var tip = (Color)new Color32(0x8A, 0x5A, 0x34, 255);
+        float[] angles = { -1.1f, -0.65f, -0.25f, 0.2f, 0.6f, 1.05f };
+        foreach (var a in angles)
+        {
+            var dir = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
+            float len = 150 - Mathf.Abs(a) * 45;
+            cv.Draw(Ellipse(c + dir * len * 0.5f, len * 0.5f, 16, Mathf.PI / 2f - a), dark, 5f);
+            cv.Draw(Circle(c + dir * (len - 6), 11), tip, 4f);
+        }
+        cv.Draw(Ellipse(c, 46, 18, 0), new Color32(0x6B, 0x43, 0x25, 255), 5f);
+        // Złe oczka - żeby od razu było widać, że tego nie klikamy.
+        cv.Draw(Circle(c + new Vector2(-16, 86), 12), Color.white, 4f);
+        cv.Draw(Circle(c + new Vector2(16, 86), 12), Color.white, 4f);
+        cv.Draw(Circle(c + new Vector2(-14, 83), 5), Outline, 0f);
+        cv.Draw(Circle(c + new Vector2(14, 83), 5), Outline, 0f);
+        cv.Draw(Segment(c + new Vector2(-30, 104), c + new Vector2(-6, 96), 3), Outline, 0f);
+        cv.Draw(Segment(c + new Vector2(30, 104), c + new Vector2(6, 96), 3), Outline, 0f);
         return cv.px;
     }
 

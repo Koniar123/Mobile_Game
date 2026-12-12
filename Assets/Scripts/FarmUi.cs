@@ -61,6 +61,7 @@ public class FarmUI : MonoBehaviour
             ShowToast("Welcome to your Flower Farm!");
             ShowToast("Tap Plant on an empty plot to sow seeds.");
             ShowToast("Water every day - flowers grow only on watered days.");
+            ShowToast("Seeds are found on walks - go on an expedition!");
             ShowToast("Harvest blooms and sell them at the Market!");
             d.tipsShown = true;
             farm.Save();

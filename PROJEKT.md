@@ -16,9 +16,9 @@ Kwiaty i nasiona zdobywa się w stylu Pokémon GO. Gracz wybiera się na **wypra
 ## Ekonomia i monetyzacja
 
 - Walutą gry są **płatki (petals)**. Gracz zdobywa je za codzienną opiekę (seria dni) i za sprzedaż zebranych kwiatów.
-- Za płatki kupuje się nasiona, nowe grządki (100–2000), „zamrożenie serii”, **Lucky Charm** (rzadsze kwiaty na wyprawie), **Mystery Seeds** (3 losowe nasiona) i **Grow now** (szybszy wzrost rośliny).
+- Płatków zdobywa się mało, ale wszystko kosztuje niewiele: nowe grządki (25–400), „zamrożenie serii” (25), **Lucky Charm** (30, rzadsze kwiaty na wyprawie), **Mystery Seeds** (40, 3 losowe nasiona) i **Grow now** (5–20, szybszy wzrost). **Nasion nie da się kupić** – zdobywa się je na spacerach.
 - **Zakupy w aplikacji (IAP):** paczki płatków za prawdziwe pieniądze, 100 / 600 / 1300 płatków.
-- **Reklamy z nagrodą:** obejrzenie reklamy daje +15 płatków, maksymalnie 3 razy dziennie.
+- **Reklamy z nagrodą:** obejrzenie reklamy daje +5 płatków, maksymalnie 3 razy dziennie.
 - Płatków nie da się wymienić z powrotem na prawdziwe pieniądze (zgodnie z zasadami Google Play).
 
 ## Stan projektu
@@ -29,7 +29,8 @@ Zrobione:
 - interfejs: farma, okno wyboru nasion, dolny pasek zakładek,
 - grafiki kwiatów: ikonka i 5 etapów wzrostu dla każdego z 10 gatunków (rysowane narzędziem `Farma > Generate flower art`),
 - **Storage (magazyn):** nasiona, zebrane kwiaty i atlas odkrytych gatunków,
-- **Explore (wyprawy) – główne źródło kwiatów:** prawdziwy spacer z GPS, co 200 m 40% szans na losowe nasiono; im dłuższy spacer, tym rzadsze kwiaty (progi 1 km i 3 km), +10 płatków za każdy kilometr, jazda szybsza niż 4 m/s się nie liczy,
+- **Explore (wyprawy) – główne źródło kwiatów, bez limitu:** prawdziwy spacer z GPS, co 200 m 40% szans na losowe nasiono; im dłuższy spacer, tym rzadsze kwiaty (progi 1 km i 3 km), +2 płatki za każdy kilometr, jazda szybsza niż 4 m/s się nie liczy,
+- **Garden Rush:** minigierka na złą pogodę (30 s klikania kwiatów i omijania chwastów), 3 nagradzane gry dziennie,
 - **Market (rynek):** sprzedaż kwiatów za płatki, premia za serię dni i „kwiat dnia” sprzedawany za podwójną cenę,
 - sklep: nasiona i zamrożenie serii za płatki,
 - IAP (paczki płatków) i reklamy z nagrodą,

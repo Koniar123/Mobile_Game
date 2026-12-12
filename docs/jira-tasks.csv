@@ -24,3 +24,5 @@ Summary,Issue Type,Status,Description
 "Google Play release",Zadanie,Do zrobienia,"Google Play Console account, app listing and IAP products (petals_small, petals_medium, petals_large)."
 "Flower artwork",Zadanie,Gotowe,"Icon and 5 growth stages for all 10 flowers (FlowerArtGenerator.cs)."
 "Trading flowers between players",Zadanie,Do zrobienia,"Online exchange of flowers between players."
+"Garden Rush mini-game",Zadanie,Gotowe,"Indoor mini-game for bad weather: tap flowers, avoid weeds, small daily rewards."
+"Economy balance",Zadanie,Gotowe,"Seeds only from walking, unlimited expeditions, scarce but valuable petals."

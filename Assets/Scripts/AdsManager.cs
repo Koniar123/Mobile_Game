@@ -10,8 +10,8 @@ public class AdsManager : MonoBehaviour
     [SerializeField] string appKey = "29ff475cd";
     [Tooltip("Ad Unit ID reklamy typu Rewarded z panelu LevelPlay")]
     [SerializeField] string rewardedAdUnitId = "sa44se3gxpix0os1";
-    [SerializeField] int rewardPetals = 20;
-    [SerializeField] int maxAdsPerDay = 5;
+    [SerializeField] int rewardPetals = 5;
+    [SerializeField] int maxAdsPerDay = 3;
 
     LevelPlayRewardedAd rewardedAd;
 
