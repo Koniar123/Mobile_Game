@@ -59,7 +59,7 @@ public class ExplorePage : MonoBehaviour
         float progress = Mathf.Clamp01((exp.Meters - kmStart) / 1000f);
         progressFill.anchorMax = new Vector2(active ? progress : 0f, 1f);
         distanceText.text = active
-            ? $"{Mathf.RoundToInt(exp.Meters)} m  (next km bonus at {Mathf.RoundToInt(exp.NextKmMeters)} m)"
+            ? $"{Mathf.RoundToInt(exp.Meters)} m walked"
             : "0 m";
 
         string[] zones = { "Near home: mostly common flowers", "Far away: more rare flowers!", "Wild lands: very rare flowers!" };

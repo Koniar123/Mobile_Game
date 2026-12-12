@@ -62,7 +62,7 @@ public class FarmUI : MonoBehaviour
             ShowToast("Tap Plant on an empty plot to sow seeds.");
             ShowToast("Water every day - flowers grow only on watered days.");
             ShowToast("Seeds are found on walks - go on an expedition!");
-            ShowToast("Harvest blooms and sell them at the Market!");
+            ShowToast("Sell your harvest at the Market - that's how you earn petals!");
             d.tipsShown = true;
             farm.Save();
         }

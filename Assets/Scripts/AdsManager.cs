@@ -10,7 +10,6 @@ public class AdsManager : MonoBehaviour
     [SerializeField] string appKey = "29ff475cd";
     [Tooltip("Ad Unit ID reklamy typu Rewarded z panelu LevelPlay")]
     [SerializeField] string rewardedAdUnitId = "sa44se3gxpix0os1";
-    [SerializeField] int rewardPetals = 5;
     [SerializeField] int maxAdsPerDay = 3;
 
     LevelPlayRewardedAd rewardedAd;
@@ -71,9 +70,13 @@ public class AdsManager : MonoBehaviour
         var d = Farm.Data;
         if (d.adsDay != GameClock.Today) { d.adsDay = GameClock.Today; d.adsWatched = 0; }
         d.adsWatched++;
-        Farm.AddPetals(rewardPetals);
+        // Płatki są tylko z plonów - reklama daje losowe nasiono.
+        var seed = ExpeditionManager.Instance != null ? ExpeditionManager.Instance.PickFlower(0) : null;
+        if (seed != null) Farm.AddItem(seed.id, ItemType.Nasiono, 1);
         Farm.Save();
-        Farm.Message($"+{rewardPetals} petals for watching! ({AdsLeftToday} ads left today)");
+        Farm.Message(seed != null
+            ? $"Free seed: {seed.displayName}! ({AdsLeftToday} ads left today)"
+            : $"Thanks for watching! ({AdsLeftToday} ads left today)");
     }
 
     void OnDestroy() => rewardedAd?.DestroyAd();
