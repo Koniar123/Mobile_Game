@@ -66,6 +66,7 @@ public static class Upgrades
 
         while (D.upgradeLevels.Count < Count) D.upgradeLevels.Add(0);
         D.upgradeLevels[(int)id]++;
+        GameFeel.Play(Sfx.LevelUp, true);
         farm.Message($"{Name(id)} level {Level(id)}! {Effect(id, Level(id))}");
         if (TotalLevels == Count * MaxLevel) farm.Message("All upgrades done - you are a Master Gardener!");
         farm.Changed();

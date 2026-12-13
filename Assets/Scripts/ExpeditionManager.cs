@@ -1,11 +1,14 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 #if UNITY_ANDROID
 using UnityEngine.Android;
 #endif
 
-// Wyprawy: gracz naprawdę chodzi (GPS), a co kawałek drogi ma szansę znaleźć nasiona kwiatka.
+// Wyprawy: gracz naprawdę chodzi, a co kawałek drogi ma szansę znaleźć nasiona kwiatka.
+// Drogę liczymy krokomierzem telefonu (działa też z ekranem wyłączonym i telefonem w kieszeni),
+// a gdy telefon go nie ma - przez GPS (wtedy aplikacja musi być otwarta).
 // Siedzi na GameManager obok FarmManager.
 public class ExpeditionManager : MonoBehaviour
 {
@@ -17,8 +20,13 @@ public class ExpeditionManager : MonoBehaviour
     [Range(0, 1)] [SerializeField] float findChance = 0.4f;
     [Range(0, 1)] [SerializeField] float charmFindBonus = 0.25f; // dodatkowa szansa z Lucky Charm
     [SerializeField] float maxWalkSpeed = 4f;      // m/s; szybciej = jazda autem, nie liczymy
+    [SerializeField] float stepLength = 0.7f;      // ile metrów to jeden krok
+    [SerializeField] float maxStepsPerSecond = 3.5f; // więcej = potrząsanie telefonem, nie liczymy
+
+    const string ActivityPermission = "android.permission.ACTIVITY_RECOGNITION";
 
     public GpsState Gps { get; private set; } = GpsState.Off;
+    public bool UsingSteps { get; private set; }   // true = drogę liczy krokomierz
     public float SearchEveryMeters => Upgrades.SearchMeters(searchEveryMeters);   // Explorer Boots skracają dystans
     // Pasek postępu pokazuje drogę do następnego pełnego kilometra.
     public float NextKmMeters => (D.expeditionKm + 1) * 1000f;
@@ -50,7 +58,7 @@ public class ExpeditionManager : MonoBehaviour
 
     void Start()
     {
-        if (Active) StartCoroutine(StartGps());
+        if (Active) StartCoroutine(StartTracking());
     }
 
     // ---------------- WYPRAWA ----------------
@@ -66,8 +74,9 @@ public class ExpeditionManager : MonoBehaviour
         D.expeditionFinds.Clear();
         D.expeditionCharm = D.luckyCharmReady;
         D.luckyCharmReady = false;
+        D.expeditionLastSteps = -1;
 
-        StartCoroutine(StartGps());
+        StartCoroutine(StartTracking());
         Farm.Message(D.expeditionCharm
             ? "Expedition started with a Lucky Charm! Rare flowers are easier to find."
             : "Expedition started! The longer you walk, the rarer the flowers.");
@@ -81,7 +90,9 @@ public class ExpeditionManager : MonoBehaviour
         Farm.Message($"Expedition ended: {Mathf.RoundToInt(D.expeditionMeters)} m walked, {D.expeditionFinds.Count} seeds found.");
         D.expeditionActive = false;
         D.expeditionCharm = false;
+        D.expeditionLastSteps = -1;
         StopGps();
+        StopSteps();
         Farm.Changed();
         Farm.Save();
     }
@@ -129,6 +140,7 @@ public class ExpeditionManager : MonoBehaviour
         if (f == null) return;
         Farm.AddItem(f.id, ItemType.Nasiono, 1);
         D.expeditionFinds.Add(f.id);
+        GameFeel.Play(Sfx.Seed, true);
         Farm.Message($"You found {f.displayName} seeds! ({RarityName(f.rarity)})");
     }
 
@@ -160,6 +172,94 @@ public class ExpeditionManager : MonoBehaviour
 
     // Przycisk testowy - w edytorze nie ma GPS, więc "chodzimy" przyciskiem.
     public void DebugWalk(float meters) => AddDistance(meters);
+
+    // ---------------- ŚLEDZENIE DROGI ----------------
+
+    // Najpierw krokomierz (oszczędza baterię i działa w kieszeni), a jak go nie ma - GPS.
+    IEnumerator StartTracking()
+    {
+        yield return StartCoroutine(StartSteps());
+        if (!UsingSteps) yield return StartCoroutine(StartGps());
+        Farm.Changed();
+    }
+
+    // ---------------- KROKOMIERZ ----------------
+
+    IEnumerator StartSteps()
+    {
+        if (UsingSteps) yield break;
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if (!Permission.HasUserAuthorizedPermission(ActivityPermission))
+        {
+            bool answered = false;
+            var callbacks = new PermissionCallbacks();
+            callbacks.PermissionGranted += _ => answered = true;
+            callbacks.PermissionDenied += _ => answered = true;
+            Permission.RequestUserPermission(ActivityPermission, callbacks);
+            float wait = 20f;
+            while (!answered && wait > 0)
+            {
+                wait -= Time.unscaledDeltaTime;
+                yield return null;
+            }
+            if (!Permission.HasUserAuthorizedPermission(ActivityPermission)) yield break;
+        }
+#endif
+
+        StepCounter counter = null;
+        try
+        {
+            counter = StepCounter.current;
+            if (counter != null && !counter.enabled) InputSystem.EnableDevice(counter);
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning("Step counter unavailable: " + e.Message);
+            counter = null;
+        }
+        if (counter == null || !counter.enabled) yield break;
+
+        UsingSteps = true;
+    }
+
+    void StopSteps()
+    {
+        UsingSteps = false;
+    }
+
+    float nextStepRead;
+
+    void ReadSteps()
+    {
+        // Czytamy co 2 s - częściej nie ma sensu, a każdy odczyt zapisuje grę.
+        if (Time.unscaledTime < nextStepRead) return;
+        nextStepRead = Time.unscaledTime + 2f;
+
+        var counter = StepCounter.current;
+        if (counter == null) return;
+        int steps = counter.stepCounter.ReadValue();   // kroki od włączenia telefonu
+        if (steps <= 0) return;                          // czujnik jeszcze nic nie podał
+
+        long now = System.DateTime.UtcNow.Ticks;
+        if (D.expeditionLastSteps < 0 || steps < D.expeditionLastSteps)
+        {
+            // Początek wyprawy albo telefon był zrestartowany - zaczynamy liczyć od teraz.
+            D.expeditionLastSteps = steps;
+            D.expeditionLastStepsTicks = now;
+            return;
+        }
+
+        int delta = steps - D.expeditionLastSteps;
+        if (delta <= 0) return;
+
+        // Ochrona przed potrząsaniem telefonem: nie więcej kroków, niż da się zrobić w tym czasie.
+        double seconds = System.Math.Max(0, (now - D.expeditionLastStepsTicks) / (double)System.TimeSpan.TicksPerSecond);
+        int allowed = (int)(seconds * maxStepsPerSecond) + 10;
+        D.expeditionLastSteps = steps;
+        D.expeditionLastStepsTicks = now;
+        AddDistance(Mathf.Min(delta, allowed) * stepLength);
+    }
 
     // ---------------- GPS ----------------
 
@@ -228,7 +328,13 @@ public class ExpeditionManager : MonoBehaviour
 
     void Update()
     {
-        if (!Active || Gps != GpsState.Running) return;
+        // W trybie GPS ekran nie może zgasnąć, bo wtedy GPS przestaje liczyć drogę.
+        int sleep = Active && !UsingSteps ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting;
+        if (Screen.sleepTimeout != sleep) Screen.sleepTimeout = sleep;
+
+        if (!Active) return;
+        if (UsingSteps) { ReadSteps(); return; }
+        if (Gps != GpsState.Running) return;
 
         var p = Input.location.lastData;
         if (p.timestamp == lastTimestamp) return;
@@ -272,6 +378,7 @@ public class ExpeditionManager : MonoBehaviour
     void OnApplicationPause(bool paused)
     {
         // Po powrocie do gry wznawiamy GPS (system mógł go wyłączyć).
-        if (!paused && Active && Gps != GpsState.Running) StartCoroutine(StartGps());
+        if (!paused) nextStepRead = 0;   // po powrocie od razu doliczamy kroki zrobione w kieszeni
+        if (!paused && Active && !UsingSteps && Gps != GpsState.Running) StartCoroutine(StartTracking());
     }
 }

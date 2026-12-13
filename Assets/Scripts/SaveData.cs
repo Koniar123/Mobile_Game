@@ -47,6 +47,8 @@ public class SaveData
     public int expeditionKm;             // ile pełnych kilometrów już nagrodzono
     public bool expeditionCharm;         // czy na tej wyprawie działa Lucky Charm
     public bool luckyCharmReady;         // kupiony Lucky Charm czeka na następną wyprawę
+    public int expeditionLastSteps = -1; // stan krokomierza przy ostatnim odczycie (-1 = jeszcze nie czytano)
+    public long expeditionLastStepsTicks; // kiedy był ostatni odczyt krokomierza
     public int miniGameDay = -1;         // dzień, w którym liczymy gry w Garden Rush
     public int miniGamePlays;            // ile nagradzanych gier zagrano tego dnia
     public int miniGameBest;             // najlepszy wynik

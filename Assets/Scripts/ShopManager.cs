@@ -15,6 +15,7 @@ public class ShopManager : MonoBehaviour
     {
         Farm.AddPetals(amount);
         Farm.Save();
+        GameFeel.Play(Sfx.Coin, true);
         Farm.Message($"Thank you! +{amount} petals");
     }
 

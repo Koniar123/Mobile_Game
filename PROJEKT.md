@@ -29,7 +29,7 @@ Zrobione:
 - interfejs: farma, okno wyboru nasion, dolny pasek zakładek,
 - grafiki kwiatów: ikonka i 5 etapów wzrostu dla każdego z 10 gatunków (rysowane narzędziem `Farma > Generate flower art`),
 - **Storage (magazyn):** nasiona, zebrane kwiaty i atlas odkrytych gatunków,
-- **Explore (wyprawy) – główne źródło kwiatów, bez limitu:** prawdziwy spacer z GPS, co 200 m 40% szans na losowe nasiono; im dłuższy spacer, tym rzadsze kwiaty (progi 1 km i 3 km), jazda szybsza niż 4 m/s się nie liczy,
+- **Explore (wyprawy) – główne źródło kwiatów, bez limitu:** prawdziwy spacer (krokomierz albo GPS), co 200 m 40% szans na losowe nasiono; im dłuższy spacer, tym rzadsze kwiaty (progi 1 km i 3 km), jazda szybsza niż 4 m/s się nie liczy,
 - **Garden Rush:** minigierka na złą pogodę – łączenie kwiatów w trójki (plansza 6×6, 25 ruchów, kaskady i combo, 4 w linii czyści cały rząd, chwasty dają bonus), 3 gry dziennie z szansą na nasiono,
 - **Garden upgrades:** główny długoterminowy cel – 5 stałych ulepszeń po 3 poziomy (Rich Soil, Green Thumb, Explorer Boots, Market Stall, Golden Watering Can) i tytuły od Beginner do Master Gardener.
 - **Minigierka przy podlewaniu:** kropla na pasku, „Perfect” leczy roślinę i daje dodatkowe kwiaty przy zbiorze.
@@ -39,6 +39,12 @@ Zrobione:
 - skrypt budowania APK na Androida,
 - powiadomienia przypominające o podlewaniu (codziennie o 18:00, jeśli kwiaty nie są podlane),
 - samouczek przy pierwszym uruchomieniu, kolejka komunikatów, ikonki nasion, obrazek pustej grządki i ikona aplikacji.
+- **krokomierz na wyprawach:** kroki liczą się też z telefonem w kieszeni i przy zamkniętej grze, GPS zostaje jako zapas,
+- dźwięki i wibracje przy akcjach (generowane w kodzie), sprężyste przyciski, płynny licznik płatków, 60 FPS, obsługa przycisku „wstecz” na Androidzie,
+- bezpieczny zapis gry (plik tymczasowy + kopia zapasowa) po każdej akcji,
+- budowanie pliku AAB do Google Play (`Farma > Build AAB (Google Play)`).
+
+Pełna lista dalszych ulepszeń: [docs/ulepszenia.md](docs/ulepszenia.md).
 
 Planowane:
 - rozpoznawanie terenu na wyprawach (las, łąka, woda) na podstawie mapy,
