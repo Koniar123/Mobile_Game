@@ -85,6 +85,9 @@ public class WaterGame : MonoBehaviour
         var p = FarmManager.Instance.Data.plots[plot];
 
         FarmManager.Instance.Water(plot, quality);
+        GameFeel.Play(Sfx.Water);
+        if (quality == 2) GameFeel.Play(Sfx.Perfect, true);
+        else GameFeel.Haptic(12);
 
         infoText.text = quality == 2
             ? $"<color=#5BC236><b>PERFECT!</b></color> +1 health, bonus flowers at harvest ({p.perfectWaters / 2} so far)"

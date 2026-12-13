@@ -74,6 +74,7 @@ public class AdsManager : MonoBehaviour
         var seed = ExpeditionManager.Instance != null ? ExpeditionManager.Instance.PickFlower(0) : null;
         if (seed != null) Farm.AddItem(seed.id, ItemType.Nasiono, 1);
         Farm.Save();
+        if (seed != null) GameFeel.Play(Sfx.Seed, true);
         Farm.Message(seed != null
             ? $"Free seed: {seed.displayName}! ({AdsLeftToday} ads left today)"
             : $"Thanks for watching! ({AdsLeftToday} ads left today)");

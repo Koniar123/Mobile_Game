@@ -105,7 +105,9 @@ public class FarmManager : MonoBehaviour
         p.dead = false;
         RegisterCare();
         Message($"Planted: {Flower(p).displayName}");
+        GameFeel.Play(Sfx.Seed, true);
         Changed();
+        Save();
     }
 
     // quality: 0 = rozlane, 1 = dobrze, 2 = idealnie (z minigierki podlewania).
@@ -131,6 +133,7 @@ public class FarmManager : MonoBehaviour
         }
         RegisterCare();
         Changed();
+        Save();
     }
 
     public void Harvest(int plotIndex)
@@ -150,6 +153,7 @@ public class FarmManager : MonoBehaviour
         AddItem(f.id, ItemType.Nasiono, seeds);
 
         ClearPlot(plotIndex);
+        GameFeel.Play(Sfx.Harvest, true);
         Message(seeds > 0
             ? $"Harvested {flowers}x {f.displayName}{(bonus > 0 ? $" (+{bonus} bonus)" : "")} and found a seed!"
             : $"Harvested {flowers}x {f.displayName}{(bonus > 0 ? $" (+{bonus} bonus)" : "")}");
@@ -159,6 +163,7 @@ public class FarmManager : MonoBehaviour
     {
         Data.plots[plotIndex] = new PlotSave();
         Changed();
+        Save();
     }
 
     // Każda kolejna grządka jest wyraźnie droższa.
@@ -200,7 +205,10 @@ public class FarmManager : MonoBehaviour
         if (Data.plots.Count >= maxPlots) { Message("You already have the maximum number of plots."); return; }
         if (!SpendPetals(NextPlotPrice)) return;
         Data.plots.Add(new PlotSave());
+        GameFeel.Play(Sfx.LevelUp, true);
+        Message($"New plot unlocked! You now have {Data.plots.Count} plots.");
         Changed();
+        Save();
     }
 
     // ---------------- SERIA DNI ----------------
@@ -291,6 +299,7 @@ public class FarmManager : MonoBehaviour
         int total = SellPrice(f) * count;
         TakeItem(id, ItemType.Kwiat, count);
         Data.petals += total;
+        GameFeel.Play(Sfx.Coin, true);
         Message($"Sold {count}x {f.displayName} for {total} petals");
         Changed();
         Save();
@@ -322,7 +331,12 @@ public class FarmManager : MonoBehaviour
 
     public bool SpendPetals(int amount)
     {
-        if (Data.petals < amount) { Message($"Not enough petals (you need {amount})."); return false; }
+        if (Data.petals < amount)
+        {
+            GameFeel.Play(Sfx.Error, true);
+            Message($"Not enough petals (you need {amount}, you have {Data.petals}).");
+            return false;
+        }
         Data.petals -= amount;
         Changed();
         return true;

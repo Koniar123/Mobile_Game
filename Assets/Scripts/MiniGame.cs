@@ -263,6 +263,8 @@ public class MiniGame : MonoBehaviour
             foreach (var e in extra) clear.Add(e);
 
             int points = (clear.Count * 10 + weeds * 40) * combo;
+            GameFeel.Play(Sfx.Match);
+            if (combo > 1) GameFeel.Haptic(10 + 5 * Mathf.Min(combo, 4));
             score += points;
             UpdateTexts();
             StartCoroutine(Pulse(scoreText.transform));
@@ -473,6 +475,7 @@ public class MiniGame : MonoBehaviour
         var d = farm.Data;
         bool record = score > d.miniGameBest;
         if (record) d.miniGameBest = score;
+        if (record) GameFeel.Play(Sfx.LevelUp, true);
         string result = record ? $"<color=#FFC93C>New record: {score} points!</color>" : $"Score: {score} (best {d.miniGameBest})";
 
         if (PlaysLeft > 0)
@@ -489,6 +492,7 @@ public class MiniGame : MonoBehaviour
                 {
                     farm.AddItem(seed.id, ItemType.Nasiono, 1);
                     result += $"\nYou won a {seed.displayName} seed!";
+                    GameFeel.Play(Sfx.Seed, true);
                 }
             }
             else if (score >= seedScore) result += "\nNo seed this time - so close!";

@@ -32,6 +32,8 @@ public class FarmUI : MonoBehaviour
     readonly Queue<string> toastQueue = new Queue<string>();
     float toastTimer;
     FarmManager farm;
+    float shownPetals = -1;     // licznik płatków "dobiega" do prawdziwej wartości
+    float petalsPunch;          // krótkie powiększenie licznika, gdy płatków przybywa
 
     void Start()
     {
@@ -82,6 +84,8 @@ public class FarmUI : MonoBehaviour
 
     void Update()
     {
+        AnimatePetals();
+
         if (toastTimer > 0)
         {
             toastTimer -= Time.deltaTime;
@@ -111,10 +115,29 @@ public class FarmUI : MonoBehaviour
         }
         foreach (var v in plotViews) v.Refresh();
 
-        petalsText.text = $"{d.petals} petals";
+        if (shownPetals < 0) { shownPetals = d.petals; petalsText.text = $"{d.petals} petals"; }
         streakText.text = $"Streak: {farm.CurrentStreak} days";
         dateText.text = GameClock.Now.ToString("MMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture);
         buyPlotText.text = $"Buy plot ({farm.NextPlotPrice} petals)";
+    }
+
+    void AnimatePetals()
+    {
+        if (farm == null || farm.Data == null || shownPetals < 0) return;
+        int target = farm.Data.petals;
+        if (Mathf.RoundToInt(shownPetals) != target)
+        {
+            if (target > shownPetals) petalsPunch = 1f;
+            // Duże zmiany liczą się szybciej, małe - widać każdy płatek.
+            float speed = Mathf.Max(20f, Mathf.Abs(target - shownPetals) * 4f);
+            shownPetals = Mathf.MoveTowards(shownPetals, target, speed * Time.unscaledDeltaTime);
+            petalsText.text = $"{Mathf.RoundToInt(shownPetals)} petals";
+        }
+        if (petalsPunch > 0)
+        {
+            petalsPunch = Mathf.Max(0, petalsPunch - Time.unscaledDeltaTime * 4f);
+            petalsText.rectTransform.localScale = Vector3.one * (1f + 0.15f * Mathf.Sin(petalsPunch * Mathf.PI));
+        }
     }
 
     public void OpenSeedPicker(int plotIndex) => seedPicker.Open(plotIndex);

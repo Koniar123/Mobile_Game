@@ -4,19 +4,27 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-// Menu "Farma > Build APK": ustawia opcje Androida i buduje Builds/FlowerFarm.apk.
-// Development Build = widać przyciski TEST i zakupy idą przez testowy sklep (bez prawdziwych płatności).
+// Menu "Farma > Build ...": ustawia opcje Androida i buduje grę.
+//  - Build APK (test): Development Build - widać przyciski TEST, zakupy idą przez testowy sklep.
+//  - Build APK (release): wersja jak w sklepie, do zainstalowania na własnym telefonie.
+//  - Build AAB (Google Play): plik do wysłania w Google Play Console. Sam podbija numer wersji
+//    i wymaga własnego klucza (keystore) ustawionego w Player Settings > Publishing Settings.
 public static class BuildApk
 {
-    const string OutputPath = "Builds/FlowerFarm.apk";
+    const string ApkPath = "Builds/FlowerFarm.apk";
+    const string AabPath = "Builds/FlowerFarm.aab";
+    const string Version = "1.0.0";
 
     [MenuItem("Farma/Build APK (test)")]
-    public static void BuildDevelopment() => Build(true);
+    public static void BuildDevelopment() => Build(true, false);
 
     [MenuItem("Farma/Build APK (release)")]
-    public static void BuildRelease() => Build(false);
+    public static void BuildRelease() => Build(false, false);
 
-    static void Build(bool development)
+    [MenuItem("Farma/Build AAB (Google Play)")]
+    public static void BuildGooglePlay() => Build(false, true);
+
+    static void Build(bool development, bool appBundle)
     {
         if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android &&
             !EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android))
@@ -27,18 +35,43 @@ public static class BuildApk
 
         PlayerSettings.companyName = "Koniar";
         PlayerSettings.productName = "Flower Farm";
-        PlayerSettings.bundleVersion = "0.1.0";
+        PlayerSettings.bundleVersion = Version;
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.koniar.flowerfarm");
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
-        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-        EditorUserBuildSettings.buildAppBundle = false; // .apk, nie .aab
+        // Google Play wymaga 64 bitów; ARMv7 dokładamy dla starszych telefonów w wersji sklepowej.
+        PlayerSettings.Android.targetArchitectures = appBundle
+            ? AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7
+            : AndroidArchitecture.ARM64;
+        EditorUserBuildSettings.buildAppBundle = appBundle;
 
-        Directory.CreateDirectory(Path.GetDirectoryName(OutputPath));
+        if (appBundle)
+        {
+            if (!PlayerSettings.Android.useCustomKeystore)
+            {
+                Debug.LogError("Google Play needs your own keystore. Open Player Settings > Publishing Settings, " +
+                               "create a keystore (Keystore Manager), keep the file and passwords safe, then build again.");
+                return;
+            }
+            if (string.IsNullOrEmpty(PlayerSettings.Android.keystorePass) || string.IsNullOrEmpty(PlayerSettings.Android.keyaliasPass))
+            {
+                Debug.LogError("Enter the keystore and key passwords in Player Settings > Publishing Settings " +
+                               "(Unity forgets them after a restart), then build again.");
+                return;
+            }
+            // Każdy plik wysłany do Google Play musi mieć wyższy numer wersji niż poprzedni.
+            PlayerSettings.Android.bundleVersionCode++;
+            AssetDatabase.SaveAssets();
+            Debug.Log($"Version {Version}, version code {PlayerSettings.Android.bundleVersionCode}");
+        }
+
+        string outputPath = appBundle ? AabPath : ApkPath;
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
         var options = new BuildPlayerOptions
         {
             scenes = new[] { "Assets/Scenes/SampleScene.unity" },
-            locationPathName = OutputPath,
+            locationPathName = outputPath,
             target = BuildTarget.Android,
             options = development ? BuildOptions.Development : BuildOptions.None,
         };
@@ -47,8 +80,8 @@ public static class BuildApk
         var summary = report.summary;
         if (summary.result == BuildResult.Succeeded)
         {
-            Debug.Log($"APK gotowe: {Path.GetFullPath(OutputPath)} ({summary.totalSize / (1024 * 1024)} MB, {summary.totalTime:mm\\:ss})");
-            EditorUtility.RevealInFinder(OutputPath);
+            Debug.Log($"{(appBundle ? "AAB" : "APK")} gotowe: {Path.GetFullPath(outputPath)} ({summary.totalSize / (1024 * 1024)} MB, {summary.totalTime:mm\\:ss})");
+            EditorUtility.RevealInFinder(outputPath);
         }
         else
         {

@@ -66,7 +66,8 @@ public class ExplorePage : MonoBehaviour
         string charm = exp.CharmActive ? "\n<color=#C77DFF>Lucky Charm active!</color>"
                      : exp.CharmReady ? "\n<color=#C77DFF>Lucky Charm ready for this expedition</color>" : "";
         if (active)
-            statusText.text = $"{zones[exp.Tier]}{charm}\n<color=#FFC93C>Keep the app open while you walk.</color>";
+            statusText.text = $"{zones[exp.Tier]}{charm}\n<color=#FFC93C>" +
+                (exp.UsingSteps ? "You can lock your phone - your steps still count." : "Keep the app open while you walk.") + "</color>";
         else
             statusText.text = $"Walk to find seeds. The longer you walk, the rarer the flowers (1 km, 3 km).{charm}";
 
@@ -93,7 +94,8 @@ public class ExplorePage : MonoBehaviour
 
     string GpsLabel()
     {
-        if (!exp.Active) return "GPS is used only during an expedition.";
+        if (!exp.Active) return "Your steps are counted only during an expedition.";
+        if (exp.UsingSteps) return "Step counter: counting your steps";
         switch (exp.Gps)
         {
             case ExpeditionManager.GpsState.Starting: return "GPS: searching for signal...";
