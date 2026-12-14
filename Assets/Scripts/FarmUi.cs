@@ -310,9 +310,11 @@ public class FarmUI : MonoBehaviour
         rt.sizeDelta = new Vector2(130, 130);
         rt.anchoredPosition = new Vector2(-35, y);
         var cup = UiKit.Panel(b.transform, Theme.Hex(0xE0A020), "Cup", false);
-        cup.sprite = UiKit.Star;
+        var trophy = Icons.Get("trophy");
+        cup.sprite = trophy != null ? trophy : UiKit.Star;
+        if (trophy != null) { cup.color = Color.white; cup.preserveAspect = true; }
         cup.raycastTarget = false;
-        cup.rectTransform.sizeDelta = new Vector2(80, 80);
+        cup.rectTransform.sizeDelta = trophy != null ? new Vector2(96, 96) : new Vector2(80, 80);
         cup.rectTransform.anchoredPosition = new Vector2(0, 10);
         raceText = b.GetComponentInChildren<TMP_Text>();
         raceText.transform.SetAsLastSibling();

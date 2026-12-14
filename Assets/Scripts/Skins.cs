@@ -33,7 +33,7 @@ public static class Skins
 
     public static readonly List<Skin> All = new List<Skin>
     {
-        S("classic",  "Classic Garden",    0xCFE8B8, 0xFFF6E5, 0xFFF6E5, 0xFFF6E5, 0x2B3F6B, 0xFFC93C, Weather.None,      Unlock.Free),
+        S("classic",  "Classic Garden",    0xCFE8B8, 0xFFF6E5, 0xFFF6E5, 0xFFF6E5, 0x5E9C4A, 0xFFC93C, Weather.None,      Unlock.Free),
         S("meadow",   "Sunny Meadow",      0xE6F5A8, 0xFFF9DC, 0xFFFBEA, 0xFFF4C7, 0x5E8C2F, 0xFFB81C, Weather.Leaves,    Unlock.Petals, 400),
         S("lavender", "Pine Forest",       0xA9CFA0, 0xEFF5E6, 0xF7FAF1, 0xE4EFD8, 0x2F5D3A, 0xFFC93C, Weather.Leaves,    Unlock.Petals, 1200),
         S("sakura",   "Autumn Maple",      0xF3D2A2, 0xFFF3E2, 0xFFF9F0, 0xFBE7CC, 0x7A3B1E, 0xF2784B, Weather.Leaves,    Unlock.Purchase, 0, "skin_sakura"),

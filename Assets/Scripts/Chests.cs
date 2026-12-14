@@ -197,6 +197,7 @@ public static class Chests
         hint.text = "";
 
         // 1. Potrząsanie coraz mocniej
+        GameFeel.Play(Sfx.Chest);
         for (float t = 0; t < 0.9f; t += Time.unscaledDeltaTime)
         {
             float k = t / 0.9f;
@@ -214,9 +215,7 @@ public static class Chests
         Fx.Burst(chest, UiKit.Star, Theme.Yellow, 22, 44, 600, 700);
         bool big = Value(prizes[prizes.Count - 1]) >= 5;
         if (big) Fx.Confetti(90);
-        var lid = chest.Find("Lid") as RectTransform;
-        if (lid != null) lid.anchoredPosition += new Vector2(0, 90);
-        if (lid != null) lid.localRotation = Quaternion.Euler(0, 0, -18);
+        SetOpen(chest, true);
         chest.localScale = Vector3.one;
 
         // 3. Karty nagród, jedna po drugiej
@@ -241,6 +240,7 @@ public static class Chests
                 lbl.rectTransform.anchorMax = new Vector2(1, 0.48f);
             }
             d.StartCoroutine(UiKit.PopIn(card.transform, 0.25f));
+            GameFeel.Play(Sfx.Pop);
             GameFeel.Play(Value(p) >= 3 ? Sfx.Perfect : Sfx.Coin, true);
             if (Value(p) >= 5) Fx.Burst((RectTransform)card.transform, UiKit.Star, Theme.Yellow, 16, 36, 420, 500);
         }
@@ -248,7 +248,7 @@ public static class Chests
         yield return new WaitForSecondsRealtime(0.4f);
         d.Title.text = L.F("Garden chests: {0}", D.chests);
         hint.text = D.chests > 0 ? L.T("Tap the chest to open the next one!") : L.T("Get more chests: walk, keep your streak, finish journal goals.");
-        if (lid != null) { lid.anchoredPosition -= new Vector2(0, 90); lid.localRotation = Quaternion.identity; }
+        SetOpen(chest, false);
         Farm.Changed();
         done();
         if (D.chests > 0) d.StartCoroutine(Idle(chest, () => false));
@@ -291,7 +291,39 @@ public static class Chests
         hit.color = new Color(0, 0, 0, 0);   // łapie dotyk w całym obszarze skrzynki
         lid.transform.SetAsLastSibling();
         lockImg.transform.SetAsLastSibling();
+
+        // Ładna grafika skrzynki, gdy jest w Resources/Icons; kształty zostają jako zapas.
+        var closed = Icons.Get("chest_closed");
+        if (closed != null)
+        {
+            foreach (Transform child in root) child.gameObject.SetActive(false);
+            var art = UiKit.Panel(root, Color.white, "Art", false);
+            art.sprite = closed;
+            art.preserveAspect = true;
+            art.raycastTarget = false;
+            var art_rt = art.rectTransform;
+            art_rt.anchorMin = new Vector2(-0.2f, -0.25f);
+            art_rt.anchorMax = new Vector2(1.2f, 1.25f);
+            art_rt.offsetMin = art_rt.offsetMax = Vector2.zero;
+        }
         return root;
+    }
+
+    // Otwarta / zamknięta skrzynka (grafika albo podniesione wieko).
+    static void SetOpen(RectTransform chest, bool open)
+    {
+        var art = chest.Find("Art");
+        var img = art != null ? art.GetComponent<Image>() : null;
+        if (img != null)
+        {
+            var sprite = Icons.Get(open ? "chest_open" : "chest_closed");
+            if (sprite != null) img.sprite = sprite;
+            return;
+        }
+        var lid = chest.Find("Lid") as RectTransform;
+        if (lid == null) return;
+        lid.anchoredPosition += new Vector2(0, open ? 90 : -90);
+        lid.localRotation = open ? Quaternion.Euler(0, 0, -18) : Quaternion.identity;
     }
 
     // Uczciwość: szanse widoczne dla każdego.
