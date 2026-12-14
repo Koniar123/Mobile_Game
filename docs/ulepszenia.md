@@ -41,6 +41,14 @@ Kod sprawdzony kompilatorem C# (Android i bez definicji), ale **nie był uruchom
 - Zgoda na powiadomienia dopiero po samouczku.
 - Plan wydania i marketingu: [marketing.md](marketing.md).
 
+### Czwarta sesja ✅
+- **Skrzynki ogrodnika** (darmowe, szanse widoczne, gwarancja co 10.): codziennie, za każdy km, za cele, za serię, za zaproszenia.
+- **Efekty** przy każdej akcji (`Fx.cs`): drobinki, kropelki, gwiazdki, liczby „+5”, konfetti.
+- **Zadbaj o siebie** (`SelfCare.cs`): pytanie o energię, 4 drobne zadania dziennie, łagodne cele w gorsze dni.
+- **Kod od znajomego** i nagroda za zapraszanie (`Share.cs`).
+- **Limit nagród za spacer:** 15 km dziennie.
+- **Duży tekst** w ustawieniach.
+
 ### Do zrobienia w domu (wymaga Unity albo kont)
 
 1. **Unity:** otwórz projekt, poczekaj na import, sprawdź konsolę (Console) – powinno być 0 błędów.

@@ -131,7 +131,8 @@ public class ExpeditionManager : MonoBehaviour
 
     // ---------------- DZIENNY CEL SPACERU ----------------
 
-    public const float DailyGoalMeters = 2000f;   // ok. 2800 kroków
+    // Dzienny cel: ok. 2800 kroków, a w dzień "mało energii" tylko 500 m - mały cel lepszy niż żaden.
+    public static float DailyGoalMeters => SelfCare.LowEnergyToday ? 500f : 2000f;
 
     public float WalkedToday => D.walkDay == GameClock.Today ? D.walkMetersToday : 0f;
     public bool GoalClaimedToday => D.walkDay == GameClock.Today && D.walkGoalClaimed;
@@ -161,9 +162,24 @@ public class ExpeditionManager : MonoBehaviour
         Farm.Message(L.F("Daily walk goal reached! Gift: {0} seeds", string.Join(", ", names)));
     }
 
+    // Dzienny limit drogi, która daje nagrody (~21 tys. kroków). Zdrowy rozsądek i ochrona przed oszukiwaniem
+    // (np. telefon przyczepiony do psa albo do wiatraka). Powyżej limitu kroki się liczą, ale bez nagród.
+    public const float DailyCapMeters = 15000f;
+
     public void AddDistance(float meters)
     {
         if (!Active || meters <= 0) return;
+        float room = DailyCapMeters - WalkedToday;
+        if (room <= 0)
+        {
+            if (D.stepCapDay != GameClock.Today)
+            {
+                D.stepCapDay = GameClock.Today;
+                Farm.Message(L.T("Wow, you walked 15 km today! Rewards are back tomorrow - rest is good for you too."));
+            }
+            return;
+        }
+        meters = Mathf.Min(meters, room);
         int tierBefore = Tier;
         D.expeditionMeters += meters;
         D.totalMeters += meters;
@@ -179,6 +195,7 @@ public class ExpeditionManager : MonoBehaviour
         {
             D.expeditionKm++;
             Farm.Message(L.F("{0} km walked! Keep going for rarer flowers.", D.expeditionKm));
+            Chests.Give(1, L.T("+1 garden chest for every kilometre!"));
         }
 
         if (Tier > tierBefore)

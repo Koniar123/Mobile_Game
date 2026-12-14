@@ -23,6 +23,9 @@ public class FarmManager : MonoBehaviour
     public event Action<int> OnSold;                         // ile płatków zarobiono
     public event Action<int> OnStreakLost;                   // seria, która właśnie przepadła
     public event Action<int> OnStreakMilestone;              // 7 / 14 / 30... dni
+    public event Action<int> OnPlanted;                      // grządka
+    public event Action<int, int> OnWatered;                 // grządka, jakość (0-2)
+    public event Action OnPlotBought;
 
     int lastKnownDay;
 
@@ -152,6 +155,7 @@ public class FarmManager : MonoBehaviour
         GameFeel.Play(Sfx.Seed, true);
         Changed();
         Save();
+        OnPlanted?.Invoke(plotIndex);
     }
 
     // quality: 0 = rozlane, 1 = dobrze, 2 = idealnie (z minigierki podlewania).
@@ -179,6 +183,7 @@ public class FarmManager : MonoBehaviour
         RegisterCare();
         Changed();
         Save();
+        OnWatered?.Invoke(plotIndex, quality);
     }
 
     // Podlewa wszystkie spragnione rośliny naraz (bez minigierki, więc bez bonusu "Perfect").
@@ -318,6 +323,7 @@ public class FarmManager : MonoBehaviour
         GameFeel.Play(Sfx.LevelUp, true);
         Message(L.F("New plot unlocked! You now have {0} plots.", Data.plots.Count));
         Analytics.Event("buy_plot", "plots", Data.plots.Count);
+        OnPlotBought?.Invoke();
         Changed();
         Save();
     }
@@ -374,6 +380,7 @@ public class FarmManager : MonoBehaviour
             }
             GameFeel.Play(Sfx.LevelUp, true);
             Message(L.F("{0}-day streak! Gift: {1} seeds", Data.streak, string.Join(", ", names)));
+            Chests.Give(1, L.T("Streak gift: +1 garden chest!"));
             OnStreakMilestone?.Invoke(Data.streak);
         }
         else if (Data.streak > 1)

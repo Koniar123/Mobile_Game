@@ -53,6 +53,9 @@ public class FarmUI : MonoBehaviour
         farm.OnSold += OnSold;
         farm.OnStreakLost += OnStreakLost;
         farm.OnStreakMilestone += OnStreakMilestone;
+        farm.OnPlanted += OnPlanted;
+        farm.OnWatered += OnWatered;
+        farm.OnPlotBought += OnPlotBought;
         L.OnChanged += OnLanguageChanged;
         ExpeditionManager.OnRareFind += OnRareFind;
 
@@ -70,7 +73,9 @@ public class FarmUI : MonoBehaviour
 
         BuildMenuButton();
         BuildStreakButton();
+        BuildChestButton();      // najpierw: robi miejsce po bokach dolnego przycisku
         BuildWaterAllButton();
+        UiKit.ApplyTextSize();
 
         toastPanel.SetActive(false);
         seedPicker.Close();
@@ -89,6 +94,9 @@ public class FarmUI : MonoBehaviour
         farm.OnSold -= OnSold;
         farm.OnStreakLost -= OnStreakLost;
         farm.OnStreakMilestone -= OnStreakMilestone;
+        farm.OnPlanted -= OnPlanted;
+        farm.OnWatered -= OnWatered;
+        farm.OnPlotBought -= OnPlotBought;
     }
 
     void OnLanguageChanged()
@@ -162,14 +170,43 @@ public class FarmUI : MonoBehaviour
         waterAllButton.onClick = new Button.ButtonClickedEvent();
         waterAllButton.onClick.AddListener(() => farm.WaterAll());
         waterAllText = waterAllButton.GetComponentInChildren<TMP_Text>();
+        foreach (var t in new[] { waterAllText, buyPlotText })
+        {
+            if (t == null) continue;
+            t.fontSizeMax = t.fontSize;
+            t.fontSizeMin = 22;
+            t.enableAutoSizing = true;   // węższe przyciski - tekst sam się zmniejsza
+        }
         if (waterAllButton.targetGraphic != null) waterAllButton.targetGraphic.color = Theme.Green;
 
         var rt = (RectTransform)waterAllButton.transform;
-        rt.anchorMin = new Vector2(0.6f, rt.anchorMin.y);
+        rt.anchorMin = new Vector2(0.5f, rt.anchorMin.y);
         rt.anchorMax = new Vector2(1f, rt.anchorMax.y);
         rt.offsetMin = new Vector2(10, rt.offsetMin.y);
         rt.offsetMax = new Vector2(buyOffsetMax.x, rt.offsetMax.y);
         waterAllButton.gameObject.SetActive(false);
+    }
+
+    // Dół farmy: [serce "zadbaj o siebie"] [Kup grządkę / Podlej wszystkie] [skrzynka].
+    // Przyciski po bokach dolnego paska, żeby nie zasłaniały grządek.
+    void BuildChestButton()
+    {
+        var buy = (RectTransform)buyPlotButton.transform;
+        buy.offsetMin = new Vector2(190, buy.offsetMin.y);
+        buy.offsetMax = new Vector2(-190, buy.offsetMax.y);
+        float y = buy.anchoredPosition.y + buy.rect.height / 2f;   // środek dolnego przycisku
+
+        var chest = Chests.BuildButton(buyPlotButton.transform.parent);
+        chest.anchorMin = chest.anchorMax = new Vector2(1, 0);
+        chest.pivot = new Vector2(1, 0.5f);
+        chest.sizeDelta = new Vector2(160, 150);
+        chest.anchoredPosition = new Vector2(-20, y);
+
+        var care = SelfCare.BuildButton(buyPlotButton.transform.parent);
+        care.anchorMin = care.anchorMax = new Vector2(0, 0);
+        care.pivot = new Vector2(0, 0.5f);
+        care.sizeDelta = new Vector2(150, 150);
+        care.anchoredPosition = new Vector2(20, y);
     }
 
     void LayoutBottomButtons(int thirsty)
@@ -179,7 +216,7 @@ public class FarmUI : MonoBehaviour
         waterAllButton.gameObject.SetActive(split);
         if (split)
         {
-            buyPlotRect.anchorMax = new Vector2(0.6f, buyAnchorMax.y);
+            buyPlotRect.anchorMax = new Vector2(0.5f, buyAnchorMax.y);
             buyPlotRect.offsetMax = new Vector2(-10, buyOffsetMax.y);
             waterAllText.text = L.F("Water all ({0})", thirsty);
         }
@@ -197,6 +234,13 @@ public class FarmUI : MonoBehaviour
     {
         yield return null;   // niech scena się poukłada
         if (Tutorial.Active) yield break;
+
+        // Pytanie o energię - raz dziennie, zanim pojawi się cokolwiek innego.
+        if (SelfCare.NeedsCheckIn)
+        {
+            SelfCare.CheckIn();
+            while (Dialog.OpenCount > 0) yield return null;
+        }
 
         if (farm.CanRepairStreak && farm.Data.lostStreakDay == GameClock.Today - 1)
             Settings.OfferStreakRepair(farm.Data.lostStreak);
@@ -219,8 +263,25 @@ public class FarmUI : MonoBehaviour
 
     // ---------------- ZDARZENIA ----------------
 
+    RectTransform PlotRect(int plot) => plot >= 0 && plot < plotViews.Count ? plotViews[plot].FlowerRect : null;
+
+    void OnPlanted(int plot) => Fx.Plant(PlotRect(plot));
+
+    void OnWatered(int plot, int quality)
+    {
+        Fx.Water(PlotRect(plot));
+        if (quality >= 2) Fx.Perfect(PlotRect(plot));
+    }
+
+    void OnPlotBought()
+    {
+        Fx.Confetti();
+        Fx.Ring((RectTransform)buyPlotButton.transform, Theme.Yellow);
+    }
+
     void OnHarvested(int plot, FlowerData f, int count)
     {
+        if (f != null) Fx.Harvest(PlotRect(plot), f.color == Color.white ? Theme.Pink : f.color, count);
         // Kwiaty lecą do zakładki "Storage".
         if (plot < plotViews.Count && f != null && f.icon != null)
             FlyFx.Fly(f.icon, Color.white, plotViews[plot].FlowerRect, FindTab("Tab_Magazyn"), count);
@@ -251,6 +312,7 @@ public class FarmUI : MonoBehaviour
         var from = FindTab("Tab_Rynek");
         if (pill != null && from != null)
             FlyFx.Fly(UiKit.Petal, Theme.Pink, from, pill, Mathf.Clamp(total / 5, 2, 7), 70);
+        if (pill != null) Fx.Coins(pill, total);
     }
 
     void OnStreakLost(int lost) => StartCoroutine(Delayed(1f, () => Settings.OfferStreakRepair(lost)));
@@ -286,6 +348,7 @@ public class FarmUI : MonoBehaviour
                 UiKit.Size(img, 220);
             }
             GameFeel.Play(Sfx.LevelUp, true);
+            Fx.Confetti(80);
         }));
     }
 
