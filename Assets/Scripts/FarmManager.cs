@@ -73,6 +73,7 @@ public class FarmManager : MonoBehaviour
         if (d.rivals == null) d.rivals = new List<RivalSave>();
         if (d.cheered == null) d.cheered = new List<string>();
         if (d.revengeFrom == null) d.revengeFrom = new List<string>();
+        if (d.visitedToday == null) d.visitedToday = new List<string>();
         if (string.IsNullOrEmpty(d.skin)) d.skin = "classic";
         if (d.gardenLevel < 1) d.gardenLevel = 1;
         foreach (var p in d.plots) if (p.grewNowDay == 0 && p.plantedDay > 0) p.grewNowDay = -1;
@@ -198,6 +199,22 @@ public class FarmManager : MonoBehaviour
         Changed();
         Save();
         OnWatered?.Invoke(plotIndex, quality);
+    }
+
+    // Podlanie przez znajomego (odwiedziny): roślina rośnie, ale to nie liczy się do serii gracza.
+    public bool WaterByFriend(int plotIndex)
+    {
+        if (plotIndex < 0 || plotIndex >= Data.plots.Count) return false;
+        var p = Data.plots[plotIndex];
+        if (p.IsEmpty || p.dead) return false;
+        CheckPlot(p);
+        if (!IsThirsty(p)) return false;
+        p.lastWateredDay = GameClock.Today;
+        p.daysWatered++;
+        if (IsBloomed(p)) Message(L.F("{0} is blooming! Ready to harvest.", L.Name(Flower(p))));
+        Changed();
+        Save();
+        return true;
     }
 
     // Podlewa wszystkie spragnione rośliny naraz (bez minigierki, więc bez bonusu "Perfect").

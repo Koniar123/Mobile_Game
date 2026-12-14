@@ -154,6 +154,12 @@ public class SaveData
     public int prankDay = -1, pranksUsed, prankLossToday;
     public int scarecrows = 1;           // strach na wróble = tarcza (na start jeden w prezencie)
     public List<string> revengeFrom = new List<string>();   // kto zrobił nam psikus (darmowa zemsta)
+
+    // Odwiedziny w ogrodach znajomych
+    public int visitDay = -1;
+    public List<string> visitedToday = new List<string>();   // komu dziś pomogliśmy
+    public int helpGotToday;                                 // ile roślin podlali nam dziś znajomi
+    public int visitsTotal;
     public string skin = "classic";      // wybrany wygląd ogrodu
     public List<string> skinsOwned = new List<string>();    // kupione wyglądy
     public int firstDay = -1;            // pierwszy dzień gry (do mierzenia powrotów: dzień 1, 7, 30)
