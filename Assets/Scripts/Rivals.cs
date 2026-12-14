@@ -398,7 +398,7 @@ public static class Rivals
         {
             var shield = UiKit.HStack(d.Content, 14, "Pranks");
             UiKit.Size(shield, 90);
-            var st = UiKit.Label(shield.transform, L.F("Pranks left today: {0} (+1 per km walked)", Pranks.Left) + "\n" +
+            var st = UiKit.Label(shield.transform, L.F("Raids left today: {0} (+1 per km walked)", Pranks.Left) + "\n" +
                                  L.F("Scarecrows protecting you: {0}/{1}", D.scarecrows, Pranks.MaxScarecrows), 26, Theme.Text, false, TextAlignmentOptions.MidlineLeft);
             UiKit.Size(st, -1, -1, 1);
             var buy = UiKit.Btn(shield.transform, L.F("Scarecrow: {0}", L.Petals(Pranks.ScarecrowPrice)), Theme.Gray,
@@ -471,7 +471,7 @@ public static class Rivals
             UiKit.Size(cheer, 90, 170, 0);
             cheer.interactable = !cheered && Online;
             bool revenge = Pranks.CanRevenge(r.code);
-            var prank = UiKit.Btn(row.transform, revenge ? L.T("Revenge!") : L.T("Prank"), revenge ? Theme.Red : Theme.Accent,
+            var prank = UiKit.Btn(row.transform, revenge ? L.T("Revenge!") : L.T("Raid"), revenge ? Theme.Red : Theme.Accent,
                 () => Pranks.Ask(r, () => { if (open != null) Fill(open); }), 90, 28);
             UiKit.Size(prank, 90, 170, 0);
             prank.interactable = Online && (revenge || Pranks.Left > 0);
