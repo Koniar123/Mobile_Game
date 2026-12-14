@@ -47,7 +47,7 @@ public class PlotView : MonoBehaviour
         var tap = flowerImage.GetComponent<Button>();
         if (tap == null) tap = flowerImage.gameObject.AddComponent<Button>();
         tap.transition = Selectable.Transition.None;
-        tap.onClick.AddListener(OnAction);
+        tap.onClick.AddListener(OnFlowerTap);
         flowerImage.raycastTarget = true;
     }
 
@@ -202,6 +202,14 @@ public class PlotView : MonoBehaviour
     {
         bounce = null;
         flowerImage.rectTransform.localRotation = Quaternion.identity;
+    }
+
+    // Dotknięcie roślinki: to samo co przycisk, ale bez "Grow now" (żeby nie wydać płatków przypadkiem).
+    void OnFlowerTap()
+    {
+        var farm = FarmManager.Instance;
+        if (farm.CanGrowNow(farm.Data.plots[index])) { Bounce(); GameFeel.Play(Sfx.Tap); return; }
+        OnAction();
     }
 
     void OnAction()

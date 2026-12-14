@@ -154,6 +154,13 @@ public class Dialog : MonoBehaviour
 
     bool closed;
 
+    void OnDestroy()
+    {
+        if (closed) return;
+        closed = true;
+        OpenCount = Mathf.Max(0, OpenCount - 1);
+    }
+
     public void Close()
     {
         if (closed || this == null) return;

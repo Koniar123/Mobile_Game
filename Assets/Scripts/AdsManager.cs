@@ -43,7 +43,8 @@ public class AdsManager : MonoBehaviour
     {
         rewardedAd = new LevelPlayRewardedAd(rewardedAdUnitId);
         rewardedAd.OnAdRewarded += (info, reward) => GiveReward();
-        rewardedAd.OnAdClosed += info => { pendingReward = null; rewardedAd.LoadAd(); }; // od razu ładujemy następną
+        // Uwaga: LevelPlay nie gwarantuje kolejności "rewarded" i "closed", więc tu NIE kasujemy nagrody.
+        rewardedAd.OnAdClosed += info => rewardedAd.LoadAd();                       // od razu ładujemy następną
         rewardedAd.OnAdLoadFailed += error => Invoke(nameof(LoadAgain), 15f);           // spróbujemy za chwilę
         rewardedAd.OnAdDisplayFailed += (info, error) =>
         {

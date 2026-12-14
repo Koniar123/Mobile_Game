@@ -141,6 +141,7 @@ public static class Orders
             }
         }
         GameFeel.Play(Sfx.Coin, true);
+        Farm.NotifySold(o.reward);
         Farm.Message(L.F("{0} is happy! +{1}{2}", L.T(o.customer), L.Petals(o.reward), seedName));
         if (OpenCount == 0) Farm.Message(L.T("All orders done for today - new ones tomorrow!"));
         Farm.Changed();

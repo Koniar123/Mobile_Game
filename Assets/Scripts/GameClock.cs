@@ -11,6 +11,9 @@ public static class GameClock
     public static long NetworkOffsetTicks;
     public static long FloorTicks;
 
+    // Czas bez "podłogi" (do porównania z czasem z sieci).
+    public static long UnclampedTicks => DateTime.Now.Ticks + DebugOffsetTicks + NetworkOffsetTicks;
+
     public static DateTime Now
     {
         get

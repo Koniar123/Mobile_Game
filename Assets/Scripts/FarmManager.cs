@@ -85,7 +85,10 @@ public class FarmManager : MonoBehaviour
         int missedDays = (GameClock.Today - 1) - lastSafeDay;
         if (missedDays <= 0) return;
 
-        int protectedDays = Mathf.Min(missedDays, Data.streakFreezes);
+        // Chronione są tylko dni tuż po ostatniej opiece, po jednym na każde zamrożenie
+        // (inaczej codzienne otwieranie gry bez podlewania chroniłoby rośliny w nieskończoność).
+        int protectedUntil = Mathf.Min(GameClock.Today - 1, Data.lastCareDay + Data.streakFreezes);
+        int protectedDays = Mathf.Clamp(protectedUntil - lastSafeDay, 0, missedDays);
         p.hearts -= missedDays - protectedDays;
         p.lastPenaltyDay = GameClock.Today - 1;
         if (p.hearts <= 0)
@@ -433,6 +436,9 @@ public class FarmManager : MonoBehaviour
         if (f == DemandFlower) price *= 2f;
         return Mathf.Max(1, Mathf.RoundToInt(price));
     }
+
+    // Zarobek spoza zwykłej sprzedaży (np. zamówienie klienta) - dla animacji i samouczka.
+    public void NotifySold(int total) => OnSold?.Invoke(total);
 
     public void SellFlowers(string id, int count)
     {
