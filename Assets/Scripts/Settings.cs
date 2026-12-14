@@ -37,6 +37,9 @@ public static class Settings
             d.AddRow(ready > 0 ? L.F("Gardener's journal ({0} to claim!)", ready) : L.T("Gardener's journal"),
                      L.T("Open"), ready > 0 ? Theme.Green : Theme.Blue, () => { d.Close(); Journal.Open(); }, out b, out t);
         d.AddRow(L.T("Garden looks"), L.T("Open"), Theme.Pink, () => { d.Close(); Skins.Open(); }, out b, out t);
+        int rank = Rivals.HasFriends ? Rivals.MyRank : 0;
+        d.AddRow(rank > 0 ? L.F("Friends race (you are #{0})", rank) : L.T("Friends race"), L.T("Open"), Theme.Yellow,
+                 () => { d.Close(); Rivals.Open(); }, out b, out t);
         d.AddRow(L.F("Invite friends - your code: <b>{0}</b>", Share.MyCode), L.T("Share"), Theme.Purple, Share.Invite, out b, out t);
         if (!Farm.Data.friendCodeUsed)
             d.AddRow(L.T("Got a code from a friend?"), L.T("Enter"), Theme.Green, () => { d.Close(); Share.EnterCode(); }, out b, out t);

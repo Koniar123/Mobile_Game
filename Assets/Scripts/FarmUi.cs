@@ -88,12 +88,15 @@ public class FarmUI : MonoBehaviour
             ? plotsParent.GetComponentInParent<ScrollRect>().transform.parent : plotsParent.parent);
         Skins.Apply();
         GardenLevel.OnLevelUp += OnGardenLevelUp;
+        Rivals.OnUpdated += UpdateRaceButton;
+        Rivals.Start();
         StartCoroutine(StartOfDay());
     }
 
     void OnDestroy()
     {
         GardenLevel.OnLevelUp -= OnGardenLevelUp;
+        Rivals.OnUpdated -= UpdateRaceButton;
         L.OnChanged -= OnLanguageChanged;
         ExpeditionManager.OnRareFind -= OnRareFind;
         if (farm == null) return;
@@ -270,11 +273,44 @@ public class FarmUI : MonoBehaviour
         chest.sizeDelta = new Vector2(160, 150);
         chest.anchoredPosition = new Vector2(-20, y);
 
+        BuildRaceButton(buyPlotButton.transform.parent, y + 170);
+
         var care = SelfCare.BuildButton(buyPlotButton.transform.parent);
         care.anchorMin = care.anchorMax = new Vector2(0, 0);
         care.pivot = new Vector2(0, 0.5f);
         care.sizeDelta = new Vector2(150, 150);
         care.anchoredPosition = new Vector2(20, y);
+    }
+
+    // Puchar nad skrzynką: wyścig znajomych, z naszym miejscem ("#2").
+    TMP_Text raceText;
+
+    void BuildRaceButton(Transform parent, float y)
+    {
+        var b = UiKit.Btn(parent, "", Theme.Yellow, Rivals.Open, 130, 34, "RaceButton");
+        Destroy(b.GetComponent<LayoutElement>());
+        var rt = (RectTransform)b.transform;
+        rt.anchorMin = rt.anchorMax = new Vector2(1, 0);
+        rt.pivot = new Vector2(1, 0.5f);
+        rt.sizeDelta = new Vector2(130, 130);
+        rt.anchoredPosition = new Vector2(-35, y);
+        var cup = UiKit.Panel(b.transform, Theme.Hex(0xE0A020), "Cup", false);
+        cup.sprite = UiKit.Star;
+        cup.raycastTarget = false;
+        cup.rectTransform.sizeDelta = new Vector2(80, 80);
+        cup.rectTransform.anchoredPosition = new Vector2(0, 10);
+        raceText = b.GetComponentInChildren<TMP_Text>();
+        raceText.transform.SetAsLastSibling();
+        raceText.rectTransform.offsetMin = new Vector2(0, 4);
+        raceText.alignment = TextAlignmentOptions.Bottom;
+        raceText.fontSizeMax = 30;
+        UpdateRaceButton();
+    }
+
+    void UpdateRaceButton()
+    {
+        if (raceText == null) return;
+        raceText.text = Rivals.HasFriends ? "#" + Rivals.MyRank : "VS";
     }
 
     void LayoutBottomButtons(int thirsty)
@@ -489,6 +525,7 @@ public class FarmUI : MonoBehaviour
         streakText.text = L.F("Streak: {0}", L.Days(streak));
         dateText.text = L.Date(GameClock.Now);
         UpdateLevelPill();
+        UpdateRaceButton();
 
         buyPlotButton.interactable = farm.CanBuyPlot;
         buyPlotText.text = farm.CanBuyPlot
