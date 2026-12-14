@@ -73,7 +73,7 @@ public static class Pranks
         if (!Farm.SpendPetals(ScarecrowPrice)) return;
         D.scarecrows++;
         GameFeel.Play(Sfx.Coin, true);
-        Farm.Message(L.T("Scarecrow placed! It will stop the next prank."));
+        Farm.Message(L.T("Scarecrow placed! It will stop the next raid."));
         Rivals.MarkDirty();
         Farm.Save();
     }
@@ -87,7 +87,7 @@ public static class Pranks
         bool revenge = CanRevenge(r.code);
         if (!revenge && Left <= 0)
         {
-            Farm.Message(L.T("No pranks left today - walk 1 km to get another one!"));
+            Farm.Message(L.T("No raids left today - walk 1 km to get another one!"));
             return;
         }
         Online.Get("players/" + r.code, null, data =>
@@ -138,8 +138,8 @@ public static class Pranks
             choices.Add(Dialog.Btn("\"" + L.T(Taunts[i]) + "\"", i % 2 == 0 ? Theme.Accent : Theme.Purple, () => Send(r, t, done)));
         }
         choices.Add(Dialog.Btn(L.T("Cancel")));
-        Dialog.Show(revenge ? L.F("Revenge on {0}!", Rivals.Display(r)) : L.F("Prank {0}", Rivals.Display(r)),
-            (revenge ? L.T("Revenge is free!") : L.F("Pranks left today: {0}", Left)) + "\n" + L.T("Pick a message to send with your critter:"),
+        Dialog.Show(revenge ? L.F("Revenge on {0}!", Rivals.Display(r)) : L.F("Raid {0}", Rivals.Display(r)),
+            (revenge ? L.T("Revenge is free!") : L.F("Raids left today: {0}", Left)) + "\n" + L.T("Pick a message to send with your critter:"),
             choices.ToArray());
     }
 
