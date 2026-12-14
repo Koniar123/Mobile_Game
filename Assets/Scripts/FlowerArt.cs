@@ -11,7 +11,7 @@ public static class FlowerArt
     public static void Hide(Image host)
     {
         var t = host.transform.Find(ArtName);
-        if (t != null) t.gameObject.SetActive(false);
+        if (t != null && t.gameObject.activeSelf) t.gameObject.SetActive(false);
     }
 
     public static void Draw(Image host, FlowerData f, int stage, bool dead, bool golden = false)
@@ -19,7 +19,12 @@ public static class FlowerArt
         string key = f.id + "|" + stage + "|" + dead + "|" + golden;
         var t = host.transform.Find(ArtName) as RectTransform;
         if (t != null && t.gameObject.activeSelf && t.GetChild(0).name == key) return;
-        if (t != null) Object.Destroy(t.gameObject);
+        if (t != null)
+        {
+            t.name = "Old";                 // żeby Find w tej samej klatce już go nie znalazł
+            t.gameObject.SetActive(false);
+            Object.Destroy(t.gameObject);
+        }
 
         var root = UiKit.Rect(ArtName, host.transform);
         UiKit.Stretch(root);

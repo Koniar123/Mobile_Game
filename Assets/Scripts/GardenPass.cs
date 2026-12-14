@@ -34,22 +34,26 @@ public static class GardenPass
         if (Farm == null || Farm.Data == null) return;
         int now = SeasonNow;
         if (D.passSeason == now) return;
-        if (D.passSeason >= 0)
-        {
-            int month = (D.passSeason - 1) % 12 + 1;
-            int given = 0;
-            for (int t = 1; t <= Tier; t++)
-            {
-                if (!Claimed(t, false)) { Grant(Free(t), month, false); given++; }
-                if (D.passPremium && !Claimed(t, true)) { Grant(Premium(t), month, true); given++; }
-            }
-            if (given > 0) Farm.Message(L.F("Last season's unclaimed rewards were added to your garden ({0}).", given));
-        }
+        // Najpierw zapamiętujemy stary sezon i od razu zaczynamy nowy. Dawanie nagród odświeża ekran,
+        // który znowu woła EnsureSeason - bez tego nagrody z poprzedniego sezonu wpadłyby podwójnie.
+        int old = D.passSeason, oldTier = Tier, oldFree = D.passClaimedFree, oldPremiumClaimed = D.passClaimedPremium;
+        bool oldPremium = D.passPremium;
         D.passSeason = now;
         D.passXp = 0;
         D.passPremium = false;
         D.passClaimedFree = 0;
         D.passClaimedPremium = 0;
+        if (old >= 0)
+        {
+            int month = (old - 1) % 12 + 1;
+            int given = 0;
+            for (int t = 1; t <= oldTier; t++)
+            {
+                if ((oldFree & (1 << t)) == 0) { Grant(Free(t), month, false); given++; }
+                if (oldPremium && (oldPremiumClaimed & (1 << t)) == 0) { Grant(Premium(t), month, true); given++; }
+            }
+            if (given > 0) Farm.Message(L.F("Last season's unclaimed rewards were added to your garden ({0}).", given));
+        }
         Farm.Save();
     }
 
