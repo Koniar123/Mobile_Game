@@ -12,7 +12,7 @@ using UnityEngine.UI;
 public static class GardenPass
 {
     public const int Tiers = 30;
-    public const int XpPerTier = 70;
+    public const int XpPerTier = 120;
     public const int AdXp = 25;
     public const string ProductId = "season_pass";
 

@@ -68,7 +68,7 @@ public static class Rivals
     {
         if (Farm == null || Farm.Data == null) return;
         EnsureWeek();
-        D.weekXp += xp;
+        D.weekXp += RaceBoost.Apply(xp);
         dirty = true;
     }
 
@@ -122,7 +122,7 @@ public static class Rivals
             { "streak", Farm.CurrentStreak }, { "species", D.atlas.Count }, { "km", (int)(D.totalMeters / 1000f) },
             { "week", Week }, { "weekXp", D.weekXp }, { "day", GameClock.Today },
             { "shield", D.scarecrows }, { "rest", SelfCare.LowEnergyToday ? GameClock.Today : -1 },
-            { "garden", Visits.Snapshot() }, { "skin", D.skin },
+            { "garden", Visits.Snapshot() }, { "skin", D.skin }, { "boost", D.boostDay },
         };
         // Najpierw logowanie (uid znany dopiero po nim), potem zapis.
         global::Online.Get("players/" + Me + "/uid", null, _ =>
@@ -178,6 +178,7 @@ public static class Rivals
         r.km = MiniJson.I(p, "km");
         r.week = week;
         r.weekXp = MiniJson.I(p, "weekXp");
+        r.boostDay = p.ContainsKey("boost") ? MiniJson.I(p, "boost") : -1;
     }
 
     static void Finish(Action done)
@@ -242,16 +243,17 @@ public static class Rivals
 
     // ---------------- RANKING ----------------
 
-    class Entry { public string name; public int xp, level, streak; public bool me; public RivalSave rival; }
+    class Entry { public string name; public int xp, level, streak; public bool me, boosted; public RivalSave rival; }
 
     static List<Entry> Ranking()
     {
-        var list = new List<Entry> { new Entry { name = NickName(MyNick), xp = MyWeekXp, level = GardenLevel.Level, streak = Farm.CurrentStreak, me = true } };
+        var list = new List<Entry> { new Entry { name = NickName(MyNick), xp = MyWeekXp, level = GardenLevel.Level, streak = Farm.CurrentStreak, me = true, boosted = RaceBoost.Active } };
         foreach (var code in D.friends)
         {
             var r = Find(code);
             if (r == null) continue;
-            list.Add(new Entry { name = Display(r), xp = r.week == Week ? r.weekXp : 0, level = r.level, streak = r.streak, rival = r });
+            list.Add(new Entry { name = Display(r), xp = r.week == Week ? r.weekXp : 0, level = r.level, streak = r.streak, rival = r,
+                                 boosted = r.boostDay == GameClock.Today });
         }
         list.Sort((a, b) => b.xp != a.xp ? b.xp.CompareTo(a.xp) : (a.me ? -1 : b.me ? 1 : 0));
         return list;
@@ -277,7 +279,16 @@ public static class Rivals
         if (D.rivalLastRank > 0 && rank > D.rivalLastRank && rank - 2 >= 0)
         {
             var ahead = list[rank - 2];
-            Farm.Message(L.F("{0} overtook you in the friends race! ({1} vs {2} points)", ahead.name, ahead.xp, MyWeekXp));
+            RaceBoost.OfferComeback(L.T("You were overtaken!"),
+                L.F("{0} overtook you in the friends race! ({1} vs {2} points)", ahead.name, ahead.xp, MyWeekXp));
+        }
+        else if (DaysLeft == 1 && rank > 1 && D.lastDayOfferWeek != Week && list[rank - 2].xp - MyWeekXp <= Mathf.Max(60, MyWeekXp / 4))
+        {
+            // Ostatni dzień tygodnia, a do wyższego miejsca brakuje niewiele - najlepszy moment na dopalacz.
+            D.lastDayOfferWeek = Week;
+            var ahead = list[rank - 2];
+            RaceBoost.OfferComeback(L.T("Last day of the race!"),
+                L.F("Only {0} points behind {1} - you can still take place {2}!", ahead.xp - MyWeekXp, ahead.name, rank - 1));
         }
         else if (D.rivalNudgeDay != GameClock.Today)
         {
@@ -414,6 +425,20 @@ public static class Rivals
             UiKit.Size(buy, 90, 300, 0);
             buy.interactable = D.scarecrows < Pranks.MaxScarecrows;
         }
+        var boosts = UiKit.HStack(d.Content, 14, "Boosts");
+        UiKit.Size(boosts, 100);
+        var boostBtn = UiKit.Btn(boosts.transform,
+            RaceBoost.Active ? L.T("Booster active today!") : L.F("Race booster x1.5 ({0}) - {1} left this week", L.Petals(RaceBoost.Price), RaceBoost.LeftThisWeek),
+            RaceBoost.Active ? Theme.Gray : Theme.Accent, () => RaceBoost.Buy(() => { if (open != null) Fill(open); }), 100, 26);
+        boostBtn.interactable = !RaceBoost.Active && RaceBoost.LeftThisWeek > 0;
+        if (Online)
+        {
+            var raids = UiKit.Btn(boosts.transform,
+                RaceBoost.ExtraRaidsToday ? L.T("Extra raids bought") : L.F("+{0} raids ({1})", RaceBoost.ExtraRaids, L.Petals(RaceBoost.ExtraRaidsPrice)),
+                RaceBoost.ExtraRaidsToday ? Theme.Gray : Theme.Red, () => RaceBoost.BuyExtraRaids(() => { if (open != null) Fill(open); }), 100, 26);
+            UiKit.Size(raids, 100, 300, 0);
+            raids.interactable = !RaceBoost.ExtraRaidsToday;
+        }
         if (!Online) d.AddText(L.T("The friends race needs an internet connection (coming soon)."), 28, Theme.Red);
         else d.AddText(Motivation(list), 30, Theme.Accent);
 
@@ -458,7 +483,8 @@ public static class Rivals
         var col = UiKit.VStack(row.transform, 4, 0, "Info");
         UiKit.Size(col, -1, -1, 1);
         string name = e.me ? L.F("{0} (you)", e.name) : e.name;
-        var label = UiKit.Label(col.transform, $"<b>{name}</b>  <size=75%>{L.F("Lv {0}, streak {1}", e.level, e.streak)}</size>", 30, Theme.Text, false, TextAlignmentOptions.MidlineLeft);
+        string boost = e.boosted ? $"  <color={Theme.AccentHex}><size=75%>{L.T("BOOSTED!")}</size></color>" : "";
+        var label = UiKit.Label(col.transform, $"<b>{name}</b>  <size=75%>{L.F("Lv {0}, streak {1}", e.level, e.streak)}</size>{boost}", 30, Theme.Text, false, TextAlignmentOptions.MidlineLeft);
         UiKit.Size(label, 50);
         var track = UiKit.Panel(col.transform, Theme.CardDark, "Track");
         UiKit.Size(track, 30);

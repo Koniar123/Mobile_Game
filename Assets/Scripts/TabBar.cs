@@ -94,6 +94,12 @@ public class TabBar : MonoBehaviour
 
     public void Select(int index) => Select(index, true);
 
+    public void SelectByName(string buttonName)
+    {
+        int i = tabs.FindIndex(t => t.button != null && t.button.name == buttonName);
+        if (i >= 0) Select(i);
+    }
+
     void Select(int index, bool animate)
     {
         bool changed = index != current;

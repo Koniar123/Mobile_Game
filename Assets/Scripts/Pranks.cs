@@ -50,7 +50,7 @@ public static class Pranks
         {
             var e = ExpeditionManager.Instance;
             int km = e != null ? (int)(e.WalkedToday / 1000f) : 0;
-            return Mathf.Min(MaxPerDay, BasePerDay + km);
+            return Mathf.Min(MaxPerDay, BasePerDay + km) + (RaceBoost.ExtraRaidsToday ? RaceBoost.ExtraRaids : 0);
         }
     }
 

@@ -73,7 +73,7 @@ public static class Orders
                 order.lines.Add(new OrderLine { flowerId = f.id, count = count });
                 value += count * f.sellPrice;
             }
-            order.reward = Mathf.RoundToInt(value * 1.8f) + 4 * (k + 1);
+            order.reward = Mathf.RoundToInt(value * 1.4f) + 4 * (k + 1);
             order.seedReward = k == PerDay - 1;
             D.orders.Add(order);
         }
