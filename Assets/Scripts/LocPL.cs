@@ -6,6 +6,10 @@ public static partial class L
 {
     static readonly Dictionary<string, string> Polish = new Dictionary<string, string>
     {
+        { "Best value", "Najlepsza oferta" },
+        { "Popular", "Popularne" },
+        { "Starter pack - best deal!", "Pakiet startowy - najlepsza okazja!" },
+        { "One-time offer for new gardeners:\n\n+{0}\n+ {1} rare seeds\n+ {2} garden chests\n+ {3} streak freezes\n+ Lucky Charm\n\nMuch better value than petal packs - only once!", "Jednorazowa oferta dla nowych ogrodników:\n\n+{0}\n+ {1} rzadkie nasiona\n+ {2} skrzynki ogrodnika\n+ {3} zamrożenia serii\n+ Amulet Szczęścia\n\nDużo bardziej opłacalne niż paczki płatków - tylko raz!" },
         { "Everything is watered! Leave a heart instead.", "Wszystko podlane! Zostaw serduszko." },
         { "Heart sent! {0} will see it next time.", "Serduszko wysłane! {0} zobaczy je przy następnym wejściu." },
         { "Leave a heart", "Zostaw serduszko" },

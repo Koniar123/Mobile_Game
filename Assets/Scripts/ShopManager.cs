@@ -63,7 +63,8 @@ public class ShopManager : MonoBehaviour
     // ---------------- PAKIET STARTOWY ----------------
 
     public const string StarterPackId = "starter_pack";
-    public const int StarterPetals = 300;
+    public const int StarterPetals = 800;
+    public const int StarterFreezes = 3, StarterSeeds = 3, StarterChests = 2;
 
     // Jednorazowa oferta: płatki, Lucky Charm, rzadkie nasiona i zamrożenia serii.
     public void GrantStarterPack()
@@ -72,24 +73,56 @@ public class ShopManager : MonoBehaviour
         if (d.starterPackBought) return;
         d.starterPackBought = true;
         Farm.AddPetals(StarterPetals);
-        d.streakFreezes += 2;
+        d.streakFreezes += StarterFreezes;
+        d.chests += StarterChests;
         var exp = ExpeditionManager.Instance;
         if (exp != null)
         {
             if (!exp.CharmActive && !exp.CharmReady) exp.ActivateCharm();
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < StarterSeeds; i++)
             {
                 var f = exp.PickFlower(2);
                 if (f != null) Farm.AddItem(f.id, ItemType.Nasiono, 1);
             }
         }
         GameFeel.Play(Sfx.LevelUp, true);
+        Fx.Confetti(80);
         Farm.Message(L.T("Starter pack unlocked - have fun in your garden!"));
         Farm.Save();
         Farm.Changed();
+        if (starterButton != null) Destroy(starterButton.gameObject);
     }
 
-    // Oferta pokazuje się co kilka dni, od 2. dnia gry, aż do zakupu.
+    // Wyraźny przycisk pakietu startowego w sklepie (znika po zakupie).
+    UnityEngine.UI.Button starterButton;
+
+    public void BuildStarterButton()
+    {
+        if (Farm.Data.starterPackBought || starterButton != null) return;
+        var pages = GameObject.Find("Canvas/SafeArea/Pages");
+        var card = pages != null ? pages.transform.Find("Page_Sklep/Card") : null;
+        var anchor = card != null ? card.Find("PacksTitle") : null;
+        if (anchor == null) return;
+        starterButton = UiKit.Btn(card, L.T("Starter pack - best deal!"), Theme.Yellow, ShowStarterPack, 120, 38, "StarterPackButton");
+        starterButton.transform.SetSiblingIndex(anchor.GetSiblingIndex());
+        var sprite = Icons.Get("chest_open");
+        if (sprite != null)
+        {
+            var icon = UiKit.Panel(starterButton.transform, Color.white, "Icon", false);
+            icon.sprite = sprite;
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            var irt = icon.rectTransform;
+            irt.anchorMin = new Vector2(0, -0.1f);
+            irt.anchorMax = new Vector2(0, 1.1f);
+            irt.pivot = new Vector2(0, 0.5f);
+            irt.sizeDelta = new Vector2(130, 0);
+            irt.anchoredPosition = new Vector2(10, 0);
+            var text = starterButton.GetComponentInChildren<TMPro.TMP_Text>();
+            if (text != null) { text.rectTransform.offsetMin = new Vector2(140, text.rectTransform.offsetMin.y); text.transform.SetAsLastSibling(); }
+        }
+    }
+
     public void MaybeOfferStarterPack()
     {
         var d = Farm.Data;
@@ -105,8 +138,10 @@ public class ShopManager : MonoBehaviour
     {
         var iap = GetComponent<IapManager>();
         string price = iap != null ? iap.PriceOf(StarterPackId) : null;
+        if (string.IsNullOrEmpty(price)) price = IapManager.Fallback(StarterPackId);
         Dialog.Show(L.T("Starter pack"),
-            L.F("One-time offer for new gardeners:\n\n+{0}\n+ Lucky Charm\n+ 2 rare seeds\n+ 2 streak freezes", L.Petals(StarterPetals)),
+            L.F("One-time offer for new gardeners:\n\n+{0}\n+ {1} rare seeds\n+ {2} garden chests\n+ {3} streak freezes\n+ Lucky Charm\n\nMuch better value than petal packs - only once!",
+                L.Petals(StarterPetals), StarterSeeds, StarterChests, StarterFreezes),
             Dialog.Btn(string.IsNullOrEmpty(price) ? L.T("Buy") : L.F("Buy for {0}", price), Theme.Green,
                 () => { if (iap != null) iap.BuyPack(StarterPackId); }),
             Dialog.Btn(L.T("Maybe later")));
