@@ -27,9 +27,14 @@ public static class Settings
         Button b;
         TMP_Text t;
         int ready = Journal.ReadyCount;
+        int chests = Chests.Count + (Chests.FreeAvailable ? 1 : 0);
+        d.AddRow(chests > 0 ? L.F("Garden chests: {0}", chests) : L.T("Garden chests"), L.T("Open"),
+                 chests > 0 ? Theme.Yellow : Theme.Gray, () => { d.Close(); Chests.ClaimFree(); Chests.Open(); }, out b, out t);
         d.AddRow(ready > 0 ? L.F("Gardener's journal ({0} to claim!)", ready) : L.T("Gardener's journal"),
                  L.T("Open"), ready > 0 ? Theme.Green : Theme.Blue, () => { d.Close(); Journal.Open(); }, out b, out t);
-        d.AddRow(L.T("Invite friends"), L.T("Share"), Theme.Purple, Share.Invite, out b, out t);
+        d.AddRow(L.F("Invite friends - your code: <b>{0}</b>", Share.MyCode), L.T("Share"), Theme.Purple, Share.Invite, out b, out t);
+        if (!Farm.Data.friendCodeUsed)
+            d.AddRow(L.T("Got a code from a friend?"), L.T("Enter"), Theme.Green, () => { d.Close(); Share.EnterCode(); }, out b, out t);
         if (!string.IsNullOrEmpty(CommunityUrl))
             d.AddRow(L.T("Join the community"), L.T("Open"), Theme.Blue, () => Application.OpenURL(CommunityUrl), out b, out t);
         d.AddRow(L.T("Settings"), L.T("Open"), Theme.Gray, () => { d.Close(); Open(); }, out b, out t);
@@ -44,6 +49,7 @@ public static class Settings
 
         AddToggle(d, L.T("Sound effects"), () => GameFeel.SoundOn, v => GameFeel.SoundOn = v);
         AddToggle(d, L.T("Vibration"), () => GameFeel.HapticsOn, v => GameFeel.HapticsOn = v);
+        AddToggle(d, L.T("Large text"), () => UiKit.LargeText, v => UiKit.LargeText = v);
 
         Button reminder;
         TMP_Text reminderLabel;

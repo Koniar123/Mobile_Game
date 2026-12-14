@@ -46,7 +46,7 @@ public static class Theme
 
 public static class UiKit
 {
-    static Sprite rounded, circle, heart, petal;
+    static Sprite rounded, circle, heart, petal, star, glow;
     static TMP_FontAsset headFont, bodyFont;
     static Material cleanHeadMaterial;
     static RectTransform root;
@@ -67,6 +67,40 @@ public static class UiKit
         float w = 0.55f * (1f - 0.35f * y);
         return (x * x) / (w * w) + y * y - 1f;
     }, 1.05f, 0f);
+
+    // Gwiazdka (iskierki przy "Perfect", rzadkich znaleziskach i nagrodach).
+    public static Sprite Star => star != null ? star : star = MakeShape("UiStar", 64, (x, y) =>
+    {
+        float r = Mathf.Sqrt(x * x + y * y);
+        float ang = Mathf.Atan2(y, x) + Mathf.PI / 2f;
+        float k = Mathf.Cos(5f * ang * 0.5f);
+        float edge = 0.45f + 0.55f * Mathf.Pow(Mathf.Abs(k), 6f);
+        return r - edge;
+    }, 1.05f, 0f);
+
+    // Miękka poświata (koło z rozmytym brzegiem) - pod nagrodami i rzadkimi kwiatami.
+    public static Sprite Glow
+    {
+        get
+        {
+            if (glow != null) return glow;
+            const int size = 128;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "UiGlow", wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float u = (x + 0.5f) / size * 2f - 1f, v = (y + 0.5f) / size * 2f - 1f;
+                float a = Mathf.Clamp01(1f - Mathf.Sqrt(u * u + v * v));
+                px[y * size + x] = new Color32(255, 255, 255, (byte)(255 * a * a));
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            glow = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+            glow.name = "UiGlow";
+            return glow;
+        }
+    }
 
     // Font nagłówków: Lilita One (ten, którego używa scena).
     public static TMP_FontAsset HeadFont
@@ -227,6 +261,7 @@ public static class UiKit
         if (font != null) t.font = font;
         if (head && Theme.IsDark(color) && CleanHeadMaterial != null) t.fontSharedMaterial = CleanHeadMaterial;
         t.text = text;
+        if (LargeText && !head) size *= 1.15f;
         t.fontSize = size;
         t.color = color;
         t.alignment = align;
@@ -234,6 +269,74 @@ public static class UiKit
         t.raycastTarget = false;
         t.textWrappingMode = TextWrappingModes.Normal;
         return t;
+    }
+
+    // Pole do wpisywania tekstu (np. kod od znajomego).
+    public static TMP_InputField InputField(Transform parent, string placeholder, int limit)
+    {
+        var bg = Panel(parent, Color.white, "Input");
+        Size(bg, 120);
+        var area = Rect("Text Area", bg.transform);
+        Stretch(area, 20);
+        area.gameObject.AddComponent<RectMask2D>();
+        var ph = Label(area, placeholder, 52, Theme.Gray);
+        Stretch(ph.rectTransform);
+        var text = Label(area, "", 52, Theme.Text);
+        Stretch(text.rectTransform);
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        var field = bg.gameObject.AddComponent<TMP_InputField>();
+        field.textViewport = area;
+        field.textComponent = text;
+        field.placeholder = ph;
+        field.characterLimit = limit;
+        field.characterValidation = TMP_InputField.CharacterValidation.Alphanumeric;
+        field.lineType = TMP_InputField.LineType.SingleLine;
+        if (text.font != null) field.fontAsset = text.font;
+        field.pointSize = 52;
+        return field;
+    }
+
+    // ---------------- DUŻY TEKST (dla dzieci i seniorów) ----------------
+
+    public static bool LargeText
+    {
+        get => PlayerPrefs.GetInt("settings_large_text", 0) == 1;
+        set { PlayerPrefs.SetInt("settings_large_text", value ? 1 : 0); PlayerPrefs.Save(); ApplyTextSize(); }
+    }
+
+    struct TextSize { public float size, min, max; public bool auto; }
+    static readonly Dictionary<TMP_Text, TextSize> baseSizes = new Dictionary<TMP_Text, TextSize>();
+
+    // Powiększa zwykły tekst o 20%. Tekst sam się zmniejsza, jeśli by się nie zmieścił (auto-size),
+    // więc układ ekranu się nie rozjeżdża.
+    public static void ApplyTextSize()
+    {
+        bool large = LargeText;
+        foreach (var t in Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (t == null || t.GetComponentInParent<Button>(true) != null) continue;
+            if (!baseSizes.TryGetValue(t, out var b))
+            {
+                if (!large) continue;
+                b = new TextSize { size = t.fontSize, min = t.fontSizeMin, max = t.fontSizeMax, auto = t.enableAutoSizing };
+                baseSizes[t] = b;
+            }
+            if (large)
+            {
+                float top = (b.auto ? b.max : b.size) * 1.2f;
+                t.enableAutoSizing = true;
+                t.fontSizeMax = top;
+                t.fontSizeMin = b.auto ? b.min : Mathf.Min(b.size, 24f);
+                t.fontSize = top;
+            }
+            else
+            {
+                t.enableAutoSizing = b.auto;
+                t.fontSizeMin = b.min;
+                t.fontSizeMax = b.max;
+                t.fontSize = b.size;
+            }
+        }
     }
 
     public static LayoutElement Size(Component c, float height = -1, float width = -1, float flexW = -1, float flexH = -1)

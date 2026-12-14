@@ -27,6 +27,33 @@ Z wątku znam tylko jeden komentarz (Dorilian_Games, 3 gry w Google Play). Wnios
 
 ---
 
+## Główny haczyk gry: „zadbaj o kwiaty = zadbaj o siebie”
+
+Inspiracja: popularne filmiki o „relatable” bałaganiarzach (np. „girlfailure”). Komentarze pod nimi pokazują, że ludzie lubią treści,
+w których widzą siebie („też tak mam”). Nie dodajemy takiej postaci do gry. **Haczyk działa na samych graczy:**
+gra jest dla ludzi, którym czasem ciężko wstać z łóżka, i nikogo nie ocenia.
+
+| W grze | Dlaczego zatrzymuje |
+|---|---|
+| **Pytanie o energię** każdego dnia („Słaba bateria / W porządku / Pełna moc”). W słabszy dzień cel spaceru to tylko 500 m | Gra dopasowuje się do gracza, a nie odwrotnie. Wzór: aplikacja Finch |
+| **„Zadbaj też o siebie”**: 4 malutkie zadania dziennie (szklanka wody, otwarte okno, 5 oddechów…), za każde płatki, za komplet skrzynka | Każdy, nawet w gorszy dzień, może coś „wygrać” |
+| **Miłe słowa zamiast kar**: „Samo otwarcie gry też się liczy. Serio.” Naprawa serii, zamrożenia, łagodne przypomnienia | Brak poczucia winy = gracz wraca |
+| **Skrzynki ogrodnika** (lekka gacha): potrząsanie, błysk, konfetti, 3 karty nagród od najsłabszej do najlepszej | Mała niespodzianka codziennie |
+| **Efekty przy każdej akcji**: ziemia przy sadzeniu, kropelki przy podlewaniu, gwiazdki przy „Idealnie”, płatki i „+5” przy zbiorze, konfetti przy nowej grządce | Każde dotknięcie daje satysfakcję |
+| **Kod od znajomego**: znajomy dostaje 2 skrzynki i 50 płatków, zapraszający skrzynkę (raz dziennie) | Powód, żeby wysłać grę dalej |
+| **Limit nagród: 15 km dziennie** (~21 tys. kroków) | Zdrowy rozsądek i ochrona przed oszukiwaniem (telefon na psie albo na wiatraku). Powyżej limitu gra mówi: „odpoczynek też jest zdrowy” |
+
+**Tekst do filmików i sklepu:** *„Nie potrafię o siebie zadbać, ale moje wirtualne kwiaty mają się świetnie”*,
+*„POV: jedyny powód, dla którego dziś wyszłam z domu, to rzadkie nasiono”*,
+*„Gra, która pyta, ile masz dziś energii”*. Humor w tekście, w obrazie sama gra.
+
+## Skrzynki i dzieci – ważne zasady (Google Play)
+- Skrzynek **nie da się kupić za prawdziwe pieniądze**, zdobywa się je tylko grając. Szanse są widoczne w grze (przycisk „Szanse”), a co 10. skrzynka ma gwarantowane bardzo rzadkie nasiono.
+- Gdyby skrzynki były płatne, Google Play wymaga podania szans **przed zakupem**. W Belgii i Holandii płatne skrzynki są zakazane. Dlatego zostają darmowe.
+- **Grupa wiekowa w Play Console:** gra jest prosta dla każdego (4–80 lat, opcja „Duży tekst” w ustawieniach). Zaznaczenie dzieci jako odbiorców uruchamia jednak program „Families”: tylko certyfikowane sieci reklamowe, inne zasady prywatności, zgoda rodzica na GPS. **Na start: odbiorcy 13+**. Dzieci mogą grać z rodzicami, a wersję „dla rodzin” można zrobić później.
+
+---
+
 ## Plan krok po kroku
 
 ### 1. Przed wydaniem (2–3 tygodnie)

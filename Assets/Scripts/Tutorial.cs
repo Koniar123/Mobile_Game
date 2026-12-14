@@ -122,7 +122,13 @@ public class Tutorial : MonoBehaviour
                         L.T("Go on expeditions - walking is how you find new seeds.") + "\n- " +
                         L.T("Check the Market every day for customer orders."),
                         false,
-                        Dialog.Btn(L.T("Got it!"), Theme.Green, () => { openDialog = null; SetStep(Done); }));
+                        Dialog.Btn(L.T("Open my first chest!"), Theme.Yellow, () =>
+                        {
+                            openDialog = null;
+                            SetStep(Done);
+                            Chests.Give(1);
+                            Chests.Open();
+                        }));
                 }
                 break;
         }

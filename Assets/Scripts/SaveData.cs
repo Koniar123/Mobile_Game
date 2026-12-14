@@ -91,6 +91,20 @@ public class SaveData
     public int starterOfferDay = -1;     // kiedy ostatnio pokazano ofertę pakietu startowego
     public int doubleHarvestDay = -1;    // dzień, w którym liczymy "podwój zbiór" za reklamę
     public int doubleHarvestUsed;
+    public int chests;                   // nieotwarte skrzynki ogrodnika
+    public int freeChestDay = -1;        // kiedy odebrano darmową skrzynkę dnia
+    public int chestsOpened;
+    public int chestPity;                // ile skrzynek z rzędu bez bardzo rzadkiej nagrody
+    public bool friendCodeUsed;          // czy wpisano już kod od znajomego
+    public int shareRewardDay = -1;      // kiedy ostatnio dostano nagrodę za zaproszenie
+    public int invitesSent;
+    public int stepCapDay = -1;          // dzień, w którym wyświetlono komunikat o limicie kroków
+    public int checkInDay = -1;          // dzień, w którym gracz powiedział, ile ma energii
+    public int energy = 1;               // 0 = mało energii, 1 = w porządku, 2 = pełna moc
+    public int selfCareDay = -1;         // dzień listy "zadbaj o siebie"
+    public int selfCareDone;             // zaznaczone zadania (bity)
+    public bool selfCareBonus;           // czy dano skrzynkę za całą listę
+    public int selfCareTotal;            // wszystkie zrobione drobne zadania
     public int firstDay = -1;            // pierwszy dzień gry (do mierzenia powrotów: dzień 1, 7, 30)
     public int expeditionStartDay = -1;  // dzień startu wyprawy (wyprawa kończy się sama następnego dnia)
     // Statystyki do "Dziennika ogrodnika" (cele bez końca)

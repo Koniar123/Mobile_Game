@@ -66,9 +66,12 @@ public class ReminderManager : MonoBehaviour
         bool blooming = farm.Data.plots.Exists(p => farm.IsBloomed(p));
         string title = blooming ? L.T("Your flowers are blooming!")
                      : hasPlants ? L.T("Your flowers are thirsty!") : L.T("Your farm is waiting");
-        string text = hasPlants
-            ? (streak > 0 ? L.F("Water them today to keep your {0} streak!", L.Days(streak)) : L.T("Water them today so they can grow."))
-            : L.T("Plant some seeds and start a new streak!");
+        // Na zmianę: przypomnienie o serii i wiadomość "od Lili" (brzmi jak od znajomej, nie od aplikacji).
+        string text = GameClock.Today % 2 == 0
+            ? SelfCare.ReminderLine(hasPlants)
+            : hasPlants
+                ? (streak > 0 ? L.F("Water them today to keep your {0} streak!", L.Days(streak)) : L.T("Water them today so they can grow."))
+                : L.T("Plant some seeds and start a new streak!");
         // Jedno przypomnienie dziennie wystarczy - więcej irytuje i ludzie wyłączają powiadomienia.
         Send(title, text, first);
     }
