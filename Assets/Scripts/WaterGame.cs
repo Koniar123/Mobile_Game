@@ -46,7 +46,7 @@ public class WaterGame : MonoBehaviour
         pos = 0;
         dir = 1;
 
-        if (titleText != null) titleText.text = $"Water the {f.displayName}";
+        if (titleText != null) titleText.text = L.F("Water the {0}", L.Name(f));
         if (plantImage != null)
         {
             int stage = farm.GetStage(p);
@@ -54,7 +54,7 @@ public class WaterGame : MonoBehaviour
             plantImage.enabled = art || f.icon != null;
             plantImage.sprite = art ? f.growthStages[stage] : f.icon;
         }
-        infoText.text = "Tap <b>Pour!</b> when the drop is in the green zone.\nPerfect = +1 health and bonus flowers at harvest.";
+        infoText.text = L.T("Tap <b>Pour!</b> when the drop is in the green zone.\nPerfect = +1 health and bonus flowers at harvest.");
         PlaceMarker();
     }
 
@@ -85,11 +85,14 @@ public class WaterGame : MonoBehaviour
         var p = FarmManager.Instance.Data.plots[plot];
 
         FarmManager.Instance.Water(plot, quality);
+        GameFeel.Play(Sfx.Water);
+        if (quality == 2) GameFeel.Play(Sfx.Perfect, true);
+        else GameFeel.Haptic(12);
 
         infoText.text = quality == 2
-            ? $"<color=#5BC236><b>PERFECT!</b></color> +1 health, bonus flowers at harvest ({p.perfectWaters / 2} so far)"
-            : quality == 1 ? "<color=#FFC93C><b>Good!</b></color> Plant watered."
-            : "<color=#7FB2FF><b>Splash!</b></color> A bit messy, but the plant is watered.";
+            ? $"<color={Theme.GreenHex}><b>{L.T("PERFECT!")}</b></color> " + L.F("+1 health, bonus flowers at harvest ({0} so far)", p.perfectWaters / 2)
+            : quality == 1 ? $"<color={Theme.AccentHex}><b>{L.T("Good!")}</b></color> " + L.T("Plant watered.")
+            : $"<color={Theme.BlueHex}><b>{L.T("Splash!")}</b></color> " + L.T("A bit messy, but the plant is watered.");
         StartCoroutine(Pulse(quality == 2 ? zone : marker));
         StartCoroutine(CloseSoon());
     }

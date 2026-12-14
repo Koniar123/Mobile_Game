@@ -20,7 +20,7 @@ MonoBehaviour:
   daysToBloom: 3
   harvestAmount: 2
   seedPrice: 0
-  sellPrice: 3
+  sellPrice: 4
   icon: {fileID: 21300000, guid: 7699fb5830a94f743a0c2bb36d9c42d0, type: 3}
   growthStages:
   - {fileID: 21300000, guid: 7b209901f187fa745b4557876df518c5, type: 3}

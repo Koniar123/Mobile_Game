@@ -34,12 +34,14 @@ public class StoragePage : MonoBehaviour
         farm = FarmManager.Instance;
         if (farm == null) return;
         farm.OnChanged += Refresh;
+        L.OnChanged += Refresh;
         Refresh();
     }
 
     void OnDisable()
     {
         if (farm != null) farm.OnChanged -= Refresh;
+        L.OnChanged -= Refresh;
     }
 
     void SetMode(Mode m)
@@ -65,12 +67,17 @@ public class StoragePage : MonoBehaviour
                 if (f == null) continue;
                 bool known = farm.Data.atlas.Contains(f.id);
                 var row = Row(used++);
+                string season = f.season != FlowerSeason.AllYear ? " - " + L.Season(f.season) : "";
                 if (known)
-                    row.Set(f, f.displayName, $"{CategoryName(f.category)} - {ExpeditionManager.RarityName(f.rarity)}\n{f.description}", "");
+                    row.Set(f, L.Name(f), $"{L.Category(f.category)} - {L.Rarity(f.rarity)}{season}\n{L.Desc(f)}", "");
                 else
-                    row.Set(f, "???", "Not discovered yet. Look for it on expeditions!", "", false);
+                    row.Set(f, "???", f.season != FlowerSeason.AllYear
+                        ? L.F("Not discovered yet. Look for it on expeditions in {0}!", L.Season(f.season).ToLower())
+                        : L.T("Not discovered yet. Look for it on expeditions!"), "", false);
             }
-            summaryText.text = $"Atlas: {farm.Data.atlas.Count}/{flowers.Count} species discovered";
+            int found = farm.Data.atlas.FindAll(id => farm.Database.Get(id) != null).Count;
+            summaryText.text = L.F("Atlas: {0}/{1} species discovered", found, flowers.Count) +
+                "\n" + L.F("Complete a category: +{0}", L.Petals(50));
         }
         else
         {
@@ -83,14 +90,14 @@ public class StoragePage : MonoBehaviour
                 if (count <= 0) continue;
                 total += count;
                 string info = type == ItemType.Nasiono
-                    ? $"Seeds - blooms in {f.daysToBloom} days"
-                    : $"Flowers - sells for {farm.SellPrice(f)} petals";
-                Row(used++).Set(f, f.displayName, info, "x" + count);
+                    ? L.F("Seeds - blooms in {0}", L.Days(f.daysToBloom))
+                    : L.F("Flowers - sells for {0}", L.Petals(farm.SellPrice(f)));
+                Row(used++).Set(f, L.Name(f), info, "x" + count);
             }
-            summaryText.text = type == ItemType.Nasiono ? $"Seeds in storage: {total}" : $"Flowers in storage: {total}";
+            summaryText.text = type == ItemType.Nasiono ? L.F("Seeds in storage: {0}", total) : L.F("Flowers in storage: {0}", total);
             emptyText.text = type == ItemType.Nasiono
-                ? "No seeds. Find them on expeditions or try Mystery Seeds!"
-                : "No flowers yet. Harvest blooming plants on your farm!";
+                ? L.T("No seeds. Find them on expeditions or try Mystery Seeds!")
+                : L.T("No flowers yet. Harvest blooming plants on your farm!");
         }
 
         for (int i = used; i < rows.Count; i++) rows[i].gameObject.SetActive(false);
@@ -110,16 +117,5 @@ public class StoragePage : MonoBehaviour
         if (b.targetGraphic != null) b.targetGraphic.color = active ? activeColor : idleColor;
     }
 
-    public static string CategoryName(FlowerCategory c)
-    {
-        switch (c)
-        {
-            case FlowerCategory.Polne: return "Meadow";
-            case FlowerCategory.Lesne: return "Forest";
-            case FlowerCategory.Wodne: return "Wetland";
-            case FlowerCategory.Miejskie: return "City";
-            case FlowerCategory.Gorskie: return "Mountain";
-            default: return "Exotic";
-        }
-    }
+    public static string CategoryName(FlowerCategory c) => L.Category(c);
 }
