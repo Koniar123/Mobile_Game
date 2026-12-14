@@ -149,6 +149,37 @@ public static class UiKit
         }
     }
 
+    // Jasny tekst: wyraźna, gruba ciemna obwódka + delikatny cień pod spodem - czytelne na każdym tle.
+    static readonly System.Collections.Generic.Dictionary<TMP_FontAsset, Material> outlined =
+        new System.Collections.Generic.Dictionary<TMP_FontAsset, Material>();
+
+    public static Material OutlinedMaterial(TMP_FontAsset font)
+    {
+        if (font == null || font.material == null) return null;
+        if (outlined.TryGetValue(font, out var m) && m != null) return m;
+        m = new Material(font.material) { name = font.name + " Outlined (runtime)" };
+        m.EnableKeyword("OUTLINE_ON");
+        m.EnableKeyword("UNDERLAY_ON");
+        if (m.HasProperty("_OutlineWidth")) m.SetFloat("_OutlineWidth", 0.24f);
+        if (m.HasProperty("_OutlineColor")) m.SetColor("_OutlineColor", new Color(0.10f, 0.08f, 0.06f, 0.92f));
+        if (m.HasProperty("_FaceDilate")) m.SetFloat("_FaceDilate", 0.12f);
+        if (m.HasProperty("_UnderlayColor")) m.SetColor("_UnderlayColor", new Color(0f, 0f, 0f, 0.45f));
+        if (m.HasProperty("_UnderlayOffsetX")) m.SetFloat("_UnderlayOffsetX", 0f);
+        if (m.HasProperty("_UnderlayOffsetY")) m.SetFloat("_UnderlayOffsetY", -0.6f);
+        if (m.HasProperty("_UnderlayDilate")) m.SetFloat("_UnderlayDilate", 0.25f);
+        if (m.HasProperty("_UnderlaySoftness")) m.SetFloat("_UnderlaySoftness", 0.3f);
+        outlined[font] = m;
+        return m;
+    }
+
+    // Nakłada obwódkę na jasny tekst (np. biały na zielonym przycisku).
+    public static void Outline(TMP_Text t)
+    {
+        if (t == null || Theme.IsDark(t.color)) return;
+        var m = OutlinedMaterial(t.font);
+        if (m != null) t.fontSharedMaterial = m;
+    }
+
     // Biały zaokrąglony prostokąt 9-slice: kolor nadaje Image.color.
     static Sprite MakeRounded(int size, int radius, bool sliced = true)
     {
@@ -268,6 +299,7 @@ public static class UiKit
         t.richText = true;
         t.raycastTarget = false;
         t.textWrappingMode = TextWrappingModes.Normal;
+        Outline(t);
         return t;
     }
 
@@ -473,8 +505,10 @@ public static class UiKit
         {
             t.font = BodyFont;
             t.fontSharedMaterial = BodyFont.material;
+            Outline(t);
             return;
         }
+        Outline(t);
 
         // Ciemny tekst w Lilita One - bez czarnej obwódki, która na jasnym tle wygląda brudno.
         if (dark && t.font == HeadFont && CleanHeadMaterial != null)

@@ -137,7 +137,7 @@ public class ShopManager : MonoBehaviour
     public void ShowStarterPack()
     {
         var iap = GetComponent<IapManager>();
-        string price = iap != null ? iap.PriceOf(StarterPackId) : null;
+        string price = iap != null && !Application.isEditor ? iap.PriceOf(StarterPackId) : null;
         if (string.IsNullOrEmpty(price)) price = IapManager.Fallback(StarterPackId);
         Dialog.Show(L.T("Starter pack"),
             L.F("One-time offer for new gardeners:\n\n+{0}\n+ {1} rare seeds\n+ {2} garden chests\n+ {3} streak freezes\n+ Lucky Charm\n\nMuch better value than petal packs - only once!",

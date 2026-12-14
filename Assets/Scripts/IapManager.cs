@@ -55,7 +55,8 @@ public class IapManager : MonoBehaviour
             var b = packRow.Find("Pack_" + pack.productId);
             var text = b != null ? b.GetComponentInChildren<TMPro.TMP_Text>(true) : null;
             if (text == null) continue;
-            string price = PriceOf(pack.productId);
+            // W edytorze testowy sklep podaje "$0.01" - pokazujemy wtedy docelowe ceny w złotówkach.
+            string price = Application.isEditor ? null : PriceOf(pack.productId);
             if (string.IsNullOrEmpty(price)) FallbackPrices.TryGetValue(pack.productId, out price);
             text.text = L.Petals(pack.petals) + "\n" + price;
             string tag = pack.productId == "petals_large" ? L.T("Best value") : pack.productId == "petals_medium" ? L.T("Popular") : null;
