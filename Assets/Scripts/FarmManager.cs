@@ -69,6 +69,7 @@ public class FarmManager : MonoBehaviour
         if (d.friends == null) d.friends = new List<string>();
         if (d.rivals == null) d.rivals = new List<RivalSave>();
         if (d.cheered == null) d.cheered = new List<string>();
+        if (d.revengeFrom == null) d.revengeFrom = new List<string>();
         if (string.IsNullOrEmpty(d.skin)) d.skin = "classic";
         if (d.gardenLevel < 1) d.gardenLevel = 1;
         foreach (var p in d.plots) if (p.grewNowDay == 0 && p.plantedDay > 0) p.grewNowDay = -1;

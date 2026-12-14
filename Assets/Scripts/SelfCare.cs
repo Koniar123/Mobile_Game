@@ -78,6 +78,7 @@ public static class SelfCare
     {
         D.checkInDay = GameClock.Today;
         D.energy = energy;
+        Rivals.MarkDirty();   // "odpoczywający" ogród jest chroniony przed psikusami
         Analytics.Event("check_in", "energy", energy);
         Farm.Message(KindWord(energy));
         if (energy == 0) Farm.Message(L.T("Gentle day: today's walk goal is just 500 m."));

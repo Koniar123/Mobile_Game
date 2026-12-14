@@ -11,6 +11,9 @@
         },
         "cheers": {
           "$other": { ".write": "auth != null && root.child('players/' + $other + '/uid').val() === auth.uid" }
+        },
+        "pranks": {
+          "$other": { ".write": "auth != null && root.child('players/' + $other + '/uid').val() === auth.uid && (root.child('players/' + $code + '/followers/' + $other).exists() || root.child('players/' + $other + '/followers/' + $code).exists())" }
         }
       }
     },

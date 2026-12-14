@@ -150,6 +150,10 @@ public class SaveData
     public List<string> cheered = new List<string>();
     public int cheersGotDay = -1, cheersGot;
     public int weeklyWins;
+    // Psikusy (jak napady w Coin Masterze, ale łagodnie)
+    public int prankDay = -1, pranksUsed, prankLossToday;
+    public int scarecrows = 1;           // strach na wróble = tarcza (na start jeden w prezencie)
+    public List<string> revengeFrom = new List<string>();   // kto zrobił nam psikus (darmowa zemsta)
     public string skin = "classic";      // wybrany wygląd ogrodu
     public List<string> skinsOwned = new List<string>();    // kupione wyglądy
     public int firstDay = -1;            // pierwszy dzień gry (do mierzenia powrotów: dzień 1, 7, 30)
