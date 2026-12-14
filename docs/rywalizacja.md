@@ -49,3 +49,15 @@ Granice, żeby było zabawnie, a nie przykro (gra dla 4–80 lat):
 
 Następny krok (wymaga Firebase Cloud Messaging): prawdziwe powiadomienie na telefon „Lisek 31 wysłał kreta do twojego ogrodu!”.
 To w Coin Masterze najmocniej ściąga ludzi z powrotem.
+
+## Odwiedziny w ogrodzie
+
+- Każdy gracz wysyła do bazy zdjęcie ogrodu: co rośnie, etap, dzień podlania, wygląd ogrodu (`players/{kod}/garden`, `skin`).
+- W „Wyścigu znajomych” przy każdym znajomym jest przycisk **Odwiedź**. Otwiera on ogród znajomego w jego kolorach.
+- Raz dziennie u każdego znajomego można podlać **jedną** spragnioną roślinę. Gdy wszystko jest podlane, zostawia się serduszko.
+- Odwiedzający dostaje 5 płatków (2 za serduszko) i punkty ogrodu, ale nagroda działa najwyżej 3 razy dziennie.
+- Właściciel po wejściu do gry widzi: „Ola podlewa Twój kwiat: Róża! +3 płatki” i przycisk **Odwiedź** (rewanż).
+- Podlanie przez znajomego sprawia, że roślina rośnie, ale **nie liczy się do serii**: seria zależy od własnej opieki. Znajomi mogą podlać najwyżej 3 rośliny dziennie.
+- W oknie odwiedzin są też przyciski Kibicuj i Zmień nazwę (wcześniej były na liście).
+
+**Ważne:** wgraj nowe reguły z `docs/firebase-rules.json` w Firebase (Realtime Database → Rules → wklej → Publish). Bez nich znajomi nie mogą podlewać (ścieżka `help`).

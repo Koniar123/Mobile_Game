@@ -96,6 +96,7 @@ public static class Rivals
         var go = new GameObject("RivalsClock");
         UnityEngine.Object.DontDestroyOnLoad(go);
         go.AddComponent<RivalsClock>();
+        Farm.OnChanged += MarkDirty;   // zdjęcie ogrodu dla odwiedzających zmienia się razem z farmą
         EnsureWeek();
         if (!Online) return;
         dirty = true;
@@ -121,6 +122,7 @@ public static class Rivals
             { "streak", Farm.CurrentStreak }, { "species", D.atlas.Count }, { "km", (int)(D.totalMeters / 1000f) },
             { "week", Week }, { "weekXp", D.weekXp }, { "day", GameClock.Today },
             { "shield", D.scarecrows }, { "rest", SelfCare.LowEnergyToday ? GameClock.Today : -1 },
+            { "garden", Visits.Snapshot() }, { "skin", D.skin },
         };
         // Najpierw logowanie (uid znany dopiero po nim), potem zapis.
         global::Online.Get("players/" + Me + "/uid", null, _ =>
@@ -144,6 +146,7 @@ public static class Rivals
             HandleFollowers(mine);
             HandleCheers(mine, news);
             Pranks.Handle(mine, news);
+            Visits.Handle(mine, news);
             if (news.Count > 0) ShowNews(news);
             int left = D.friends.Count;
             if (left == 0) { Finish(done); return; }
@@ -210,6 +213,12 @@ public static class Rivals
             var r = Find(code);
             if (r == null) continue;
             d.AddRow(L.F("Get back at {0}!", Display(r)), L.T("Revenge!"), Theme.Red, () => { d.Close(); Pranks.Ask(r, null); }, out _, out _);
+        }
+        foreach (var code in Visits.RecentHelpers.ToArray())
+        {
+            var r = Find(code);
+            if (r == null || Visits.HelpedToday(code)) continue;
+            d.AddRow(L.F("Visit {0}'s garden", Display(r)), L.T("Visit"), Theme.Green, () => { d.Close(); Visits.Open(r); }, out _, out _);
         }
         d.AddRow(L.T("Protect your garden"), L.F("Scarecrows: {0}", D.scarecrows), Theme.Gray, null, out var b, out _);
         if (b != null) b.interactable = false;
@@ -361,7 +370,7 @@ public static class Rivals
         }, e => { if (!quiet) Farm.Message(L.T("No internet connection - try again later.")); done?.Invoke(false); });
     }
 
-    static void Cheer(RivalSave r)
+    public static void Cheer(RivalSave r)
     {
         if (D.cheerDay != GameClock.Today) { D.cheerDay = GameClock.Today; D.cheered.Clear(); }
         if (D.cheered.Contains(r.code)) return;
@@ -464,11 +473,12 @@ public static class Rivals
         if (e.rival != null)
         {
             var r = e.rival;
-            bool cheered = D.cheerDay == GameClock.Today && D.cheered.Contains(r.code);
-            var cheer = UiKit.Btn(row.transform, cheered ? L.T("Cheered") : L.T("Cheer"), cheered ? Theme.Gray : Theme.Pink,
-                () => { Cheer(r); if (open != null) Fill(open); }, 90, 28);
-            UiKit.Size(cheer, 90, 170, 0);
-            cheer.interactable = !cheered && Online;
+            // Odwiedziny: podlej roślinkę znajomego albo zostaw serduszko (kibicowanie jest w środku).
+            bool helped = Visits.HelpedToday(r.code);
+            var visit = UiKit.Btn(row.transform, helped ? L.T("Visited") : L.T("Visit"), helped ? Theme.Gray : Theme.Green,
+                () => Visits.Open(r), 90, 28);
+            UiKit.Size(visit, 90, 170, 0);
+            visit.interactable = Online;
             bool revenge = Pranks.CanRevenge(r.code);
             var prank = UiKit.Btn(row.transform, revenge ? L.T("Revenge!") : L.T("Raid"), revenge ? Theme.Red : Theme.Accent,
                 () => Pranks.Ask(r, () => { if (open != null) Fill(open); }), 90, 28);
@@ -497,7 +507,7 @@ public static class Rivals
     }
 
     // Lokalne imię znajomego (np. "Ola") - widoczne tylko na tym telefonie.
-    static void AskLabel(RivalSave r)
+    public static void AskLabel(RivalSave r)
     {
         Dialog dialog = null;
         TMP_InputField field = null;
