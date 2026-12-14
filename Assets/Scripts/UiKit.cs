@@ -23,8 +23,8 @@ public static class Theme
     public static readonly Color Blue = Hex(0x3D9BFF);
     public static readonly Color Yellow = Hex(0xFFC93C);
     public static readonly Color Red = Hex(0xE0434F);
-    public static readonly Color Purple = Hex(0x9B5DE5);
-    public static readonly Color Pink = Hex(0xFF7EB6);
+    public static readonly Color Purple = Hex(0x2A8C8C);
+    public static readonly Color Pink = Hex(0xF2784B);
     public static readonly Color Gray = Hex(0xB9A88F);
     public static readonly Color Dim = new Color(0.165f, 0.118f, 0.078f, 0.6f);
 
@@ -32,7 +32,7 @@ public static class Theme
     public const string AccentHex = "#D9822B";
     public const string GreenHex = "#3E9A1F";
     public const string BlueHex = "#2F7FD6";
-    public const string PurpleHex = "#8A4FD0";
+    public const string PurpleHex = "#1F7A7A";
     public const string RedHex = "#D0343F";
 
     public static Color Hex(int rgb, float a = 1f) =>
