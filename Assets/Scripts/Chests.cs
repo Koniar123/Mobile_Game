@@ -23,13 +23,19 @@ public static class Chests
         public FlowerData flower;
     }
 
-    // Szanse na jedno miejsce w skrzynce (w procentach, suma 100).
+    // Szanse na jedno miejsce w skrzynce (w promilach, suma 1000).
     static readonly (Kind kind, int weight)[] Table =
     {
         // Nasiona głównie ze spacerów - skrzynka to miły dodatek, nie główne źródło (sprawdzone symulacją).
-        (Kind.Petals, 55), (Kind.Common, 15), (Kind.Rare, 8), (Kind.Freeze, 10),
-        (Kind.Charm, 7), (Kind.VeryRare, 3), (Kind.Jackpot, 2),
+        // Jackpot jest naprawdę rzadki: 0,2% na miejsce.
+        (Kind.Petals, 568), (Kind.Common, 150), (Kind.Rare, 80), (Kind.Freeze, 100),
+        (Kind.Charm, 70), (Kind.VeryRare, 30), (Kind.Jackpot, 2),
     };
+
+    // 568 promili -> "56,8%" (po polsku przecinek).
+    static string Percent(int perMille) =>
+        perMille % 10 == 0 ? (perMille / 10).ToString()
+                           : (perMille / 10) + (L.PL ? "," : ".") + (perMille % 10);
 
     static FarmManager Farm => FarmManager.Instance;
     static SaveData D => Farm.Data;
@@ -66,7 +72,7 @@ public static class Chests
             if (slot == 2 && !gotVeryRare && D.chestPity >= PityLimit - 1) k = Kind.VeryRare;   // gwarancja
             else
             {
-                int r = Random.Range(0, 100), sum = 0;
+                int r = Random.Range(0, 1000), sum = 0;
                 k = Kind.Petals;
                 foreach (var e in Table) { sum += e.weight; if (r < sum) { k = e.kind; break; } }
             }
@@ -331,7 +337,7 @@ public static class Chests
     {
         var sb = new System.Text.StringBuilder();
         sb.Append(L.T("Each chest has 3 prizes. Chance for each prize:")).Append("\n\n");
-        foreach (var e in Table) sb.Append($"{e.weight}% - {KindName(e.kind)}\n");
+        foreach (var e in Table) sb.Append($"{Percent(e.weight)}% - {KindName(e.kind)}\n");
         sb.Append("\n").Append(L.F("A very rare seed is guaranteed at least every {0} chests.", PityLimit));
         sb.Append("\n").Append(L.T("Chests can't be bought with real money."));
         Dialog.Show(L.T("Chances"), sb.ToString(), Dialog.Btn(L.T("Got it!"), Theme.Green));
