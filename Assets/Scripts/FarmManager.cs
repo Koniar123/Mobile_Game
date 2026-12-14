@@ -11,7 +11,7 @@ public class FarmManager : MonoBehaviour
     [SerializeField] FlowerDatabase database;
     [SerializeField] int startPlots = 4;
     [SerializeField] int maxPlots = 20;
-    [Range(0, 1)] [SerializeField] float seedReturnChance = 0.35f; // szansa na nasiono przy zbiorze (tylko przy 3 sercach)
+    [Range(0, 1)] [SerializeField] float seedReturnChance = 0.3f; // szansa na nasiono przy zbiorze (tylko przy 3 sercach)
 
     public SaveData Data { get; private set; }
     public FlowerDatabase Database => database;
@@ -330,7 +330,8 @@ public class FarmManager : MonoBehaviour
     // Każda kolejna grządka jest wyraźnie droższa.
     // Balans sprawdzony symulacją: codzienny gracz ze spacerami ma wszystkie grządki po ok. 1,5 miesiąca,
     // bez spacerów po ok. 3 miesiącach. Wcześniej wszystko było kupione po 2 tygodniach i płatki traciły sens.
-    static readonly int[] PlotPrices = { 30, 60, 100, 150, 220, 300, 400, 520, 650, 800, 1000, 1200, 1450, 1700, 2000, 2400 };
+    // Ceny grządek sprawdzone symulacją (econ/sim.py): przeciętny gracz ma 12 grządek po ~4 tygodniach, 20 po ~4 miesiącach.
+    static readonly int[] PlotPrices = { 40, 80, 140, 220, 320, 450, 600, 800, 1050, 1350, 1700, 2100, 2600, 3200, 3900, 4700 };
 
     public int NextPlotPrice
     {
@@ -465,7 +466,7 @@ public class FarmManager : MonoBehaviour
 
     // Premia za systematyczność - wyraźne progi zamiast niewidocznego +1% dziennie.
     public static int StreakBonusPercent(int streak) =>
-        streak >= 30 ? 30 : streak >= 14 ? 20 : streak >= 7 ? 10 : streak >= 3 ? 5 : 0;
+        streak >= 30 ? 20 : streak >= 14 ? 15 : streak >= 7 ? 10 : streak >= 3 ? 5 : 0;
 
     public float StreakBonus => 1f + StreakBonusPercent(CurrentStreak) / 100f;
 
@@ -503,9 +504,12 @@ public class FarmManager : MonoBehaviour
     }
 
     // Cena jednego kwiatu: cena bazowa * premia za serię, x2 dla kwiatu dnia.
+    // Mnożnik cen rynku (ceny w danych kwiatów są "bazowe"). Wartość z symulacji gospodarki.
+    public const float SellScale = 0.55f;
+
     public int SellPrice(FlowerData f)
     {
-        float price = f.sellPrice * StreakBonus * Upgrades.SellMultiplier;
+        float price = f.sellPrice * SellScale * StreakBonus * Upgrades.SellMultiplier;
         if (f == DemandFlower) price *= 2f;
         return Mathf.Max(1, Mathf.RoundToInt(price));
     }

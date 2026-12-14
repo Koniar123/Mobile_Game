@@ -12,7 +12,7 @@ public static class Upgrades
 
     static readonly string[] Names = { "Rich Soil", "Green Thumb", "Explorer Boots", "Market Stall", "Golden Watering Can" };
     static readonly string[] Icons = { "EmptySoil", "Up_GreenThumb", "Up_Boots", "Up_Stall", "Up_Can" };
-    static readonly int[] BaseCost = { 30, 20, 30, 40, 15 };   // Rich Soil, Green Thumb, Boots, Stall, Can
+    static readonly int[] BaseCost = { 90, 60, 90, 120, 45 };   // Rich Soil, Green Thumb, Boots, Stall, Can
 
     static int CostAt(Id id, int level) => Mathf.RoundToInt(BaseCost[(int)id] * Mathf.Pow(1.9f, level));
 
@@ -94,7 +94,7 @@ public static class Upgrades
     // Pierwsze 3 poziomy - pełny efekt, dalsze - połowa (malejące korzyści).
     static int FlowersAt(int l) => Mathf.Min(l, 3) + Mathf.Max(0, l - 3) / 2;
     static float SeedChanceAt(int l) => 0.08f * Mathf.Min(l, 3) + 0.04f * Mathf.Max(0, l - 3);
-    static float SellAt(int l) => 1f + 0.1f * Mathf.Min(l, 3) + 0.05f * Mathf.Max(0, l - 3);
+    static float SellAt(int l) => 1f + 0.07f * Mathf.Min(l, 3) + 0.05f * Mathf.Max(0, l - 3);
 
     public static int ExtraFlowers => FlowersAt(Level(Id.RichSoil));
     public static float SeedChanceBonus => SeedChanceAt(Level(Id.GreenThumb));

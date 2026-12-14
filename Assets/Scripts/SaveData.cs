@@ -30,6 +30,7 @@ public class RivalSave
     public int level, streak, species, km;
     public int week = -1, weekXp;
     public int lastWeek = -1, lastWeekXp;
+    public int boostDay = -1;    // dzień, w którym znajomy ma dopalacz wyścigu
 }
 
 [Serializable]
@@ -160,6 +161,11 @@ public class SaveData
     public List<string> visitedToday = new List<string>();   // komu dziś pomogliśmy
     public int helpGotToday;                                 // ile roślin podlali nam dziś znajomi
     public int visitsTotal;
+
+    // Dopalacz wyścigu i dodatkowe naloty (wydatki w rywalizacji)
+    public int boostDay = -1, boostWeek = -1, boostsUsed;
+    public int extraRaidsDay = -1;
+    public int lastDayOfferWeek = -1;
     public string skin = "classic";      // wybrany wygląd ogrodu
     public List<string> skinsOwned = new List<string>();    // kupione wyglądy
     public int firstDay = -1;            // pierwszy dzień gry (do mierzenia powrotów: dzień 1, 7, 30)

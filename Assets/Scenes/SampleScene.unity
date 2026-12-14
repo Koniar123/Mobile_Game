@@ -8857,7 +8857,7 @@ MonoBehaviour:
   database: {fileID: 11400000, guid: d19cea4b695cd0949865a8a957f5920e, type: 2}
   startPlots: 4
   maxPlots: 20
-  seedReturnChance: 0.35
+  seedReturnChance: 0.3
 --- !u!4 &1206121412
 Transform:
   m_ObjectHideFlags: 0
@@ -19831,7 +19831,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c149d3c592e788d47bc4a1870a50168b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ExpeditionManager
-  searchEveryMeters: 200
+  searchEveryMeters: 300
   findChance: 0.4
   charmFindBonus: 0.25
   maxWalkSpeed: 4

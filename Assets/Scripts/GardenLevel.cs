@@ -27,7 +27,8 @@ public static class GardenLevel
 
     // Ile punktów trzeba z poziomu L na L+1: 55, 80, 105... Na początku poziom co 1-2 dni,
     // poziom 10 po ok. 3 tygodniach, 20 po ok. 2-3 miesiącach, 50 po ok. 7-8 miesiącach regularnej gry.
-    public static int Need(int level) => 30 + 25 * level;
+    // Początek szybki, potem coraz dłużej (poziom 30 po ~5 miesiącach regularnej gry - z symulacji).
+    public static int Need(int level) => Mathf.RoundToInt((30 + 25 * level) * (1f + level / 15f));
 
     public static int Level
     {
