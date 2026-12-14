@@ -12,12 +12,16 @@ public class SeedPicker : MonoBehaviour
 
     int plotIndex;
 
+    // Pierwszy przycisk nasiona - samouczek go podświetla.
+    public RectTransform FirstSeedButton { get; private set; }
+
     void Awake() => closeButton.onClick.AddListener(Close);
 
     public void Open(int plot)
     {
         plotIndex = plot;
         gameObject.SetActive(true);
+        FirstSeedButton = null;
 
         foreach (Transform child in listParent) Destroy(child.gameObject);
 
@@ -25,12 +29,15 @@ public class SeedPicker : MonoBehaviour
         bool any = false;
         foreach (var f in farm.Database.flowers)
         {
+            if (f == null) continue;
             int count = farm.CountItem(f.id, ItemType.Nasiono);
             if (count <= 0) continue;
             any = true;
 
             var button = Instantiate(seedButtonPrefab, listParent);
-            button.GetComponentInChildren<TMP_Text>().text = $"{f.displayName}  (x{count})  -  {f.daysToBloom} days";
+            if (FirstSeedButton == null) FirstSeedButton = (RectTransform)button.transform;
+            string days = Tutorial.WantsFastBloom ? L.T("blooms right away!") : L.Days(f.daysToBloom);
+            button.GetComponentInChildren<TMP_Text>().text = $"{L.Name(f)}  (x{count})  -  {days}";
             var icon = button.transform.Find("Icon");
             if (icon != null && f.icon != null) icon.GetComponent<Image>().sprite = f.icon;
             string id = f.id;
@@ -40,6 +47,7 @@ public class SeedPicker : MonoBehaviour
                 Close();
             });
         }
+        emptyText.text = L.T("No seeds - find them on expeditions, in Garden Rush or watch an ad in the Shop!");
         emptyText.gameObject.SetActive(!any);
     }
 

@@ -54,6 +54,14 @@ public static class FlowerArtGenerator
                 description = "A shiny golden flower from wet meadows and riverbanks. One of the first to bloom in spring." };
             case "Wood Anemone": return new Style { petal = C(0xFFF4FA), center = C(0xFFD23F), accent = C(0xF2B5D4), petals = 6, petalLength = 46, petalWidth = 20, centerRadius = 14,
                 description = "A white forest flower that carpets the ground in early spring, before the trees get leaves." };
+            case "Christmas Rose": return new Style { petal = C(0xFFF7F2), center = C(0xD8E86A), accent = C(0xE9B8C8), petals = 5, petalLength = 48, petalWidth = 30, centerRadius = 15,
+                description = "A winter flower that blooms even under snow. A real December miracle." };
+            case "Crocus": return new Style { petal = C(0xA77BE8), center = C(0xFF9E1F), accent = C(0xE6D6FF), petals = 6, petalLength = 50, petalWidth = 18, centerRadius = 10,
+                description = "The first colour of spring - it pushes through the melting snow." };
+            case "Sunflower": return new Style { petal = C(0xFFC21A), center = C(0x6B4423), petals = 22, petalLength = 40, petalWidth = 11, centerRadius = 30, doubleRing = true,
+                description = "As tall as a child and always turned towards the sun." };
+            case "Aster": return new Style { petal = C(0xB57BFF), center = C(0xFFD23F), petals = 24, petalLength = 48, petalWidth = 6, centerRadius = 14,
+                description = "Little stars of autumn in purple and pink. It blooms when other flowers already sleep." };
             default: return new Style { petal = C(0xFF8FB1), center = C(0xFFD23F), petals = 7, petalLength = 46, petalWidth = 18 };
         }
     }

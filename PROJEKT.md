@@ -18,7 +18,8 @@ Kwiaty i nasiona zdobywa się w stylu Pokémon GO. Gracz wybiera się na **wypra
 - Walutą gry są **płatki (petals)**. Seria dni opieki podnosi ceny na rynku i daje prezenty w postaci rzadszych nasion.
 - **Płatki zarabia się tylko na plonach** (sprzedaż kwiatów na rynku) albo kupuje w sklepie Google Play. Wydaje się je na: nowe grządki (25–400), „zamrożenie serii” (25), **Lucky Charm** (30, rzadsze kwiaty na wyprawie), **Mystery Seeds** (40, 3 losowe nasiona) i **Grow now** (5–20, szybszy wzrost). **Nasion nie da się kupić** – zdobywa się je na spacerach.
 - **Zakupy w aplikacji (IAP):** paczki płatków za prawdziwe pieniądze, 100 / 600 / 1300 płatków.
-- **Reklamy z nagrodą:** obejrzenie reklamy daje darmowe nasiono, maksymalnie 3 razy dziennie.
+- **Reklamy z nagrodą:** obejrzenie reklamy daje darmowe nasiono, maksymalnie 6 razy dziennie (darmowe nasiono, podwojenie zbioru, ożywienie rośliny, naprawa serii).
+- **Pakiet startowy:** jednorazowa oferta dla nowych graczy (300 płatków, Lucky Charm, 2 rzadkie nasiona, 2 zamrożenia serii).
 - Płatków nie da się wymienić z powrotem na prawdziwe pieniądze (zgodnie z zasadami Google Play).
 
 ## Stan projektu
@@ -29,7 +30,7 @@ Zrobione:
 - interfejs: farma, okno wyboru nasion, dolny pasek zakładek,
 - grafiki kwiatów: ikonka i 5 etapów wzrostu dla każdego z 10 gatunków (rysowane narzędziem `Farma > Generate flower art`),
 - **Storage (magazyn):** nasiona, zebrane kwiaty i atlas odkrytych gatunków,
-- **Explore (wyprawy) – główne źródło kwiatów, bez limitu:** prawdziwy spacer z GPS, co 200 m 40% szans na losowe nasiono; im dłuższy spacer, tym rzadsze kwiaty (progi 1 km i 3 km), jazda szybsza niż 4 m/s się nie liczy,
+- **Explore (wyprawy) – główne źródło kwiatów, bez limitu:** prawdziwy spacer (krokomierz albo GPS), co 200 m 40% szans na losowe nasiono; im dłuższy spacer, tym rzadsze kwiaty (progi 1 km i 3 km), jazda szybsza niż 4 m/s się nie liczy,
 - **Garden Rush:** minigierka na złą pogodę – łączenie kwiatów w trójki (plansza 6×6, 25 ruchów, kaskady i combo, 4 w linii czyści cały rząd, chwasty dają bonus), 3 gry dziennie z szansą na nasiono,
 - **Garden upgrades:** główny długoterminowy cel – 5 stałych ulepszeń po 3 poziomy (Rich Soil, Green Thumb, Explorer Boots, Market Stall, Golden Watering Can) i tytuły od Beginner do Master Gardener.
 - **Minigierka przy podlewaniu:** kropla na pasku, „Perfect” leczy roślinę i daje dodatkowe kwiaty przy zbiorze.
@@ -39,6 +40,21 @@ Zrobione:
 - skrypt budowania APK na Androida,
 - powiadomienia przypominające o podlewaniu (codziennie o 18:00, jeśli kwiaty nie są podlane),
 - samouczek przy pierwszym uruchomieniu, kolejka komunikatów, ikonki nasion, obrazek pustej grządki i ikona aplikacji.
+- **krokomierz na wyprawach:** kroki liczą się też z telefonem w kieszeni i przy zamkniętej grze, GPS zostaje jako zapas,
+- dźwięki i wibracje przy akcjach (generowane w kodzie), sprężyste przyciski, płynny licznik płatków, 60 FPS, obsługa przycisku „wstecz” na Androidzie,
+- bezpieczny zapis gry (plik tymczasowy + kopia zapasowa) po każdej akcji,
+- budowanie pliku AAB do Google Play (`Farma > Build AAB (Google Play)`),
+- **nowy wygląd:** ciepłe kolory, zaokrąglone przyciski, drugi font (Nunito) do zwykłego tekstu, animacje roślin, lecące kwiaty i płatki,
+- **gra po polsku i angielsku** (wybór w ustawieniach, domyślnie język telefonu),
+- **samouczek krok po kroku** – pierwszy kwiat kwitnie od razu,
+- **zamówienia klientów** na Targu (3 dziennie),
+- **pory roku** i 4 kwiaty sezonowe (ciemiernik, krokus, słonecznik, aster),
+- **naprawa utraconej serii**, kalendarz serii, dzienny cel spaceru,
+- **ustawienia:** dźwięk, wibracje, godzina przypomnienia, język, polityka prywatności, ocena gry, reset,
+- ochrona przed cofaniem zegara (czas z internetu),
+- polityka prywatności: `docs/privacy-policy.html`.
+
+Pełna lista dalszych ulepszeń: [docs/ulepszenia.md](docs/ulepszenia.md).
 
 Planowane:
 - rozpoznawanie terenu na wyprawach (las, łąka, woda) na podstawie mapy,
@@ -56,6 +72,7 @@ Planowane:
 | Unity LevelPlay 9.6 | reklamy z nagrodą | https://docs.unity3d.com/Packages/com.unity.services.levelplay@latest |
 | Unity Mobile Notifications 2.5 | przypomnienia o podlewaniu | https://docs.unity3d.com/Packages/com.unity.mobile.notifications@latest |
 | Czcionka Lilita One (Google Fonts, licencja OFL) | czcionka interfejsu | https://fonts.google.com/specimen/Lilita+One |
+| Czcionka Nunito (Google Fonts, licencja OFL) | czytelny tekst opisów | https://fonts.google.com/specimen/Nunito |
 | Czcionka Liberation Sans (w TextMesh Pro, licencja OFL) | zapasowa czcionka | https://github.com/liberationfonts/liberation-fonts |
 
 Planowane do użycia:

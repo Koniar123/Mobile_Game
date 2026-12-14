@@ -31,8 +31,19 @@ public class TabBar : MonoBehaviour
         Select(startTab);
     }
 
+    int current = -1;
+
+    // Kolory zakładek zmienia wybrany wygląd ogrodu (Skins).
+    public void SetColors(Color active, Color idle)
+    {
+        activeColor = active;
+        idleColor = idle;
+        if (current >= 0) Select(current);
+    }
+
     public void Select(int index)
     {
+        current = index;
         for (int i = 0; i < tabs.Count; i++)
         {
             var tab = tabs[i];
