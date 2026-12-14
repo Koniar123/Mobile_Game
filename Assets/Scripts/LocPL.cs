@@ -6,6 +6,10 @@ public static partial class L
 {
     static readonly Dictionary<string, string> Polish = new Dictionary<string, string>
     {
+        { "Helpers and treats for your garden", "Pomocnicy i nagrody dla Twojego ogrodu" },
+        { "Sell flowers and fill orders", "Sprzedawaj kwiaty i realizuj zamówienia" },
+        { "Walk outside to find new seeds", "Wyjdź na spacer i odkrywaj nowe nasiona" },
+        { "Your seeds and flowers", "Twoje nasiona i kwiaty" },
         { " (+{0} bonus)", " (+{0} bonusu)" },
         { "(2x today!)", "(dziś 2x!)" },
         { "+1 health, bonus flowers at harvest ({0} so far)", "+1 zdrowia, dodatkowe kwiaty przy zbiorze (na razie {0})" },

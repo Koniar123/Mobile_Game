@@ -88,6 +88,8 @@ public class FarmUI : MonoBehaviour
         Safe(UiKit.ApplyTextSize, "TextSize");
         Safe(Refresh, "Refresh (extras)");
         Safe(CreateLivingGarden, "LivingGarden");
+        Safe(StylePills, "Pills");
+        Safe(PageDecor.Apply, "PageDecor");
         Safe(Skins.Apply, "Skins");
         GardenLevel.OnLevelUp += OnGardenLevelUp;
         Rivals.OnUpdated += UpdateRaceButton;
@@ -443,11 +445,54 @@ public class FarmUI : MonoBehaviour
 
     void OnSold(int total)
     {
+        soldFrame = Time.frameCount;
         var pill = petalsText.transform.parent as RectTransform;
         var from = FindTab("Tab_Rynek");
-        if (pill != null && from != null)
-            FlyFx.Fly(UiKit.Petal, Theme.Pink, from, pill, Mathf.Clamp(total / 5, 2, 7), 70);
+        if (pill != null && from != null) FlyPetals(from, pill, total);
         if (pill != null) Fx.Coins(pill, total);
+    }
+
+    int soldFrame = -10;
+    int lastPetals = -1;
+
+    // Płatki lecą do licznika: ze sprzedaży z Rynku, a z każdej innej nagrody - ze środka ekranu.
+    void FlyPetals(RectTransform from, RectTransform pill, int amount)
+    {
+        var sprite = Icons.Get("petal");
+        FlyFx.Fly(sprite != null ? sprite : UiKit.Petal, sprite != null ? Color.white : Theme.Pink,
+                  from, pill, Mathf.Clamp(amount / 5, 2, 8), 64);
+    }
+
+    void CheckPetalsGain()
+    {
+        int now = farm.Data.petals;
+        int gained = lastPetals >= 0 ? now - lastPetals : 0;
+        lastPetals = now;
+        if (gained <= 0 || Time.frameCount - soldFrame <= 1) return;
+        var pill = petalsText.transform.parent as RectTransform;
+        if (pill == null || UiKit.Root == null) return;
+        FlyPetals(UiKit.Root, pill, gained);
+        GameFeel.Play(Sfx.Coin);
+    }
+
+    // Ikonki płatka i płomienia zamiast kolorowych kółek w górnym pasku.
+    void StylePills()
+    {
+        PillIcon(petalsText.transform.parent, "petal");
+        PillIcon(streakText.transform.parent, "flame");
+    }
+
+    static void PillIcon(Transform pill, string iconName)
+    {
+        var sprite = Icons.Get(iconName);
+        var t = pill != null ? pill.Find("Icon") : null;
+        var img = t != null ? t.GetComponent<Image>() : null;
+        if (img == null || sprite == null) return;
+        img.sprite = sprite;
+        img.type = Image.Type.Simple;
+        img.color = Color.white;
+        img.preserveAspect = true;
+        img.transform.localScale = Vector3.one * 1.25f;
     }
 
     void OnStreakLost(int lost) => StartCoroutine(Delayed(1f, () => Settings.OfferStreakRepair(lost)));
@@ -534,6 +579,7 @@ public class FarmUI : MonoBehaviour
             Safe(UiKit.StyleScene, "StyleScene");
             Safe(Skins.ApplyPlots, "Skins.ApplyPlots");
         }
+        Safe(CheckPetalsGain, "PetalsFly");
         foreach (var v in plotViews)
         {
             try { v.Refresh(); }
