@@ -72,7 +72,10 @@ public class FarmUI : MonoBehaviour
         L.LocalizeScene();
         UiKit.StyleScene();
 
+        GardenLevel.Init();
+        GardenPass.EnsureSeason();
         BuildMenuButton();
+        BuildLevelPill();
         BuildStreakButton();
         BuildChestButton();      // najpierw: robi miejsce po bokach dolnego przycisku
         BuildWaterAllButton();
@@ -81,11 +84,16 @@ public class FarmUI : MonoBehaviour
         toastPanel.SetActive(false);
         seedPicker.Close();
         Refresh();
+        LivingGarden.Create(plotsParent.GetComponentInParent<ScrollRect>() != null
+            ? plotsParent.GetComponentInParent<ScrollRect>().transform.parent : plotsParent.parent);
+        Skins.Apply();
+        GardenLevel.OnLevelUp += OnGardenLevelUp;
         StartCoroutine(StartOfDay());
     }
 
     void OnDestroy()
     {
+        GardenLevel.OnLevelUp -= OnGardenLevelUp;
         L.OnChanged -= OnLanguageChanged;
         ExpeditionManager.OnRareFind -= OnRareFind;
         if (farm == null) return;
@@ -137,6 +145,64 @@ public class FarmUI : MonoBehaviour
         brt.anchoredPosition = new Vector2(-10, -10);
         menuBadge = badge.gameObject;
         menuBadge.SetActive(false);
+    }
+
+    // ---------------- POZIOM OGRODU (zamiast daty w górnym pasku) ----------------
+
+    TMP_Text levelText;
+    RectTransform levelFill;
+    GameObject levelBadge;
+
+    // Pastylka "Poz. 7" z paskiem postępu. Dotknięcie otwiera "Mój ogród" (poziom, przepustka, ozdoby).
+    void BuildLevelPill()
+    {
+        var drt = dateText.rectTransform;
+        var b = UiKit.Btn(drt.parent, "", Theme.Card, GardenPass.Open, 100, 34, "LevelPill");
+        var rt = (RectTransform)b.transform;
+        rt.SetSiblingIndex(drt.GetSiblingIndex());
+        var le = b.GetComponent<LayoutElement>();
+        le.flexibleWidth = 1;
+        le.minWidth = 150;
+        dateText.gameObject.SetActive(false);
+
+        levelText = b.GetComponentInChildren<TMP_Text>();
+        levelText.color = Theme.Text;
+        levelText.rectTransform.offsetMin = new Vector2(12, 22);
+
+        var track = UiKit.Panel(b.transform, Theme.CardDark, "Track");
+        track.raycastTarget = false;
+        var trt = track.rectTransform;
+        trt.anchorMin = new Vector2(0.1f, 0.1f);
+        trt.anchorMax = new Vector2(0.9f, 0.26f);
+        trt.offsetMin = trt.offsetMax = Vector2.zero;
+        var fill = UiKit.Panel(track.transform, Theme.Green, "Fill");
+        fill.raycastTarget = false;
+        levelFill = fill.rectTransform;
+        levelFill.anchorMin = Vector2.zero;
+        levelFill.offsetMin = levelFill.offsetMax = Vector2.zero;
+
+        var badge = UiKit.Panel(b.transform, Theme.Red, "Badge", false);
+        badge.sprite = UiKit.Circle;
+        badge.raycastTarget = false;
+        var brt = badge.rectTransform;
+        brt.anchorMin = brt.anchorMax = new Vector2(1, 1);
+        brt.sizeDelta = new Vector2(30, 30);
+        brt.anchoredPosition = new Vector2(-8, -8);
+        levelBadge = badge.gameObject;
+    }
+
+    void UpdateLevelPill()
+    {
+        if (levelText == null) return;
+        GardenLevel.Progress(out int have, out int need);
+        levelText.text = L.F("Level {0}", GardenLevel.Level);
+        levelFill.anchorMax = new Vector2(need > 0 ? Mathf.Clamp01(have / (float)need) : 1f, 1f);
+        levelBadge.SetActive(GardenPass.ReadyCount > 0);
+    }
+
+    void OnGardenLevelUp(int level)
+    {
+        if (levelText != null) Fx.Ring((RectTransform)levelText.transform.parent, Theme.Yellow);
     }
 
     // Dziennik: kropka na menu i komunikat, gdy nowy cel jest do odebrania.
@@ -246,6 +312,9 @@ public class FarmUI : MonoBehaviour
 
         if (farm.CanRepairStreak && farm.Data.lostStreakDay == GameClock.Today - 1)
             Settings.OfferStreakRepair(farm.Data.lostStreak);
+
+        string next = GardenLevel.NextUnlockHint(GardenLevel.Level);
+        if (!string.IsNullOrEmpty(next) && GardenLevel.Level < 10) ShowToast(next);
 
         if (farm.DemandFlower != null)
             ShowToast(L.F("Today's market demand: {0} (2x price)", L.Name(farm.DemandFlower)));
@@ -410,6 +479,7 @@ public class FarmUI : MonoBehaviour
                 plotViews.Add(view);
             }
             UiKit.StyleScene();
+            Skins.ApplyPlots();
         }
         foreach (var v in plotViews) v.Refresh();
 
@@ -418,6 +488,7 @@ public class FarmUI : MonoBehaviour
         int streak = farm.CurrentStreak;
         streakText.text = L.F("Streak: {0}", L.Days(streak));
         dateText.text = L.Date(GameClock.Now);
+        UpdateLevelPill();
 
         buyPlotButton.interactable = farm.CanBuyPlot;
         buyPlotText.text = farm.CanBuyPlot

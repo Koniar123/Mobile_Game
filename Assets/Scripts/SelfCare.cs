@@ -154,6 +154,7 @@ public static class SelfCare
         if ((D.selfCareDone & (1 << slot)) != 0) return false;
         D.selfCareDone |= 1 << slot;
         D.selfCareTotal++;
+        GardenLevel.Add(GardenLevel.XpSelfCare);
         Farm.AddPetals(PetalsPerTask);
         GameFeel.Play(Sfx.Coin, true);
         if (d != null) Fx.Burst(d.Window, UiKit.Heart, Theme.Pink, 10, 34, 320, 500);

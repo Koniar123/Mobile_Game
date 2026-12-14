@@ -112,6 +112,20 @@ public class SaveData
     public bool walkTracking;            // gracz włączył liczenie kroków w tle
     public int goldenFound;              // złote kwiaty (rzadki bonus przy zbiorze)
     public List<string> goldenAtlas = new List<string>();
+    // Poziom ogrodu (długi cel na cały rok) i sezonowa przepustka (cel na miesiąc)
+    public int gardenXp;                 // całe doświadczenie zebrane w grze
+    public int gardenLevel = 1;          // poziom, za który dano już nagrody
+    public bool gardenXpInit;            // starsze zapisy dostają doświadczenie za dotychczasową grę
+    public float walkXpMeters;           // metry spaceru, które jeszcze nie dały punktu
+    public int passSeason = -1;          // rok*12+miesiąc bieżącego sezonu
+    public int passXp;                   // doświadczenie w tym sezonie
+    public bool passPremium;             // kupiona złota przepustka na ten sezon
+    public int passClaimedFree;          // odebrane nagrody (bity, poziomy 1-30)
+    public int passClaimedPremium;
+    public int passAdDay = -1;           // dzień bonusu za reklamę w przepustce
+    public List<string> decorations = new List<string>();   // zdobyte ozdoby ogrodu
+    public string skin = "classic";      // wybrany wygląd ogrodu
+    public List<string> skinsOwned = new List<string>();    // kupione wyglądy
     public int firstDay = -1;            // pierwszy dzień gry (do mierzenia powrotów: dzień 1, 7, 30)
     public int expeditionStartDay = -1;  // dzień startu wyprawy (wyprawa kończy się sama następnego dnia)
     // Statystyki do "Dziennika ogrodnika" (cele bez końca)

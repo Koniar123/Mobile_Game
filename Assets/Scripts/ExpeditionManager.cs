@@ -150,6 +150,7 @@ public class ExpeditionManager : MonoBehaviour
             D.walkChestKm = 0;
         }
         D.walkMetersToday += meters;
+        GardenLevel.AddWalk(meters);
 
         // Skrzynki za 1, 3 i 5 km dziennego spaceru (z wyprawą czy bez).
         foreach (int km in ChestKm)
@@ -243,9 +244,10 @@ public class ExpeditionManager : MonoBehaviour
                    : FlowerRarity.BardzoRzadki;
         // Kwiaty sezonowe tylko w swojej porze roku.
         var now = GameClock.Now;
-        var pool = all.FindAll(f => f != null && f.rarity == rarity && f.InSeason(now));
-        if (pool.Count == 0) pool = all.FindAll(f => f != null && f.InSeason(now));
-        if (pool.Count == 0) pool = all.FindAll(f => f != null);
+        // Kwiaty tropikalne dopiero od poziomu ogrodu ze szklarnią (GardenLevel.GreenhouseLevel).
+        var pool = all.FindAll(f => GardenLevel.CanFind(f) && f.rarity == rarity && f.InSeason(now));
+        if (pool.Count == 0) pool = all.FindAll(f => GardenLevel.CanFind(f) && f.InSeason(now));
+        if (pool.Count == 0) pool = all.FindAll(f => GardenLevel.CanFind(f));
         return pool[Random.Range(0, pool.Count)];
     }
 

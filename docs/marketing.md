@@ -117,3 +117,28 @@ Do nagrywania: telefon w trybie dewelopera bez paska powiadomień, a w edytorze 
 | **Zapis w chmurze (Play Games)** | Gracz nie traci serii przy zmianie telefonu | Średnia |
 | **Wydarzenia sezonowe** (np. tydzień konwalii w maju) | Powód do powrotu i do posta | Średnia |
 | **Kod polecający** (oboje dostają nasiona) | Większy zasięg z poleceń | Duża – potrzebny serwer |
+
+## Cele w grze i zarabianie (wersja z poziomem ogrodu)
+
+**Cele dla gracza (od najkrótszego):**
+- Dzień: cel spaceru, drobne zadania "zadbaj o siebie", zamówienia, darmowa skrzynka.
+- Miesiąc: **Przepustka sezonu** – 30 poziomów, na końcu ozdoba tego miesiąca (tylko teraz!).
+  Regularny gracz kończy ok. 25. dnia; bez spacerów zwykle nie zdąży, więc chodzenie się opłaca.
+- Rok: **Poziom ogrodu** 1–50 (poziom 30 = Złoty ogród, poziom 50 = Posąg Złotego Ogrodnika),
+  kolekcja 25 ozdób, atlas 27 gatunków i złote wersje kwiatów.
+- Nowe rzeczy odblokowują się po kolei (przepustka od poz. 2, dziennik od 3, zamówienia od 4, szklarnia z kwiatami tropikalnymi od 8),
+  dzięki czemu początek jest prosty nawet dla dziecka albo babci.
+
+**Produkty do założenia w Google Play Console** (identyfikatory muszą się zgadzać z kodem):
+
+| ID | Typ | Co daje | Sugerowana cena |
+|---|---|---|---|
+| petals_small / petals_medium / petals_large | zużywalny | płatki | jak dotąd |
+| starter_pack | zużywalny | pakiet startowy | jak dotąd |
+| season_pass | zużywalny (kupowany co miesiąc) | Złota ścieżka przepustki w tym miesiącu | ok. 14,99 zł |
+| skin_sakura, skin_night, skin_winter, skin_ocean | niezużywalny | wygląd ogrodu | ok. 7,99 zł |
+| skins_all | niezużywalny | wszystkie płatne wyglądy | ok. 19,99 zł |
+
+Zasady uczciwości (ważne dla oceny w sklepie i dla rodziców): wyglądy nic nie dają w grze,
+przepustkę da się skończyć bez płacenia, szanse w skrzynkach są pokazane w grze.
+Dodatkowo raz dziennie +25 XP do przepustki za reklamę.

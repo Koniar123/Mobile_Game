@@ -18,10 +18,16 @@ public static class Orders
     static FarmManager Farm => FarmManager.Instance;
     static SaveData D => Farm.Data;
 
+    static readonly List<OrderSave> none = new List<OrderSave>();
+
+    // Zamówienia odblokowują się na poziomie ogrodu 4 - nowy gracz uczy się najpierw podstaw.
+    public static bool Unlocked => GardenLevel.Unlocked(GardenLevel.OrdersLevel);
+
     public static List<OrderSave> Today
     {
         get
         {
+            if (!Unlocked) return none;
             EnsureToday();
             return D.orders;
         }
@@ -128,6 +134,7 @@ public static class Orders
         foreach (var l in o.lines) { Farm.TakeItem(l.flowerId, ItemType.Kwiat, l.count); D.totalSold += l.count; }
         o.done = true;
         D.ordersCompleted++;
+        GardenLevel.Add(GardenLevel.XpOrder);
         Analytics.Event("order_delivered", "total", D.ordersCompleted);
         Farm.AddPetals(o.reward);
 

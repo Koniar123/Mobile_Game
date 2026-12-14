@@ -67,6 +67,7 @@ public class PlotView : MonoBehaviour
             flowerImage.sprite = emptySoilSprite;
             flowerImage.color = Color.white;
             flowerImage.rectTransform.localScale = Vector3.one;
+            FlowerArt.Hide(flowerImage);
             SetAction(L.T("Plant"), plantColor);
             lastStage = -1;
             return;
@@ -148,7 +149,7 @@ public class PlotView : MonoBehaviour
         var t = flowerImage.rectTransform;
         if (farm.IsThirsty(p)) t.localRotation = Quaternion.Euler(0, 0, 4f * Mathf.Sin(idleTime * 2.2f));
         else if (t.localRotation != Quaternion.identity) t.localRotation = Quaternion.identity;
-        if (farm.IsBloomed(p) && flowerImage.sprite != placeholderSprite)
+        if (farm.IsBloomed(p))
             t.localScale = Vector3.one * (1f + 0.04f * Mathf.Sin(idleTime * 3f));
     }
 
@@ -165,15 +166,18 @@ public class PlotView : MonoBehaviour
         bool hasArt = f.growthStages != null && stage < f.growthStages.Length && f.growthStages[stage] != null;
         if (hasArt)
         {
+            FlowerArt.Hide(flowerImage);
             flowerImage.sprite = f.growthStages[stage];
             flowerImage.color = dead ? Color.gray : Color.white;
             if (bounce == null) flowerImage.rectTransform.localScale = Vector3.one;
         }
         else
         {
+            // Bez grafik: kwiatek rysowany z kształtów (obrazek-host jest przezroczysty, ale łapie dotyk).
             flowerImage.sprite = placeholderSprite;
-            flowerImage.color = dead ? new Color(0.4f, 0.3f, 0.2f) : f.color;
-            flowerImage.rectTransform.localScale = Vector3.one * (0.3f + 0.175f * stage);
+            flowerImage.color = new Color(1, 1, 1, 0);
+            if (bounce == null) flowerImage.rectTransform.localScale = Vector3.one;
+            FlowerArt.Draw(flowerImage, f, stage, dead);
         }
     }
 

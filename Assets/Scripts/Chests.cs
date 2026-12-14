@@ -95,11 +95,11 @@ public static class Chests
         p.kind == Kind.Jackpot ? 6 : p.kind == Kind.VeryRare ? 5 : p.kind == Kind.Charm ? 4 :
         p.kind == Kind.Freeze ? 3 : p.kind == Kind.Rare ? 2 : p.kind == Kind.Common ? 1 : 0;
 
-    static FlowerData Pick(FlowerRarity rarity)
+    public static FlowerData Pick(FlowerRarity rarity)
     {
         var now = GameClock.Now;
-        var pool = Farm.Database.flowers.FindAll(f => f != null && f.rarity == rarity && f.InSeason(now));
-        if (pool.Count == 0) pool = Farm.Database.flowers.FindAll(f => f != null && f.InSeason(now));
+        var pool = Farm.Database.flowers.FindAll(f => GardenLevel.CanFind(f) && f.rarity == rarity && f.InSeason(now));
+        if (pool.Count == 0) pool = Farm.Database.flowers.FindAll(f => GardenLevel.CanFind(f) && f.InSeason(now));
         return pool.Count > 0 ? pool[Random.Range(0, pool.Count)] : null;
     }
 

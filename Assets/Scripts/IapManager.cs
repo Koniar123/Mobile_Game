@@ -5,7 +5,10 @@ using Unity.Services.Core;
 using UnityEngine;
 using UnityEngine.Purchasing;
 
-// Zakupy za prawdziwe pieniądze (Unity IAP 5): paczki płatków.
+// Zakupy za prawdziwe pieniądze (Unity IAP 5): paczki płatków, złota przepustka sezonu i wyglądy ogrodu.
+// Produkty do założenia w Google Play Console (Monetyzacja > Produkty w aplikacji):
+//   petals_small/medium/large, starter_pack, season_pass - "jednorazowe, zużywalne" (można kupić znowu)
+//   skin_sakura, skin_night, skin_winter, skin_ocean, skins_all - "niezużywalne" (kupuje się raz, wracają po reinstalacji)
 // Siedzi na GameManager obok ShopManager. Przyciski wołają BuyPack("petals_small") itd.
 //  - W edytorze działa sklep testowy (okienko Buy / Cancel, nikt nie płaci).
 //  - W Development Build na telefonie też sklep testowy (żeby dało się pokazać zakupy bez Google Play).
@@ -60,10 +63,22 @@ public class IapManager : MonoBehaviour
                 store.FetchPurchases();
             };
             store.OnProductsFetchFailed += f => Debug.LogWarning("Products fetch failed: " + f.FailureReason);
+            // Przywracanie kupionych wcześniej wyglądów (np. po reinstalacji albo na nowym telefonie).
+            store.OnPurchasesFetched += orders =>
+            {
+                if (orders == null || orders.ConfirmedOrders == null) return;
+                foreach (var order in orders.ConfirmedOrders)
+                    foreach (var item in order.CartOrdered.Items())
+                        if (Skins.IsProduct(item.Product.definition.id)) Skins.GrantProduct(item.Product.definition.id, false);
+            };
 
             await store.Connect();
             var definitions = packs.Select(p => new ProductDefinition(p.productId, ProductType.Consumable)).ToList();
             definitions.Add(new ProductDefinition(ShopManager.StarterPackId, ProductType.Consumable));
+            definitions.Add(new ProductDefinition(GardenPass.ProductId, ProductType.Consumable));
+            definitions.Add(new ProductDefinition(Skins.BundleId, ProductType.NonConsumable));
+            foreach (var skin in Skins.All)
+                if (!string.IsNullOrEmpty(skin.productId)) definitions.Add(new ProductDefinition(skin.productId, ProductType.NonConsumable));
             store.FetchProducts(definitions);
         }
         catch (Exception e)
@@ -87,6 +102,8 @@ public class IapManager : MonoBehaviour
             string id = item.Product.definition.id;
             Analytics.Event("purchase", "product", id);
             if (id == ShopManager.StarterPackId) { shop.GrantStarterPack(); continue; }
+            if (id == GardenPass.ProductId) { GardenPass.GrantPremium(); continue; }
+            if (Skins.IsProduct(id)) { Skins.GrantProduct(id, true); continue; }
             var pack = packs.Find(p => p.productId == id);
             if (pack != null) shop.GrantPetals(pack.petals * Mathf.Max(1, item.Quantity));
         }
