@@ -147,10 +147,23 @@ public class PlotView : MonoBehaviour
         var p = farm.Data.plots[index];
         idleTime += Time.unscaledDeltaTime;
         var t = flowerImage.rectTransform;
+        if (!pivotFixed) { pivotFixed = true; SetPivotKeepPlace(t, new Vector2(0.5f, 0.12f)); }   // kołysanie od ziemi, nie od środka
         if (farm.IsThirsty(p)) t.localRotation = Quaternion.Euler(0, 0, 4f * Mathf.Sin(idleTime * 2.2f));
+        else if (lastStage >= 1 && !p.dead)   // lekki wiatr: każda grządka w trochę innym rytmie
+            t.localRotation = Quaternion.Euler(0, 0, 1.6f * Mathf.Sin(idleTime * 1.3f + index * 1.7f));
         else if (t.localRotation != Quaternion.identity) t.localRotation = Quaternion.identity;
         if (farm.IsBloomed(p))
             t.localScale = Vector3.one * (1f + 0.04f * Mathf.Sin(idleTime * 3f));
+    }
+
+    bool pivotFixed;
+
+    static void SetPivotKeepPlace(RectTransform t, Vector2 pivot)
+    {
+        Vector2 size = t.rect.size;
+        Vector2 delta = pivot - t.pivot;
+        t.pivot = pivot;
+        t.anchoredPosition += new Vector2(delta.x * size.x * t.localScale.x, delta.y * size.y * t.localScale.y);
     }
 
     void SetAction(string text, Color color)

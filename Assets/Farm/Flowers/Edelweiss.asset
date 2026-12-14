@@ -22,6 +22,11 @@ MonoBehaviour:
   harvestAmount: 2
   seedPrice: 0
   sellPrice: 26
-  icon: {fileID: 0}
-  growthStages: []
+  icon: {fileID: 21300000, guid: a3d28e6e2f464eb4a19d3fc36f509ac2, type: 3}
+  growthStages:
+  - {fileID: 21300000, guid: 2d236e6a87a845c08435d5a120395c0f, type: 3}
+  - {fileID: 21300000, guid: 8f8dab15c1c64fe9ac3cb4faf213a9e8, type: 3}
+  - {fileID: 21300000, guid: 48b04fc19cf742c8a05e24d665109cce, type: 3}
+  - {fileID: 21300000, guid: 952d284e693d4372be1c2fa4b42076b1, type: 3}
+  - {fileID: 21300000, guid: dcb9dea4cff242e2b0d6d1121b61092a, type: 3}
   color: {r: 0.93, g: 0.93, b: 0.86, a: 1}
