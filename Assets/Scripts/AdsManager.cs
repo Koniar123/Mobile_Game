@@ -86,6 +86,7 @@ public class AdsManager : MonoBehaviour
         var d = Farm.Data;
         if (d.adsDay != GameClock.Today) { d.adsDay = GameClock.Today; d.adsWatched = 0; }
         d.adsWatched++;
+        Analytics.Event("ad_rewarded", "today", d.adsWatched);
         var reward = pendingReward;
         pendingReward = null;
         reward?.Invoke();

@@ -85,6 +85,7 @@ public class IapManager : MonoBehaviour
         foreach (var item in order.CartOrdered.Items())
         {
             string id = item.Product.definition.id;
+            Analytics.Event("purchase", "product", id);
             if (id == ShopManager.StarterPackId) { shop.GrantStarterPack(); continue; }
             var pack = packs.Find(p => p.productId == id);
             if (pack != null) shop.GrantPetals(pack.petals * Mathf.Max(1, item.Quantity));

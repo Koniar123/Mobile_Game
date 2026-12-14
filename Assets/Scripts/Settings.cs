@@ -14,6 +14,27 @@ public static class Settings
 
     static FarmManager Farm => FarmManager.Instance;
 
+    // Adres społeczności (np. serwer Discord albo grupa na Facebooku). Pusty = wiersz się nie pokazuje.
+    public const string CommunityUrl = "";
+
+    // ---------------- MENU ----------------
+
+    // Menu pod przyciskiem w górnym pasku.
+    public static void OpenMenu()
+    {
+        var d = Dialog.Show(L.T("Menu"), null);
+        if (d == null) return;
+        Button b;
+        TMP_Text t;
+        int ready = Journal.ReadyCount;
+        d.AddRow(ready > 0 ? L.F("Gardener's journal ({0} to claim!)", ready) : L.T("Gardener's journal"),
+                 L.T("Open"), ready > 0 ? Theme.Green : Theme.Blue, () => { d.Close(); Journal.Open(); }, out b, out t);
+        d.AddRow(L.T("Invite friends"), L.T("Share"), Theme.Purple, Share.Invite, out b, out t);
+        if (!string.IsNullOrEmpty(CommunityUrl))
+            d.AddRow(L.T("Join the community"), L.T("Open"), Theme.Blue, () => Application.OpenURL(CommunityUrl), out b, out t);
+        d.AddRow(L.T("Settings"), L.T("Open"), Theme.Gray, () => { d.Close(); Open(); }, out b, out t);
+    }
+
     // ---------------- USTAWIENIA ----------------
 
     public static void Open()
