@@ -53,6 +53,13 @@ public class TimeSync : MonoBehaviour
                 if (offset != 0) Debug.LogWarning($"Phone clock is off by {diff.TotalHours:0.0} h - using network time.");
                 if (FarmManager.Instance != null) FarmManager.Instance.OnClockChanged();
             }
+            // Telefon miał kiedyś datę z przyszłości? Czas z sieci jest wiarygodny - zdejmujemy blokadę.
+            if (GameClock.FloorTicks > GameClock.UnclampedTicks)
+            {
+                GameClock.FloorTicks = GameClock.UnclampedTicks;
+                var farm = FarmManager.Instance;
+                if (farm != null) { farm.Data.maxSeenTicks = GameClock.FloorTicks; farm.OnClockChanged(); }
+            }
             Synced = true;
         }
     }

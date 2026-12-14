@@ -44,7 +44,7 @@ public class Tutorial : MonoBehaviour
     void Start()
     {
         var farm = FarmManager.Instance;
-        if (farm == null || !Active) { enabled = false; return; }
+        if (farm == null) { enabled = false; return; }
         farm.OnHarvested += (plot, f, n) => { if (D.tutorialStep == HarvestStep) SetStep(GoMarket); };
         farm.OnSold += total => { if (D.tutorialStep == Sell || D.tutorialStep == GoMarket) SetStep(Finish); };
         BuildCoach();
@@ -67,7 +67,7 @@ public class Tutorial : MonoBehaviour
 
     void Update()
     {
-        if (!Active) { HideCoach(); enabled = false; return; }
+        if (!Active) { HideCoach(); return; }
         if (Dialog.OpenCount > 0 && openDialog == null) { HideCoach(); return; }
 
         switch (D.tutorialStep)
@@ -116,10 +116,10 @@ public class Tutorial : MonoBehaviour
                 {
                     HideCoach();
                     openDialog = Dialog.Create(L.T("You're a gardener now!"),
-                        L.T("Petals buy new plots and garden upgrades.\n\n" +
-                            "- Water your plants every day - they grow only on watered days.\n" +
-                            "- Go on expeditions - walking is how you find new seeds.\n" +
-                            "- Check the Market every day for customer orders."),
+                        L.T("Petals buy new plots and garden upgrades.") + "\n\n- " +
+                        L.T("Water your plants every day - they grow only on watered days.") + "\n- " +
+                        L.T("Go on expeditions - walking is how you find new seeds.") + "\n- " +
+                        L.T("Check the Market every day for customer orders."),
                         false,
                         Dialog.Btn(L.T("Got it!"), Theme.Green, () => { openDialog = null; SetStep(Done); }));
                 }

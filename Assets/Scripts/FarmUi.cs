@@ -184,9 +184,13 @@ public class FarmUI : MonoBehaviour
         int dead = farm.Data.plots.FindAll(p => !p.IsEmpty && p.dead).Count;
         if (dead > 0) ShowToast(L.T("Some plants withered - tap them to revive."));
 
-        yield return new WaitForSecondsRealtime(1.5f);
         var shop = farm.GetComponent<ShopManager>();
-        if (shop != null && Dialog.OpenCount == 0) shop.MaybeOfferStarterPack();
+        var iap = farm.GetComponent<IapManager>();
+        if (shop == null || iap == null) yield break;
+        float wait = 0;
+        while (!iap.IsReady && wait < 15f) { wait += 0.5f; yield return new WaitForSecondsRealtime(0.5f); }
+        yield return new WaitForSecondsRealtime(1.5f);
+        if (Dialog.OpenCount == 0) shop.MaybeOfferStarterPack();
     }
 
     // ---------------- ZDARZENIA ----------------
@@ -202,6 +206,7 @@ public class FarmUI : MonoBehaviour
         var d = farm.Data;
         if (d.doubleHarvestDay != GameClock.Today) { d.doubleHarvestDay = GameClock.Today; d.doubleHarvestUsed = 0; }
         if (Tutorial.Active || ads == null || !ads.CanShowAd || count < 2 || d.doubleHarvestUsed >= 2) return;
+        d.doubleHarvestUsed++;   // liczymy propozycje, nie tylko zgody - inaczej okienko wyskakiwałoby po każdym zbiorze
         StartCoroutine(OfferDoubleHarvest(f, count));
     }
 
@@ -212,11 +217,7 @@ public class FarmUI : MonoBehaviour
         var ads = AdsManager.Instance;
         Dialog.Show(L.T("Great harvest!"),
             L.F("Watch a short ad to get +{0}x {1}.", count, L.Name(f)),
-            Dialog.Btn(L.T("Double it!"), Theme.Green, () => ads.ShowRewarded(() =>
-            {
-                farm.Data.doubleHarvestUsed++;
-                farm.GiveBonusFlowers(f, count);
-            })),
+            Dialog.Btn(L.T("Double it!"), Theme.Green, () => ads.ShowRewarded(() => farm.GiveBonusFlowers(f, count))),
             Dialog.Btn(L.T("No thanks")));
     }
 
