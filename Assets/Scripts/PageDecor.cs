@@ -48,6 +48,8 @@ public static class PageDecor
                   new[] { "pack_small", "pack_medium", "pack_large" });
             WideIcon(shop.Find("UpgradesButton"), "shop_upgrades");
             WideIcon(shop.Find("WatchAdButton"), "shop_ad");
+            if (shop.GetComponent<FitTiles>() == null)
+                shop.gameObject.AddComponent<FitTiles>().rows = new[] { shop.Find("SpecialRow"), shop.Find("PackRow") };
         }
 
         if (!hooked)
@@ -70,7 +72,7 @@ public static class PageDecor
         var banner = UiKit.Rect("Banner", card);
         banner.SetSiblingIndex(title != null ? title.GetSiblingIndex() : 0);
         var le = banner.gameObject.AddComponent<LayoutElement>();
-        le.minHeight = le.preferredHeight = 190;
+        le.minHeight = le.preferredHeight = 160;
         le.flexibleWidth = 1;
 
         Color c = Theme.Hex(p.color);
@@ -104,12 +106,12 @@ public static class PageDecor
             var irt = icon.rectTransform;
             irt.anchorMin = irt.anchorMax = new Vector2(0, 0.5f);
             irt.pivot = new Vector2(0.5f, 0.5f);
-            irt.sizeDelta = new Vector2(170, 170);
-            irt.anchoredPosition = new Vector2(110, 4);
+            irt.sizeDelta = new Vector2(150, 150);
+            irt.anchoredPosition = new Vector2(100, 2);
             icon.gameObject.AddComponent<Floaty>();
         }
 
-        float left = sprite != null ? 210 : 30;
+        float left = sprite != null ? 190 : 30;
         if (titleText != null)
         {
             title.SetParent(banner, false);
@@ -205,6 +207,53 @@ public static class PageDecor
             text.rectTransform.offsetMin = new Vector2(Mathf.Max(text.rectTransform.offsetMin.x, 120), text.rectTransform.offsetMin.y);
             text.transform.SetAsLastSibling();
         }
+    }
+}
+
+// Pilnuje, żeby zawartość karty mieściła się w ramce: gdy jest za wysoka (mały / szeroki ekran),
+// zmniejsza kafelki w podanych rzędach (od 230 do 140 jednostek).
+public class FitTiles : MonoBehaviour
+{
+    public Transform[] rows;
+    const float Max = 230, Min = 140;
+    float lastAvailable = -1, lastPreferred = -1;
+
+    void LateUpdate()
+    {
+        var rt = (RectTransform)transform;
+        float available = rt.rect.height;
+        float preferred = LayoutUtility.GetPreferredHeight(rt);
+        if (Mathf.Approximately(available, lastAvailable) && Mathf.Approximately(preferred, lastPreferred)) return;
+        lastAvailable = available;
+        lastPreferred = preferred;
+
+        int count = 0;
+        float current = Max;
+        foreach (var r in rows)
+        {
+            var le = r != null ? r.GetComponent<LayoutElement>() : null;
+            if (le == null) continue;
+            count++;
+            current = le.preferredHeight;
+        }
+        if (count == 0 || available <= 0) return;
+
+        float overflow = preferred - available;
+        float target = Mathf.Clamp(current - overflow / count, Min, Max);
+        if (Mathf.Abs(target - current) < 1f) return;
+        foreach (var r in rows)
+        {
+            if (r == null) continue;
+            SetHeight(r, target);
+            foreach (Transform b in r) SetHeight(b, target);
+        }
+        LayoutRebuilder.MarkLayoutForRebuild(rt);
+    }
+
+    static void SetHeight(Transform t, float h)
+    {
+        var le = t.GetComponent<LayoutElement>();
+        if (le != null) le.minHeight = le.preferredHeight = h;
     }
 }
 
