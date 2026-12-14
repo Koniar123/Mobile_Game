@@ -53,9 +53,12 @@ public static class Rivals
     }
 
     // Jak pokazać znajomego: lokalne imię (jeśli wpisane) albo jego pseudonim.
-    static string Display(RivalSave r) => !string.IsNullOrEmpty(r.label) ? r.label : NickName(r.nick);
+    public static string Display(RivalSave r) => !string.IsNullOrEmpty(r.label) ? r.label : NickName(r.nick);
 
-    static RivalSave Find(string code) => D.rivals.Find(r => r.code == code);
+    public static bool IsFriend(string code) => D.friends.Contains(code);
+    public static void MarkDirty() => dirty = true;
+
+    public static RivalSave Find(string code) => D.rivals.Find(r => r.code == code);
 
     // ---------------- PUNKTY TYGODNIA ----------------
 
@@ -84,6 +87,7 @@ public static class Rivals
     // ---------------- SYNCHRONIZACJA ----------------
 
     static float nextPush, nextPull;
+    static readonly HashSet<string> followSynced = new HashSet<string>();
     static bool started;
 
     public static void Start()
@@ -117,6 +121,7 @@ public static class Rivals
             { "uid", global::Online.Uid }, { "nick", MyNick }, { "level", GardenLevel.Level },
             { "streak", Farm.CurrentStreak }, { "species", D.atlas.Count }, { "km", (int)(D.totalMeters / 1000f) },
             { "week", Week }, { "weekXp", D.weekXp }, { "day", GameClock.Today },
+            { "shield", D.scarecrows }, { "rest", SelfCare.LowEnergyToday ? GameClock.Today : -1 },
         };
         // Najpierw logowanie (uid znany dopiero po nim), potem zapis.
         global::Online.Get("players/" + Me + "/uid", null, _ =>
@@ -136,8 +141,11 @@ public static class Rivals
         global::Online.Get("players/" + Me, null, data =>
         {
             var mine = MiniJson.Obj(data);
+            var news = new List<string>();
             HandleFollowers(mine);
-            HandleCheers(mine);
+            HandleCheers(mine, news);
+            Pranks.Handle(mine, news);
+            if (news.Count > 0) ShowNews(news);
             int left = D.friends.Count;
             if (left == 0) { Finish(done); return; }
             foreach (var code in D.friends.ToArray())
@@ -146,6 +154,8 @@ public static class Rivals
                 global::Online.Get("players/" + c, null, p =>
                 {
                     Store(c, MiniJson.Obj(p));
+                    // Znajomy dodany bez internetu - raz na sesję dopisujemy się u niego (potrzebne do psikusów).
+                    if (p != null && followSynced.Add(c)) global::Online.Send("PUT", "players/" + c + "/followers/" + Me, true);
                     if (--left == 0) Finish(done);
                 }, e => { if (--left == 0) Finish(done); });
             }
@@ -190,7 +200,23 @@ public static class Rivals
         }
     }
 
-    static void HandleCheers(Dictionary<string, object> mine)
+    // "Gdy cię nie było" - jedno okienko z psikusami i kibicowaniem, z przyciskami zemsty.
+    static void ShowNews(List<string> news)
+    {
+        GameFeel.Play(Sfx.Tap, true);
+        var d = Dialog.Show(L.T("While you were away..."), string.Join("\n\n", news));
+        if (d == null) return;
+        foreach (var code in D.revengeFrom.ToArray())
+        {
+            var r = Find(code);
+            if (r == null) continue;
+            d.AddRow(L.F("Get back at {0}!", Display(r)), L.T("Revenge!"), Theme.Red, () => { d.Close(); Pranks.Ask(r, null); }, out _, out _);
+        }
+        d.AddRow(L.T("Protect your garden"), L.F("Scarecrows: {0}", D.scarecrows), Theme.Gray, null, out var b, out _);
+        if (b != null) b.interactable = false;
+    }
+
+    static void HandleCheers(Dictionary<string, object> mine, List<string> news)
     {
         var cheers = mine != null && mine.TryGetValue("cheers", out var c) ? MiniJson.Obj(c) : null;
         if (cheers == null || cheers.Count == 0) return;
@@ -200,7 +226,7 @@ public static class Rivals
             var r = Find(kv.Key);
             string who = r != null ? Display(r) : L.T("A friend");
             if (D.cheersGot < MaxCheersPerDay) { D.cheersGot++; Farm.AddPetals(CheerPetals); }
-            Farm.Message(L.F("{0} cheered you on! +{1}", who, L.Petals(CheerPetals)));
+            news.Add(L.F("{0} cheered you on! +{1}", who, L.Petals(CheerPetals)));
         }
         GameFeel.Play(Sfx.Coin, true);
         global::Online.Send("DELETE", "players/" + Me + "/cheers", null);
@@ -368,6 +394,18 @@ public static class Rivals
 
         d.AddText(L.F("This week: {0} points. Ends in {1}.", MyWeekXp, L.Days(DaysLeft)) + "\n" +
                   L.F("1st place: {0} chests, 2nd place: 1 chest. Walking gives the most points!", WinChests), 28);
+        if (Online)
+        {
+            var shield = UiKit.HStack(d.Content, 14, "Pranks");
+            UiKit.Size(shield, 90);
+            var st = UiKit.Label(shield.transform, L.F("Pranks left today: {0} (+1 per km walked)", Pranks.Left) + "\n" +
+                                 L.F("Scarecrows protecting you: {0}/{1}", D.scarecrows, Pranks.MaxScarecrows), 26, Theme.Text, false, TextAlignmentOptions.MidlineLeft);
+            UiKit.Size(st, -1, -1, 1);
+            var buy = UiKit.Btn(shield.transform, L.F("Scarecrow: {0}", L.Petals(Pranks.ScarecrowPrice)), Theme.Gray,
+                () => { Pranks.BuyScarecrow(); if (open != null) Fill(open); }, 90, 26);
+            UiKit.Size(buy, 90, 300, 0);
+            buy.interactable = D.scarecrows < Pranks.MaxScarecrows;
+        }
         if (!Online) d.AddText(L.T("The friends race needs an internet connection (coming soon)."), 28, Theme.Red);
         else d.AddText(Motivation(list), 30, Theme.Accent);
 
@@ -432,8 +470,16 @@ public static class Rivals
                 () => { Cheer(r); if (open != null) Fill(open); }, 90, 28);
             UiKit.Size(cheer, 90, 170, 0);
             cheer.interactable = !cheered && Online;
-            var rename = UiKit.Btn(row.transform, L.T("Name"), Theme.Gray, () => AskLabel(r), 90, 26);
-            UiKit.Size(rename, 90, 120, 0);
+            bool revenge = Pranks.CanRevenge(r.code);
+            var prank = UiKit.Btn(row.transform, revenge ? L.T("Revenge!") : L.T("Prank"), revenge ? Theme.Red : Theme.Accent,
+                () => Pranks.Ask(r, () => { if (open != null) Fill(open); }), 90, 28);
+            UiKit.Size(prank, 90, 170, 0);
+            prank.interactable = Online && (revenge || Pranks.Left > 0);
+            // Dotknięcie imienia: własna nazwa znajomego (np. "Ola").
+            label.raycastTarget = true;
+            var tap = label.gameObject.AddComponent<Button>();
+            tap.transition = Selectable.Transition.None;
+            tap.onClick.AddListener(() => AskLabel(r));
         }
     }
 

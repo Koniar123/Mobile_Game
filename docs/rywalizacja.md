@@ -29,3 +29,23 @@ Jeden gracz to kilkaset bajtów, a gra łączy się co kilka minut na ułamek se
 - Kibicowanie: raz dziennie dla każdego znajomego. Znajomy dostaje komunikat i 3 płatki.
 - Top 50 ogrodników tygodnia na świecie.
 - Znajomych dodaje się kodem z zaproszenia. Wpisanie kodu prezentowego od razu dodaje do wyścigu, w obie strony.
+
+## Psikusy (pomysł z Coin Mastera, w łagodnej wersji)
+Coin Master wciąga głównie pętlą: ktoś mi coś zrobił → dostaję powiadomienie → mszczę się → on się mści… i tak w kółko.
+Do tego tarcze, limit energii i zapraszanie znajomych, żeby mieć kogo napadać. U nas:
+
+| Coin Master | Flower Farm |
+|---|---|
+| Napad na wioskę znajomego | Psikus: kret, ślimak albo wrona podkrada 10 płatków (psotnik dostaje 8) |
+| Tarcza | Strach na wróble (max 3): za cel spaceru albo za 40 płatków, jeden na start |
+| Zemsta | Darmowa zemsta na każdego, kto zrobił ci psikus (nie zużywa limitu) |
+| Spiny / energia | 2 psikusy dziennie + 1 za każdy przebyty dziś km (max 5) |
+| „X zaatakował twoją wioskę!” | Okno „Gdy cię nie było…” z zaczepką i przyciskiem ZEMSTA |
+
+Granice, żeby było zabawnie, a nie przykro (gra dla 4–80 lat):
+- strata to najwyżej 30 płatków dziennie i nigdy kwiaty, grządki ani postęp,
+- ogród w dniu „mało energii” jest chroniony (zostaje tylko kibicowanie),
+- psikusy tylko między znajomymi (pilnują tego zasady bazy), a zaczepki tylko z listy.
+
+Następny krok (wymaga Firebase Cloud Messaging): prawdziwe powiadomienie na telefon „Lisek 31 wysłał kreta do twojego ogrodu!”.
+To w Coin Masterze najmocniej ściąga ludzi z powrotem.

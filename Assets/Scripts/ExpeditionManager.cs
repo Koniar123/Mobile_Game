@@ -174,6 +174,7 @@ public class ExpeditionManager : MonoBehaviour
         }
         GameFeel.Play(Sfx.LevelUp, true);
         Farm.Message(L.F("Daily walk goal reached! Gift: {0} seeds", string.Join(", ", names)));
+        Pranks.GiveScarecrow(L.T("Bonus for the walk: +1 scarecrow - it protects your garden from pranks!"));
     }
 
     // Dzienny limit drogi, która daje nagrody (~21 tys. kroków). Zdrowy rozsądek i ochrona przed oszukiwaniem
