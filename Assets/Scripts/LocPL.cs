@@ -417,6 +417,23 @@ public static partial class L
         { "Flower", "Kwiat" },
         { "Seed", "Nasiono" },
         { "Plot", "Grządka" },
+        { "Chests for 1, 3 and 5 km every day!", "Skrzynki za 1, 3 i 5 km każdego dnia!" },
+        { "Common seed", "Pospolite nasiono" },
+        { "Find {0} golden flowers", "Znajdź złote kwiaty: {0}" },
+        { "GOLDEN {0}! It sold instantly for {1}!", "ZŁOTY KWIAT: {0}! Od razu sprzedany za {1}!" },
+        { "GOLDEN!", "ZŁOTY!" },
+        { "Jackpot: 60 petals", "Jackpot: 60 płatków" },
+        { "No step counter on this phone - use an expedition with GPS to count your walk.", "Ten telefon nie ma krokomierza - włącz wyprawę z GPS, żeby liczyć spacer." },
+        { "Petals (4-12)", "Płatki (4-12)" },
+        { "Step counting is on! Just walk - your steps count even without an expedition.", "Liczenie kroków włączone! Po prostu chodź - kroki liczą się nawet bez wyprawy." },
+        { "Steps count all day. An expedition adds GPS and Lucky Charm.", "Kroki liczą się cały dzień. Wyprawa dodaje GPS i Lucky Charm." },
+        { "Tap here to count your steps all day", "Dotknij, żeby liczyć kroki przez cały dzień" },
+        { "Walk with your phone in your pocket - your real steps find new seeds and chests.", "Chodź z telefonem w kieszeni - prawdziwe kroki znajdują nowe nasiona i skrzynki." },
+        { "Walk {0} km", "Przejdź {0} km" },
+        { "Your steps counted: +{0} m!", "Kroki policzone: +{0} m!" },
+        { "Your steps counted: +{0} m! Seeds found: {1}", "Kroki policzone: +{0} m! Znalezione nasiona: {1}" },
+        { "{0} km today! Walking reward: +1 garden chest!", "{0} km dzisiaj! Nagroda za spacer: +1 skrzynka ogrodnika!" },
+        { "{0} m today", "{0} m dzisiaj" },
     };
 
     // id kwiatu -> { nazwa, opis }

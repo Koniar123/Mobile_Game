@@ -56,6 +56,7 @@ public class FarmUI : MonoBehaviour
         farm.OnPlanted += OnPlanted;
         farm.OnWatered += OnWatered;
         farm.OnPlotBought += OnPlotBought;
+        farm.OnGolden += OnGolden;
         L.OnChanged += OnLanguageChanged;
         ExpeditionManager.OnRareFind += OnRareFind;
 
@@ -93,6 +94,7 @@ public class FarmUI : MonoBehaviour
         farm.OnHarvested -= OnHarvested;
         farm.OnSold -= OnSold;
         farm.OnStreakLost -= OnStreakLost;
+        farm.OnGolden -= OnGolden;
         farm.OnStreakMilestone -= OnStreakMilestone;
         farm.OnPlanted -= OnPlanted;
         farm.OnWatered -= OnWatered;
@@ -304,6 +306,17 @@ public class FarmUI : MonoBehaviour
             L.F("Watch a short ad to get +{0}x {1}.", count, L.Name(f)),
             Dialog.Btn(L.T("Double it!"), Theme.Green, () => ads.ShowRewarded(() => farm.GiveBonusFlowers(f, count))),
             Dialog.Btn(L.T("No thanks")));
+    }
+
+    // Złoty kwiat - najbardziej "wow" moment zwykłego dnia: złoty wybuch, konfetti i płatki do licznika.
+    void OnGolden(int plot, FlowerData f, int petals)
+    {
+        var at = PlotRect(plot);
+        Fx.Burst(at, UiKit.Star, Theme.Yellow, 24, 34, 520, 700);
+        Fx.Ring(at, Theme.Yellow);
+        Fx.FloatText(at, L.T("GOLDEN!"), Theme.Yellow);
+        Fx.Confetti(70);
+        OnSold(petals);
     }
 
     void OnSold(int total)

@@ -26,8 +26,9 @@ public static class Chests
     // Szanse na jedno miejsce w skrzynce (w procentach, suma 100).
     static readonly (Kind kind, int weight)[] Table =
     {
-        (Kind.Petals, 40), (Kind.Common, 25), (Kind.Rare, 18), (Kind.Freeze, 7),
-        (Kind.Charm, 4), (Kind.VeryRare, 4), (Kind.Jackpot, 2),
+        // Nasiona głównie ze spacerów - skrzynka to miły dodatek, nie główne źródło (sprawdzone symulacją).
+        (Kind.Petals, 55), (Kind.Common, 15), (Kind.Rare, 8), (Kind.Freeze, 10),
+        (Kind.Charm, 7), (Kind.VeryRare, 3), (Kind.Jackpot, 2),
     };
 
     static FarmManager Farm => FarmManager.Instance;
@@ -75,9 +76,9 @@ public static class Chests
             var p = new Prize { kind = k };
             switch (k)
             {
-                case Kind.Petals: p.amount = Random.Range(8, 26); break;
-                case Kind.Jackpot: p.amount = 150; break;
-                case Kind.Common: p.flower = Pick(FlowerRarity.Pospolity); p.amount = 2; break;
+                case Kind.Petals: p.amount = Random.Range(4, 13); break;
+                case Kind.Jackpot: p.amount = 60; break;
+                case Kind.Common: p.flower = Pick(FlowerRarity.Pospolity); p.amount = 1; break;
                 case Kind.Rare: p.flower = Pick(FlowerRarity.Rzadki); p.amount = 1; break;
                 case Kind.VeryRare: p.flower = Pick(FlowerRarity.BardzoRzadki); p.amount = 1; gotVeryRare = true; break;
                 default: p.amount = 1; break;
@@ -308,13 +309,13 @@ public static class Chests
     {
         switch (k)
         {
-            case Kind.Petals: return L.T("Petals (8-25)");
-            case Kind.Common: return L.T("2 common seeds");
+            case Kind.Petals: return L.T("Petals (4-12)");
+            case Kind.Common: return L.T("Common seed");
             case Kind.Rare: return L.T("Rare seed");
             case Kind.VeryRare: return L.T("Very rare seed");
             case Kind.Freeze: return L.T("Streak freeze");
             case Kind.Charm: return L.T("Lucky Charm");
-            default: return L.T("Jackpot: 150 petals");
+            default: return L.T("Jackpot: 60 petals");
         }
     }
 

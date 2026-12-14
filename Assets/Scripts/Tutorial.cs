@@ -119,7 +119,7 @@ public class Tutorial : MonoBehaviour
                     openDialog = Dialog.Create(L.T("You're a gardener now!"),
                         L.T("Petals buy new plots and garden upgrades.") + "\n\n- " +
                         L.T("Water your plants every day - they grow only on watered days.") + "\n- " +
-                        L.T("Go on expeditions - walking is how you find new seeds.") + "\n- " +
+                        L.T("Walk with your phone in your pocket - your real steps find new seeds and chests.") + "\n- " +
                         L.T("Check the Market every day for customer orders."),
                         false,
                         Dialog.Btn(L.T("Open my first chest!"), Theme.Yellow, () =>
@@ -128,6 +128,8 @@ public class Tutorial : MonoBehaviour
                             SetStep(Done);
                             Chests.Give(1);
                             Chests.Open();
+                            // Krokomierz to serce gry - prosimy o zgodę od razu, kiedy gracz wie, po co.
+                            if (ExpeditionManager.Instance != null) ExpeditionManager.Instance.EnableWalkTracking();
                         }));
                 }
                 break;

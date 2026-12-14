@@ -10,8 +10,8 @@ public class FarmManager : MonoBehaviour
 
     [SerializeField] FlowerDatabase database;
     [SerializeField] int startPlots = 4;
-    [SerializeField] int maxPlots = 12;
-    [Range(0, 1)] [SerializeField] float seedReturnChance = 0.5f; // szansa na nasiono przy zbiorze (tylko przy 3 sercach)
+    [SerializeField] int maxPlots = 20;
+    [Range(0, 1)] [SerializeField] float seedReturnChance = 0.35f; // szansa na nasiono przy zbiorze (tylko przy 3 sercach)
 
     public SaveData Data { get; private set; }
     public FlowerDatabase Database => database;
@@ -26,6 +26,7 @@ public class FarmManager : MonoBehaviour
     public event Action<int> OnPlanted;                      // grządka
     public event Action<int, int> OnWatered;                 // grządka, jakość (0-2)
     public event Action OnPlotBought;
+    public event Action<int, FlowerData, int> OnGolden;       // grządka, kwiat, płatki
 
     int lastKnownDay;
 
@@ -62,6 +63,8 @@ public class FarmManager : MonoBehaviour
         if (d.orders == null) d.orders = new List<OrderSave>();
         if (d.categoryRewards == null) d.categoryRewards = new List<int>();
         if (d.journalLevels == null) d.journalLevels = new List<int>();
+        if (d.goldenAtlas == null) d.goldenAtlas = new List<string>();
+        foreach (var p in d.plots) if (p.grewNowDay == 0 && p.plantedDay > 0) p.grewNowDay = -1;
         if (d.expeditionActive && d.expeditionStartDay < 0) d.expeditionStartDay = GameClock.Today;
     }
 
@@ -228,8 +231,26 @@ public class FarmManager : MonoBehaviour
         Data.totalHarvested += flowers;
         if (seeds > 0) AddItem(f.id, ItemType.Nasiono, seeds);
 
+        // Złoty kwiat: mała szansa przy każdym zbiorze (większa za idealne podlewanie) - chwila "wow".
+        bool golden = !tutorialPlant && UnityEngine.Random.value < 0.04f + 0.01f * p.perfectWaters;
+        int goldenPetals = 0;
+        if (golden)
+        {
+            goldenPetals = f.sellPrice * 10;
+            Data.petals += goldenPetals;
+            Data.goldenFound++;
+            if (!Data.goldenAtlas.Contains(f.id)) Data.goldenAtlas.Add(f.id);
+            Analytics.Event("golden_flower", "flower", f.id);
+        }
+
         ClearPlot(plotIndex);
         GameFeel.Play(Sfx.Harvest, true);
+        if (golden)
+        {
+            GameFeel.Play(Sfx.LevelUp, true);
+            Message(L.F("GOLDEN {0}! It sold instantly for {1}!", L.Name(f).ToUpper(), L.Petals(goldenPetals)));
+            OnGolden?.Invoke(plotIndex, f, goldenPetals);
+        }
         string bonusText = bonus > 0 ? L.F(" (+{0} bonus)", bonus) : "";
         Message(seeds > 0
             ? L.F("Harvested {0}x {1}{2} and found a seed!", flowers, L.Name(f), bonusText)
@@ -279,7 +300,9 @@ public class FarmManager : MonoBehaviour
     }
 
     // Każda kolejna grządka jest wyraźnie droższa.
-    static readonly int[] PlotPrices = { 20, 40, 70, 100, 150, 200, 300, 400 };
+    // Balans sprawdzony symulacją: codzienny gracz ze spacerami ma wszystkie grządki po ok. 1,5 miesiąca,
+    // bez spacerów po ok. 3 miesiącach. Wcześniej wszystko było kupione po 2 tygodniach i płatki traciły sens.
+    static readonly int[] PlotPrices = { 30, 60, 100, 150, 220, 300, 400, 520, 650, 800, 1000, 1200, 1450, 1700, 2000, 2400 };
 
     public int NextPlotPrice
     {
@@ -298,7 +321,7 @@ public class FarmManager : MonoBehaviour
     public int GrowNowPrice(FlowerData f) =>
         f.rarity == FlowerRarity.Pospolity ? 3 : f.rarity == FlowerRarity.Rzadki ? 6 : 12;
 
-    public bool CanGrowNow(PlotSave p) => !p.IsEmpty && !p.dead && !IsBloomed(p) && WateredToday(p);
+    public bool CanGrowNow(PlotSave p) => !p.IsEmpty && !p.dead && !IsBloomed(p) && WateredToday(p) && p.grewNowDay != GameClock.Today;
 
     // Dodaje roślinie jeden dzień wzrostu za płatki (gdy dziś już była podlana).
     public void GrowNow(int plotIndex)
@@ -309,6 +332,7 @@ public class FarmManager : MonoBehaviour
         if (!SpendPetals(GrowNowPrice(f))) return;
 
         p.daysWatered++;
+        p.grewNowDay = GameClock.Today;
         GameFeel.Play(Sfx.Perfect, true);
         Message(IsBloomed(p) ? L.F("{0} is blooming! Ready to harvest.", L.Name(f)) : L.F("{0} grew a day!", L.Name(f)));
         Changed();

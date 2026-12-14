@@ -15,6 +15,7 @@ public class PlotSave
     public bool dead;
     public int perfectWaters;    // ile razy podlany idealnie (minigierka) - bonus przy zbiorze
     public bool fastBloom;       // roślina z samouczka - kwitnie od razu
+    public int grewNowDay = -1;  // "Grow now" najwyżej raz dziennie (żeby nie przeskoczyć codziennej opieki)
 
     public bool IsEmpty => string.IsNullOrEmpty(flowerId);
 }
@@ -105,6 +106,12 @@ public class SaveData
     public int selfCareDone;             // zaznaczone zadania (bity)
     public bool selfCareBonus;           // czy dano skrzynkę za całą listę
     public int selfCareTotal;            // wszystkie zrobione drobne zadania
+    public int passiveSteps = -1;        // stan krokomierza przy ostatnim liczeniu "w tle" (bez wyprawy)
+    public long passiveTicks;
+    public int walkChestKm;              // za ile km dzisiejszego spaceru dano już skrzynki (1, 3, 5)
+    public bool walkTracking;            // gracz włączył liczenie kroków w tle
+    public int goldenFound;              // złote kwiaty (rzadki bonus przy zbiorze)
+    public List<string> goldenAtlas = new List<string>();
     public int firstDay = -1;            // pierwszy dzień gry (do mierzenia powrotów: dzień 1, 7, 30)
     public int expeditionStartDay = -1;  // dzień startu wyprawy (wyprawa kończy się sama następnego dnia)
     // Statystyki do "Dziennika ogrodnika" (cele bez końca)
