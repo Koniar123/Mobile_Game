@@ -39,7 +39,8 @@ public static class Share
         var d = farm.Data;
         Text(L.F("I'm growing a flower farm by going for real walks! My streak: {0}, flowers found: {1}. Join me:",
                  L.Days(d.bestStreak), d.atlas.Count) + "\n" + StoreLink + "\n" +
-             L.F("Enter my code {0} in the game menu for a gift: 2 chests and {1}!", MyCode, L.Petals(FriendGiftPetals)));
+             L.F("Enter my code {0} in the game menu for a gift: 2 chests and {1}!", MyCode, L.Petals(FriendGiftPetals)) + "\n" +
+             L.F("Then let's race: who walks more this week? This week I have {0} points!", Rivals.MyWeekXp));
         d.invitesSent++;
         if (d.shareRewardDay != GameClock.Today)
         {
@@ -110,6 +111,7 @@ public static class Share
             return;
         }
         farm.Data.friendCodeUsed = true;
+        Rivals.AddFriend(code, true);   // od razu ścigamy się z osobą, która nas zaprosiła
         farm.AddPetals(FriendGiftPetals);
         Chests.Give(2);
         Analytics.Event("friend_code_used");

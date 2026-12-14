@@ -20,6 +20,18 @@ public class PlotSave
     public bool IsEmpty => string.IsNullOrEmpty(flowerId);
 }
 
+// Znajomy z wyścigu tygodnia (ostatnie znane wyniki - żeby lista działała też bez internetu).
+[Serializable]
+public class RivalSave
+{
+    public string code;
+    public string nick;
+    public string label;         // imię wpisane przez gracza (widzi je tylko on)
+    public int level, streak, species, km;
+    public int week = -1, weekXp;
+    public int lastWeek = -1, lastWeekXp;
+}
+
 [Serializable]
 public class ItemStack
 {
@@ -124,6 +136,20 @@ public class SaveData
     public int passClaimedPremium;
     public int passAdDay = -1;           // dzień bonusu za reklamę w przepustce
     public List<string> decorations = new List<string>();   // zdobyte ozdoby ogrodu
+    // Wyścig znajomych (tydzień od poniedziałku)
+    public int weekId = -1;
+    public int weekXp;                   // punkty w tym tygodniu
+    public int settleWeek = -1;          // tydzień czekający na podsumowanie
+    public int settleXp;
+    public string nickname = "";         // pseudonim z listy, np. "3-27" = "Jeż 27"
+    public List<string> friends = new List<string>();
+    public List<RivalSave> rivals = new List<RivalSave>();
+    public int rivalLastRank;
+    public int rivalNudgeDay = -1;
+    public int cheerDay = -1;
+    public List<string> cheered = new List<string>();
+    public int cheersGotDay = -1, cheersGot;
+    public int weeklyWins;
     public string skin = "classic";      // wybrany wygląd ogrodu
     public List<string> skinsOwned = new List<string>();    // kupione wyglądy
     public int firstDay = -1;            // pierwszy dzień gry (do mierzenia powrotów: dzień 1, 7, 30)

@@ -109,6 +109,7 @@ public static class GardenLevel
         if (Farm == null || Farm.Data == null || xp <= 0 || Tutorial.Active) return;
         D.gardenXp += xp;
         GardenPass.AddXp(xp);
+        Rivals.AddXp(xp);
         CheckLevelUp();
         Farm.Changed();
     }
