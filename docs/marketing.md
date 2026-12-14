@@ -136,7 +136,7 @@ Do nagrywania: telefon w trybie dewelopera bez paska powiadomień, a w edytorze 
 | petals_small / petals_medium / petals_large | zużywalny | płatki | jak dotąd |
 | starter_pack | zużywalny | pakiet startowy | jak dotąd |
 | season_pass | zużywalny (kupowany co miesiąc) | Złota ścieżka przepustki w tym miesiącu | ok. 14,99 zł |
-| skin_sakura, skin_night, skin_winter, skin_ocean | niezużywalny | wygląd ogrodu | ok. 7,99 zł |
+| skin_sakura (Jesienny klon), skin_night, skin_winter, skin_ocean | niezużywalny | wygląd ogrodu | ok. 7,99 zł |
 | skins_all | niezużywalny | wszystkie płatne wyglądy | ok. 19,99 zł |
 
 Zasady uczciwości (ważne dla oceny w sklepie i dla rodziców): wyglądy nic nie dają w grze,

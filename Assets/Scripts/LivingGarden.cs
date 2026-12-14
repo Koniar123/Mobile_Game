@@ -59,7 +59,7 @@ public class LivingGarden : MonoBehaviour
     {
         var rt = UiKit.Rect("Butterfly", area);
         rt.sizeDelta = new Vector2(60, 50);
-        Color c = i == 0 ? Theme.Hex(0xFF9FCB) : Theme.Hex(0x9FD3FF);
+        Color c = i == 0 ? Theme.Hex(0xFFA53D) : Theme.Hex(0x9FD3FF);
         var left = Wing(rt, c, -1);
         var right = Wing(rt, c, 1);
         var body = UiKit.Panel(rt, Theme.Text, "Body", false);
@@ -141,7 +141,7 @@ public class LivingGarden : MonoBehaviour
     Mote Spawn(Vector2 size)
     {
         Sprite sprite = UiKit.Petal;
-        Color color = Theme.Hex(0xFFB7D0);
+        Color color = Random.value < 0.5f ? Theme.Hex(0xFFF6E8) : Theme.Hex(0xFFE7A3);   // płatki: kremowe i żółte
         float s = Random.Range(14f, 24f);
         Vector2 pos = new Vector2(Random.Range(-0.5f, 0.5f) * size.x, size.y / 2f + 20f);
         Vector2 vel = new Vector2(Random.Range(-15f, 15f), -Random.Range(50f, 90f));
