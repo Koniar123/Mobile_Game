@@ -14,6 +14,7 @@ public class PlotSave
     public int lastPenaltyDay;
     public bool dead;
     public int perfectWaters;    // ile razy podlany idealnie (minigierka) - bonus przy zbiorze
+    public bool fastBloom;       // roślina z samouczka - kwitnie od razu
 
     public bool IsEmpty => string.IsNullOrEmpty(flowerId);
 }
@@ -27,9 +28,27 @@ public class ItemStack
 }
 
 [Serializable]
+public class OrderLine
+{
+    public string flowerId;
+    public int count;
+}
+
+// Zamówienie od klienta z tablicy na rynku (bukiet z kilku kwiatów).
+[Serializable]
+public class OrderSave
+{
+    public string customer;
+    public List<OrderLine> lines = new List<OrderLine>();
+    public int reward;
+    public bool seedReward;
+    public bool done;
+}
+
+[Serializable]
 public class SaveData
 {
-    public int petals = 10;              // waluta gry: "płatki"
+    public int petals = 40;              // waluta gry: "płatki"
     public int streak;                   // seria dni opieki
     public int lastCareDay = -100;       // ostatni dzień, w którym coś podlałeś
     public int streakFreezes;            // "zamrożenia serii" (do kupienia)
@@ -54,5 +73,23 @@ public class SaveData
     public int miniGameBest;             // najlepszy wynik
     public List<int> upgradeLevels = new List<int>();   // poziomy ulepszeń ogrodu (Upgrades.Id)
     public bool tipsShown;               // czy pokazaliśmy już wskazówki na start
+    public int tutorialStep;             // krok samouczka (Tutorial.Done = skończony)
+    public int bestStreak;               // najdłuższa seria
+    public List<int> careDays = new List<int>();   // dni z opieką (ostatnie 60) - do kalendarza serii
+    public int lostStreak;               // seria, którą można jeszcze naprawić
+    public int lostStreakDay = -100;     // kiedy seria przepadła
+    public int walkDay = -1;             // dzień, w którym liczymy dzienny cel spaceru
+    public float walkMetersToday;
+    public bool walkGoalClaimed;
+    public int ordersDay = -1;           // dzień, dla którego wylosowano zamówienia
+    public List<OrderSave> orders = new List<OrderSave>();
+    public int ordersCompleted;          // wszystkie zrealizowane zamówienia
+    public List<int> categoryRewards = new List<int>();   // kategorie atlasu, za które dano nagrodę
+    public long maxSeenTicks;            // najpóźniejszy widziany czas gry (ochrona przed cofaniem zegara)
+    public bool rateAsked;               // czy prosiliśmy o ocenę w sklepie
+    public bool starterPackBought;       // czy kupiono pakiet startowy
+    public int starterOfferDay = -1;     // kiedy ostatnio pokazano ofertę pakietu startowego
+    public int doubleHarvestDay = -1;    // dzień, w którym liczymy "podwój zbiór" za reklamę
+    public int doubleHarvestUsed;
     public long debugOffsetTicks;
 }

@@ -30,6 +30,13 @@ public class IapManager : MonoBehaviour
     StoreController store;
     ShopManager shop;
     bool ready;
+    readonly Dictionary<string, Product> products = new Dictionary<string, Product>();
+
+    public bool IsReady => ready && store != null;
+
+    // Cena w walucie gracza (np. "4,99 zł"), gdy sklep już ją podał.
+    public string PriceOf(string productId) =>
+        products.TryGetValue(productId, out var p) && p != null && p.metadata != null ? p.metadata.localizedPriceString : null;
 
     async void Start()
     {
@@ -44,13 +51,20 @@ public class IapManager : MonoBehaviour
 
             store = UnityIAPServices.StoreController();
             store.OnPurchasePending += OnPurchasePending;
-            store.OnPurchaseFailed += order => Message("Purchase cancelled or failed.");
+            store.OnPurchaseFailed += order => Message(L.T("Purchase cancelled or failed."));
             store.OnStoreDisconnected += d => { ready = false; Debug.LogWarning("Store disconnected: " + d.message); };
-            store.OnProductsFetched += products => { ready = true; store.FetchPurchases(); };
+            store.OnProductsFetched += fetched =>
+            {
+                foreach (var p in fetched) if (p != null && p.definition != null) products[p.definition.id] = p;
+                ready = true;
+                store.FetchPurchases();
+            };
             store.OnProductsFetchFailed += f => Debug.LogWarning("Products fetch failed: " + f.FailureReason);
 
             await store.Connect();
-            store.FetchProducts(packs.Select(p => new ProductDefinition(p.productId, ProductType.Consumable)).ToList());
+            var definitions = packs.Select(p => new ProductDefinition(p.productId, ProductType.Consumable)).ToList();
+            definitions.Add(new ProductDefinition(ShopManager.StarterPackId, ProductType.Consumable));
+            store.FetchProducts(definitions);
         }
         catch (Exception e)
         {
@@ -61,7 +75,7 @@ public class IapManager : MonoBehaviour
     // Podpinane pod On Click przycisków paczek, z parametrem np. "petals_small".
     public void BuyPack(string productId)
     {
-        if (!ready || store == null) { Message("The store is not available right now."); return; }
+        if (!ready || store == null) { Message(L.T("The store is not available right now.")); return; }
         store.PurchaseProduct(productId);
     }
 
@@ -70,7 +84,9 @@ public class IapManager : MonoBehaviour
     {
         foreach (var item in order.CartOrdered.Items())
         {
-            var pack = packs.Find(p => p.productId == item.Product.definition.id);
+            string id = item.Product.definition.id;
+            if (id == ShopManager.StarterPackId) { shop.GrantStarterPack(); continue; }
+            var pack = packs.Find(p => p.productId == id);
             if (pack != null) shop.GrantPetals(pack.petals * Mathf.Max(1, item.Quantity));
         }
         store.ConfirmPurchase(order);

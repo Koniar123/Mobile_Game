@@ -33,10 +33,10 @@ public class MiniGame : MonoBehaviour
     const int Empty = -1, Weed = 99;
     const float CellSize = 118f, Spacing = 6f, Step = CellSize + Spacing;
 
-    static readonly Color CellColor = new Color32(0x2B, 0x3F, 0x6B, 255);
+    static readonly Color CellColor = new Color32(0xF1, 0xE2, 0xC6, 255);
     static readonly Color SelectedColor = new Color32(0xFF, 0xC9, 0x3C, 255);
-    static readonly Color WeedColor = new Color32(0x5A, 0x3A, 0x2A, 255);
-    static readonly Color HintColor = new Color32(0x4A, 0x6A, 0xA8, 255);
+    static readonly Color WeedColor = new Color32(0x9C, 0x7A, 0x55, 255);
+    static readonly Color HintColor = new Color32(0xFF, 0xE3, 0x8F, 255);
 
     int[,] grid;
     Button[,] buttons;
@@ -119,10 +119,10 @@ public class MiniGame : MonoBehaviour
         FillBoard();
         RefreshAll();
         startButton.gameObject.SetActive(true);
-        startButtonText.text = "Play";
-        scoreText.text = $"Best: {farm.Data.miniGameBest}";
-        timeText.text = $"Moves: {movesPerGame}";
-        infoText.text = "Swap neighbouring flowers to make 3 in a row!\n4+ clears a whole line. Clear weeds for bonus.\n"
+        startButtonText.text = L.T("Play");
+        scoreText.text = L.F("Best: {0}", farm.Data.miniGameBest);
+        timeText.text = L.F("Moves: {0}", movesPerGame);
+        infoText.text = L.T("Swap neighbouring flowers to make 3 in a row!\n4+ clears a whole line. Clear weeds for bonus.") + "\n"
                         + GoalsText() + "\n" + RewardsLeftText();
     }
 
@@ -134,11 +134,11 @@ public class MiniGame : MonoBehaviour
         gameObject.SetActive(false);
     }
 
-    string GoalsText() => $"Goals: {seedScore} = seed chance, {sureSeedScore} = seed, {rareSeedScore} = rare seed";
+    string GoalsText() => L.F("Goals: {0} = seed chance, {1} = seed, {2} = rare seed", seedScore, sureSeedScore, rareSeedScore);
 
     string RewardsLeftText() => PlaysLeft > 0
-        ? $"Rewarded games left today: {PlaysLeft}"
-        : "No more rewards today - but you can still play for fun!";
+        ? L.F("Rewarded games left today: {0}", PlaysLeft)
+        : L.T("No more rewards today - but you can still play for fun!");
 
     void StartGame()
     {
@@ -224,7 +224,7 @@ public class MiniGame : MonoBehaviour
         if (movesLeft <= 0) { EndGame(); busy = false; yield break; }
         if (!HasPossibleMove())
         {
-            infoText.text = "No moves left - shuffling!";
+            infoText.text = L.T("No moves left - shuffling!");
             yield return new WaitForSeconds(0.5f);
             FillBoard();
             RefreshAll();
@@ -269,10 +269,10 @@ public class MiniGame : MonoBehaviour
             UpdateTexts();
             StartCoroutine(Pulse(scoreText.transform));
 
-            string msg = lines.Count > 0 ? "Line blast! " : "";
-            if (weeds > 0) msg += $"Weeds pulled: {weeds}! ";
-            if (combo > 1) msg += $"Combo x{combo}!";
-            infoText.text = msg.Length > 0 ? $"<color=#FFC93C>{msg} +{points}</color>" : $"+{points}";
+            string msg = lines.Count > 0 ? L.T("Line blast!") + " " : "";
+            if (weeds > 0) msg += L.F("Weeds pulled: {0}!", weeds) + " ";
+            if (combo > 1) msg += L.F("Combo x{0}!", combo);
+            infoText.text = msg.Length > 0 ? $"<color={Theme.AccentHex}>{msg} +{points}</color>" : $"+{points}";
 
             yield return AnimateClear(clear);
             foreach (var c in clear) grid[c.x, c.y] = Empty;
@@ -460,8 +460,8 @@ public class MiniGame : MonoBehaviour
 
     void UpdateTexts()
     {
-        scoreText.text = $"Score: {score}";
-        timeText.text = $"Moves: {movesLeft}";
+        scoreText.text = L.F("Score: {0}", score);
+        timeText.text = L.F("Moves: {0}", movesLeft);
     }
 
     // ---------------- KONIEC GRY ----------------
@@ -470,13 +470,14 @@ public class MiniGame : MonoBehaviour
     {
         playing = false;
         startButton.gameObject.SetActive(true);
-        startButtonText.text = "Play again";
+        startButtonText.text = L.T("Play again");
 
         var d = farm.Data;
         bool record = score > d.miniGameBest;
         if (record) d.miniGameBest = score;
         if (record) GameFeel.Play(Sfx.LevelUp, true);
-        string result = record ? $"<color=#FFC93C>New record: {score} points!</color>" : $"Score: {score} (best {d.miniGameBest})";
+        string result = record ? $"<color={Theme.AccentHex}>" + L.F("New record: {0} points!", score) + "</color>"
+                               : L.F("Score: {0} (best {1})", score, d.miniGameBest);
 
         if (PlaysLeft > 0)
         {
@@ -491,15 +492,15 @@ public class MiniGame : MonoBehaviour
                 if (seed != null)
                 {
                     farm.AddItem(seed.id, ItemType.Nasiono, 1);
-                    result += $"\nYou won a {seed.displayName} seed!";
+                    result += "\n" + L.F("You won a {0} seed!", L.Name(seed));
                     GameFeel.Play(Sfx.Seed, true);
                 }
             }
-            else if (score >= seedScore) result += "\nNo seed this time - so close!";
-            else result += $"\nReach {seedScore} points for a chance to win a seed.";
+            else if (score >= seedScore) result += "\n" + L.T("No seed this time - so close!");
+            else result += "\n" + L.F("Reach {0} points for a chance to win a seed.", seedScore);
         }
         infoText.text = result + "\n" + RewardsLeftText();
-        scoreText.text = $"Score: {score}";
+        scoreText.text = L.F("Score: {0}", score);
         farm.Changed();
         farm.Save();
     }

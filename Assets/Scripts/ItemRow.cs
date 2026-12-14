@@ -16,6 +16,26 @@ public class ItemRow : MonoBehaviour
     [SerializeField] Button buttonB;
     [SerializeField] TMP_Text buttonBText;
 
+    public RectTransform ButtonBRect => buttonB != null ? (RectTransform)buttonB.transform : null;
+
+    void Awake()
+    {
+        // Dłuższe opisy (np. zamówienia) zmniejszają się, zamiast wychodzić poza wiersz.
+        if (subtitleText != null)
+        {
+            float size = subtitleText.fontSize;
+            subtitleText.enableAutoSizing = true;
+            subtitleText.fontSizeMax = size;
+            subtitleText.fontSizeMin = Mathf.Min(22, size);
+        }
+    }
+
+    public void SetButtonColors(Color a, Color b)
+    {
+        if (buttonA != null && buttonA.targetGraphic != null) buttonA.targetGraphic.color = a;
+        if (buttonB != null && buttonB.targetGraphic != null) buttonB.targetGraphic.color = b;
+    }
+
     public void Set(FlowerData flower, string title, string subtitle, string count, bool known = true)
     {
         titleText.text = title;

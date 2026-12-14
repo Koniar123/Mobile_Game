@@ -5,6 +5,48 @@ Wzorce z gier i aplikacji z App Store i Google Play podaję przy każdym punkcie
 
 **Legenda:** ✅ zrobione w tej sesji · 🔴 przed premierą · 🟡 w pierwszym miesiącu po premierze · 🟢 później
 
+## 0. Stan po drugiej sesji (wdrożone w kodzie) ✅
+
+Zrobione wszystko, co da się zrobić bez Unity i bez kont (Google Play, LevelPlay, GitHub Pages).
+Kod sprawdzony kompilatorem C# (Android i bez definicji), ale **nie był uruchomiony w Unity** – po otwarciu projektu sprawdź konsolę i zagraj kilka minut.
+
+| Punkt planu | Co zrobione | Pliki |
+|---|---|---|
+| 3.1 Kolorystyka | Cała scena i prefaby przemalowane z granatu na ciepłe, kremowo-zielone kolory; ciemny tekst na jasnym tle; paleta w jednym miejscu (`Theme`) | scena, `ItemRow.prefab`, `PlotView.prefab`, `UiKit.cs` |
+| 3.2 Kształty | Zaokrąglone panele i przyciski (sprite rysowany w kodzie), „cukierkowe” przyciski z cieniem | `UiKit.cs` |
+| 3.3 Typografia | Drugi font **Nunito Bold** (OFL) do zwykłego tekstu, Lilita One zostaje do nagłówków i przycisków | `Assets/Resources/Fonts/NunitoBold.TTF`, `UiKit.cs` |
+| 3.4 Ikony | Serca zdrowia jako obrazki (font nie miał ♥), menu ☰ w górnym pasku | `PlotView.cs`, `FarmUi.cs` |
+| 3.5 Ekran farmy | „Podlej wszystkie” obok „Kup grządkę”, dotknięcie kwiatu = akcja, seria w górnym pasku otwiera kalendarz | `FarmUi.cs`, `PlotView.cs` |
+| 3.6 Animacje | Podskok przy wzroście, kołysanie spragnionych roślin, „oddychanie” kwitnących, lecące kwiaty i płatki przy zbiorze/sprzedaży, wjeżdżające komunikaty, wyskakujące okna | `PlotView.cs`, `FlyFx.cs`, `FarmUi.cs`, `Dialog.cs` |
+| 3.8 Komunikaty | Kolejka komunikatów + okna dialogowe zamiast dziesiątek toastów | `Dialog.cs` |
+| 4.1 Pierwsza sesja | Samouczek krok po kroku z podświetleniem: posadź → pierwszy kwiat kwitnie od razu → zbierz → sprzedaj na Targu. Można pominąć | `Tutorial.cs` |
+| 4.2 Seria dni | Zamrożenie chroni też rośliny; utraconą serię można **naprawić** przez 2 dni (płatki lub reklama); kalendarz 7 dni, rekord, kamienie milowe | `FarmManager.cs`, `Settings.cs` |
+| 4.3 Zamówienia | 3 zamówienia dziennie od stałych klientów na Targu, ostatnie daje rzadkie nasiono | `Orders.cs`, `MarketPage.cs` |
+| 4.4 Pory roku | Sezon z prawdziwego kalendarza; 4 nowe kwiaty sezonowe: **Ciemiernik** (zima), **Krokus** (wiosna), **Słonecznik** (lato), **Aster** (jesień); popyt i znaleziska tylko z bieżącego sezonu | `FlowerData.cs`, `Assets/Farm/Flowers/*.asset` |
+| 4.6 Wyprawy | Dzienny cel spaceru 2 km = 2 nasiona | `ExpeditionManager.cs`, `ExplorePage.cs` |
+| 4.7 Atlas | Nagroda 50 płatków za ukończenie kategorii, informacja o sezonie przy nieodkrytych | `StoragePage.cs`, `FarmManager.cs` |
+| 4.9 Ustawienia | Dźwięk, wibracje, godzina przypomnienia, **język PL/EN**, polityka prywatności, oceń grę, reset z potwierdzeniem, wersja | `Settings.cs` |
+| Język polski | Cała gra po polsku i angielsku (domyślnie język telefonu), poprawne odmiany („1 płatek / 2 płatki / 5 płatków”) | `Loc.cs`, `LocPL.cs` |
+| 5.2 Balans | Start 40 płatków, nowe ceny kwiatów, grządek, ulepszeń i „Grow now” (tabela w pkt 5) | `FarmManager.cs`, `Upgrades.cs`, assety kwiatów |
+| 5.3 Zarabianie | **Pakiet startowy** (`starter_pack`, jednorazowy), podwojenie zbioru za reklamę, ożywienie rośliny za reklamę, 6 reklam dziennie | `ShopManager.cs`, `IapManager.cs`, `AdsManager.cs`, `FarmUi.cs` |
+| 6.1 Oszustwa zegarem | Czas z internetu (nagłówek `Date`), zegar nie cofa się poniżej ostatnio widzianej daty | `TimeSync.cs`, `GameClock.cs` |
+| 7 Ocena w sklepie | Prośba o ocenę po 7 dniach serii (raz), przycisk „Oceń” w ustawieniach | `Settings.cs` |
+| 7.1 Polityka prywatności | Gotowa strona PL/EN | `docs/privacy-policy.html` |
+
+### Do zrobienia w domu (wymaga Unity albo kont)
+
+1. **Unity:** otwórz projekt, poczekaj na import, sprawdź konsolę (Console) – powinno być 0 błędów.
+2. **Unity:** `Farma > Generate flower art` – dorysuje grafiki 4 nowych kwiatów sezonowych (do tego czasu mają kolorowe kółko zamiast obrazka).
+3. **Unity:** zagraj od zera (Ustawienia ☰ > Zacznij od nowa) i przejdź samouczek. Sprawdź oba języki.
+4. **GitHub Pages:** w repozytorium Settings > Pages > Branch `main`, folder `/docs`. Wtedy polityka będzie pod adresem z `Settings.PrivacyUrl`. W pliku wpisz swój e-mail w miejscu `[UZUPEŁNIJ]`.
+5. **Play Console:** produkty IAP `petals_small`, `petals_medium`, `petals_large` **oraz `starter_pack`** (jednorazowy, ok. 9,99 zł).
+6. **LevelPlay:** prawdziwy App Key i Ad Unit w `AdsManager`.
+7. **Keystore:** utwórz i zachowaj w 2 miejscach, potem `Farma > Build AAB (Google Play)`.
+8. Ankieta „Bezpieczeństwo danych” – odpowiedzi są w tabeli w `docs/privacy-policy.html`.
+
+### Nie zrobione (świadomie, na później)
+Analityka (Firebase/Unity Analytics), zapis w chmurze (Play Games), raportowanie błędów (Crashlytics), weryfikacja zakupów na serwerze, pogoda z internetu, rozpoznawanie terenu (OpenStreetMap), widżet na ekran główny, funkcje społecznościowe. Każde z nich wymaga konta w zewnętrznej usłudze albo serwera.
+
 ---
 
 ## 1. Najważniejsze w skrócie (top 10)
@@ -263,11 +305,11 @@ Wzór: **Finch** i **Duolingo** (subskrypcja bez blokowania gry), **Hay Day** (p
 - [ ] Konto deweloperskie + weryfikacja tożsamości.
 - [ ] Zamknięte testy: 12 testerów × 14 dni (nowe konta prywatne).
 - [ ] Plik AAB podpisany własnym kluczem: `Farma > Build AAB (Google Play)` ✅. **Plik keystore i hasła zachować w 2 miejscach**, bez nich nie da się wydać aktualizacji.
-- [ ] Polityka prywatności (strona WWW): lokalizacja (GPS), aktywność fizyczna (kroki), reklamy (LevelPlay, identyfikator reklamowy), zakupy.
+- [x] Polityka prywatności – gotowa w `docs/privacy-policy.html`, trzeba tylko włączyć GitHub Pages i wpisać e-mail. Zawiera: lokalizacja (GPS), aktywność fizyczna (kroki), reklamy (LevelPlay, identyfikator reklamowy), zakupy.
 - [ ] Ankieta „Bezpieczeństwo danych” w Play Console: lokalizacja, aktywność fizyczna, identyfikatory urządzenia.
 - [ ] Deklaracja identyfikatora reklamowego (Advertising ID) – używa go LevelPlay.
 - [ ] Klasyfikacja wiekowa (IARC). Uwaga: jeśli gra ma być też dla dzieci, reklamy muszą spełniać zasady „Families”. Prościej ustawić odbiorców 13+.
-- [ ] Produkty IAP w Play Console: `petals_small`, `petals_medium`, `petals_large`.
+- [ ] Produkty IAP w Play Console: `petals_small`, `petals_medium`, `petals_large`, `starter_pack`.
 - [ ] Prawdziwy App Key i Ad Unit LevelPlay (teraz w `AdsManager` są wartości testowe/startowe – sprawdzić w panelu LevelPlay).
 - [ ] Usunąć przyciski TEST – w buildzie release chowają się same ✅ (sprawdzić na telefonie).
 
