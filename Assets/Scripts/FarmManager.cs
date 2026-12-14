@@ -35,6 +35,9 @@ public class FarmManager : MonoBehaviour
         Instance = this;
         Data = SaveSystem.Load() ?? NewGame();
         Migrate(Data);
+        // Zapis bez grządek (uszkodzony albo z błędnej wersji) - oddajemy startowe grządki.
+        if (Data.plots == null) Data.plots = new List<PlotSave>();
+        while (Data.plots.Count < Mathf.Max(1, startPlots)) Data.plots.Add(new PlotSave());
         GameClock.DebugOffsetTicks = Data.debugOffsetTicks;
         GameClock.FloorTicks = Data.maxSeenTicks;
         lastKnownDay = GameClock.Today;

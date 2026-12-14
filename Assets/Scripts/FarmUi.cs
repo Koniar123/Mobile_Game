@@ -69,28 +69,43 @@ public class FarmUI : MonoBehaviour
         resetButton.gameObject.SetActive(testMode);
 
         // Wygląd i język tekstów ze sceny.
-        L.LocalizeScene();
-        UiKit.StyleScene();
+        Safe(L.LocalizeScene, "LocalizeScene");
+        Safe(UiKit.StyleScene, "StyleScene");
 
-        GardenLevel.Init();
-        GardenPass.EnsureSeason();
-        BuildMenuButton();
-        BuildLevelPill();
-        BuildStreakButton();
-        BuildChestButton();      // najpierw: robi miejsce po bokach dolnego przycisku
-        BuildWaterAllButton();
-        UiKit.ApplyTextSize();
-
+        // Najpierw rdzeń gry: grządki muszą powstać zawsze, nawet gdy któryś dodatek się wyłoży.
         toastPanel.SetActive(false);
-        seedPicker.Close();
-        Refresh();
-        LivingGarden.Create(plotsParent.GetComponentInParent<ScrollRect>() != null
-            ? plotsParent.GetComponentInParent<ScrollRect>().transform.parent : plotsParent.parent);
-        Skins.Apply();
+        Safe(seedPicker.Close, "SeedPicker");
+        Safe(Refresh, "Refresh (plots)");
+
+        // Dodatki - każdy osobno, żeby błąd w jednym nie zatrzymał reszty.
+        Safe(GardenLevel.Init, "GardenLevel.Init");
+        Safe(GardenPass.EnsureSeason, "GardenPass");
+        Safe(BuildMenuButton, "MenuButton");
+        Safe(BuildLevelPill, "LevelPill");
+        Safe(BuildStreakButton, "StreakButton");
+        Safe(BuildChestButton, "ChestButton");      // najpierw: robi miejsce po bokach dolnego przycisku
+        Safe(BuildWaterAllButton, "WaterAllButton");
+        Safe(UiKit.ApplyTextSize, "TextSize");
+        Safe(Refresh, "Refresh (extras)");
+        Safe(CreateLivingGarden, "LivingGarden");
+        Safe(Skins.Apply, "Skins");
         GardenLevel.OnLevelUp += OnGardenLevelUp;
         Rivals.OnUpdated += UpdateRaceButton;
-        Rivals.Start();
+        Safe(Rivals.Start, "Rivals");
         StartCoroutine(StartOfDay());
+    }
+
+    // Uruchamia krok startu; błąd ląduje w konsoli zamiast przerywać całe Start().
+    static void Safe(System.Action step, string name)
+    {
+        try { step(); }
+        catch (System.Exception e) { Debug.LogError("[FarmUI] " + name + " failed: " + e); }
+    }
+
+    void CreateLivingGarden()
+    {
+        var scroll = plotsParent.GetComponentInParent<ScrollRect>();
+        LivingGarden.Create(scroll != null ? scroll.transform.parent : plotsParent.parent);
     }
 
     void OnDestroy()
@@ -514,18 +529,22 @@ public class FarmUI : MonoBehaviour
                 view.Setup(i, this);
                 plotViews.Add(view);
             }
-            UiKit.StyleScene();
-            Skins.ApplyPlots();
+            Safe(UiKit.StyleScene, "StyleScene");
+            Safe(Skins.ApplyPlots, "Skins.ApplyPlots");
         }
-        foreach (var v in plotViews) v.Refresh();
+        foreach (var v in plotViews)
+        {
+            try { v.Refresh(); }
+            catch (System.Exception e) { Debug.LogError("[FarmUI] plot refresh failed: " + e); }
+        }
 
         if (shownPetals < 0) { shownPetals = d.petals; petalsText.text = L.Petals(d.petals); }
         else if (Mathf.RoundToInt(shownPetals) == d.petals) petalsText.text = L.Petals(d.petals);
         int streak = farm.CurrentStreak;
         streakText.text = L.F("Streak: {0}", L.Days(streak));
         dateText.text = L.Date(GameClock.Now);
-        UpdateLevelPill();
-        UpdateRaceButton();
+        Safe(UpdateLevelPill, "LevelPill");
+        Safe(UpdateRaceButton, "RaceButton");
 
         buyPlotButton.interactable = farm.CanBuyPlot;
         buyPlotText.text = farm.CanBuyPlot
