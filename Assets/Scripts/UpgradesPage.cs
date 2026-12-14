@@ -40,22 +40,22 @@ public class UpgradesPage : MonoBehaviour
         while (rows.Count < Upgrades.Count) rows.Add(Instantiate(rowPrefab, listParent));
 
         int total = Upgrades.Count * Upgrades.MaxLevel;
-        headerText.text = $"<b>{Upgrades.Title}</b>  -  garden level {Upgrades.TotalLevels}/{total}\n" +
-                          $"You have {farm.Data.petals} petals";
+        headerText.text = $"<b>{Upgrades.Title}</b>  -  " + L.F("garden level {0}/{1}", Upgrades.TotalLevels, total) + "\n" +
+                          L.F("You have {0}", L.Petals(farm.Data.petals));
 
         for (int i = 0; i < Upgrades.Count; i++)
         {
             var id = (Upgrades.Id)i;
             var row = rows[i];
             int lvl = Upgrades.Level(id);
-            row.Set(null, Upgrades.Name(id), Upgrades.Description(id), $"Lv {lvl}/{Upgrades.MaxLevel}");
+            row.Set(null, Upgrades.Name(id), Upgrades.Description(id), L.F("Lv {0}/{1}", lvl, Upgrades.MaxLevel));
             if (icons != null && i < icons.Length && icons[i] != null) row.SetIcon(icons[i]);
 
             if (Upgrades.IsMax(id)) row.SetButtons(null, null);
             else
             {
                 int cost = Upgrades.Cost(id);
-                row.SetButtons($"{cost} petals", () => Upgrades.Buy(id));
+                row.SetButtons(L.Petals(cost), () => Upgrades.Buy(id));
             }
         }
     }

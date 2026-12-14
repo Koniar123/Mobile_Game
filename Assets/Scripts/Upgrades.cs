@@ -13,16 +13,16 @@ public static class Upgrades
     static readonly string[] Icons = { "EmptySoil", "Up_GreenThumb", "Up_Boots", "Up_Stall", "Up_Can" };
     static readonly int[][] Costs =
     {
-        new[] { 40, 100, 200 },   // Rich Soil
-        new[] { 30, 80, 160 },    // Green Thumb
-        new[] { 50, 120, 250 },   // Explorer Boots
-        new[] { 60, 150, 300 },   // Market Stall
-        new[] { 25, 60, 120 },    // Golden Watering Can
+        new[] { 30, 100, 200 },   // Rich Soil
+        new[] { 20, 80, 160 },    // Green Thumb
+        new[] { 30, 120, 250 },   // Explorer Boots
+        new[] { 40, 150, 300 },   // Market Stall
+        new[] { 15, 60, 120 },    // Golden Watering Can
     };
 
     static SaveData D => FarmManager.Instance.Data;
 
-    public static string Name(Id id) => Names[(int)id];
+    public static string Name(Id id) => L.T(Names[(int)id]);
     public static string IconName(Id id) => Icons[(int)id];
 
     public static int Level(Id id)
@@ -41,20 +41,22 @@ public static class Upgrades
     {
         switch (id)
         {
-            case Id.RichSoil: return $"+{level} flower{(level == 1 ? "" : "s")} from every harvest";
-            case Id.GreenThumb: return $"+{level * 10}% chance to get a seed back at harvest";
-            case Id.ExplorerBoots: return $"Search for seeds every {SearchMeters(200f, level):0} m (instead of 200 m)";
-            case Id.MarketStall: return $"+{level * 10}% Market prices";
-            default: return $"{(level == 0 ? "Normal" : level == 1 ? "Bigger" : level == 2 ? "Much bigger" : "Huge")} perfect zone when watering";
+            case Id.RichSoil: return L.F("+{0} from every harvest", L.Flowers(level));
+            case Id.GreenThumb: return L.F("+{0}% chance to get a seed back at harvest", level * 10);
+            case Id.ExplorerBoots: return L.F("Search for seeds every {0} m (instead of 200 m)", SearchMeters(200f, level).ToString("0"));
+            case Id.MarketStall: return L.F("+{0}% Market prices", level * 10);
+            default:
+                string size = level == 0 ? "Normal" : level == 1 ? "Bigger" : level == 2 ? "Much bigger" : "Huge";
+                return L.F("{0} perfect zone when watering", L.T(size));
         }
     }
 
     public static string Description(Id id)
     {
         int lvl = Level(id);
-        if (lvl == 0) return "Next: " + Effect(id, 1);
-        if (IsMax(id)) return "Now: " + Effect(id, lvl);
-        return "Now: " + Effect(id, lvl) + "\nNext: " + Effect(id, lvl + 1);
+        if (lvl == 0) return L.T("Next:") + " " + Effect(id, 1);
+        if (IsMax(id)) return L.T("Now:") + " " + Effect(id, lvl);
+        return L.T("Now:") + " " + Effect(id, lvl) + "\n" + L.T("Next:") + " " + Effect(id, lvl + 1);
     }
 
     public static bool Buy(Id id)
@@ -67,8 +69,8 @@ public static class Upgrades
         while (D.upgradeLevels.Count < Count) D.upgradeLevels.Add(0);
         D.upgradeLevels[(int)id]++;
         GameFeel.Play(Sfx.LevelUp, true);
-        farm.Message($"{Name(id)} level {Level(id)}! {Effect(id, Level(id))}");
-        if (TotalLevels == Count * MaxLevel) farm.Message("All upgrades done - you are a Master Gardener!");
+        farm.Message(L.F("{0} level {1}! {2}", Name(id), Level(id), Effect(id, Level(id))));
+        if (TotalLevels == Count * MaxLevel) farm.Message(L.T("All upgrades done - you are a Master Gardener!"));
         farm.Changed();
         farm.Save();
         return true;
@@ -84,11 +86,11 @@ public static class Upgrades
         get
         {
             int t = TotalLevels;
-            if (t >= Count * MaxLevel) return "Master Gardener";
-            if (t >= 10) return "Expert Gardener";
-            if (t >= 6) return "Skilled Gardener";
-            if (t >= 3) return "Gardener";
-            return "Beginner";
+            if (t >= Count * MaxLevel) return L.T("Master Gardener");
+            if (t >= 10) return L.T("Expert Gardener");
+            if (t >= 6) return L.T("Skilled Gardener");
+            if (t >= 3) return L.T("Gardener");
+            return L.T("Beginner");
         }
     }
 

@@ -78,8 +78,8 @@ public class ExpeditionManager : MonoBehaviour
 
         StartCoroutine(StartTracking());
         Farm.Message(D.expeditionCharm
-            ? "Expedition started with a Lucky Charm! Rare flowers are easier to find."
-            : "Expedition started! The longer you walk, the rarer the flowers.");
+            ? L.T("Expedition started with a Lucky Charm! Rare flowers are easier to find.")
+            : L.T("Expedition started! The longer you walk, the rarer the flowers."));
         Farm.Changed();
         Farm.Save();
     }
@@ -87,7 +87,7 @@ public class ExpeditionManager : MonoBehaviour
     public void StopExpedition()
     {
         if (!Active) return;
-        Farm.Message($"Expedition ended: {Mathf.RoundToInt(D.expeditionMeters)} m walked, {D.expeditionFinds.Count} seeds found.");
+        Farm.Message(L.F("Expedition ended: {0} m walked, seeds found: {1}.", Mathf.RoundToInt(D.expeditionMeters), D.expeditionFinds.Count));
         D.expeditionActive = false;
         D.expeditionCharm = false;
         D.expeditionLastSteps = -1;
@@ -100,10 +100,42 @@ public class ExpeditionManager : MonoBehaviour
     // Lucky Charm kupiony w sklepie: działa na trwającą wyprawę albo na następną.
     public bool ActivateCharm()
     {
-        if (D.expeditionCharm || D.luckyCharmReady) { Farm.Message("You already have an active Lucky Charm."); return false; }
-        if (Active) { D.expeditionCharm = true; Farm.Message("Lucky Charm active for this expedition!"); }
-        else { D.luckyCharmReady = true; Farm.Message("Lucky Charm ready - it will work on your next expedition!"); }
+        if (D.expeditionCharm || D.luckyCharmReady) { Farm.Message(L.T("You already have an active Lucky Charm.")); return false; }
+        if (Active) { D.expeditionCharm = true; Farm.Message(L.T("Lucky Charm active for this expedition!")); }
+        else { D.luckyCharmReady = true; Farm.Message(L.T("Lucky Charm ready - it will work on your next expedition!")); }
         return true;
+    }
+
+    // ---------------- DZIENNY CEL SPACERU ----------------
+
+    public const float DailyGoalMeters = 2000f;   // ok. 2800 kroków
+
+    public float WalkedToday => D.walkDay == GameClock.Today ? D.walkMetersToday : 0f;
+    public bool GoalClaimedToday => D.walkDay == GameClock.Today && D.walkGoalClaimed;
+
+    void CountDailyWalk(float meters)
+    {
+        if (D.walkDay != GameClock.Today)
+        {
+            D.walkDay = GameClock.Today;
+            D.walkMetersToday = 0;
+            D.walkGoalClaimed = false;
+        }
+        D.walkMetersToday += meters;
+        if (D.walkGoalClaimed || D.walkMetersToday < DailyGoalMeters) return;
+
+        // Cel osiągnięty: 2 nasiona, w tym jedno z wyższej półki.
+        D.walkGoalClaimed = true;
+        var names = new List<string>();
+        for (int i = 0; i < 2; i++)
+        {
+            var f = PickFlower(i == 0 ? 1 : 0);
+            if (f == null) continue;
+            Farm.AddItem(f.id, ItemType.Nasiono, 1);
+            names.Add(L.Name(f));
+        }
+        GameFeel.Play(Sfx.LevelUp, true);
+        Farm.Message(L.F("Daily walk goal reached! Gift: {0} seeds", string.Join(", ", names)));
     }
 
     public void AddDistance(float meters)
@@ -111,6 +143,7 @@ public class ExpeditionManager : MonoBehaviour
         if (!Active || meters <= 0) return;
         int tierBefore = Tier;
         D.expeditionMeters += meters;
+        CountDailyWalk(meters);
 
         while (D.expeditionMeters >= D.expeditionNextFind)
         {
@@ -121,12 +154,12 @@ public class ExpeditionManager : MonoBehaviour
         while (D.expeditionMeters >= (D.expeditionKm + 1) * 1000f)
         {
             D.expeditionKm++;
-            Farm.Message($"{D.expeditionKm} km walked! Keep going for rarer flowers.");
+            Farm.Message(L.F("{0} km walked! Keep going for rarer flowers.", D.expeditionKm));
         }
 
         if (Tier > tierBefore)
-            Farm.Message(Tier == 2 ? "You reached the wild lands - very rare flowers appear more often!"
-                                   : "You are far from home - rare flowers appear more often!");
+            Farm.Message(Tier == 2 ? L.T("You reached the wild lands - very rare flowers appear more often!")
+                                   : L.T("You are far from home - rare flowers appear more often!"));
         Farm.Changed();
         Farm.Save();
     }
@@ -141,7 +174,7 @@ public class ExpeditionManager : MonoBehaviour
         Farm.AddItem(f.id, ItemType.Nasiono, 1);
         D.expeditionFinds.Add(f.id);
         GameFeel.Play(Sfx.Seed, true);
-        Farm.Message($"You found {f.displayName} seeds! ({RarityName(f.rarity)})");
+        Farm.Message(L.F("You found {0} seeds! ({1})", L.Name(f), L.Rarity(f.rarity)));
     }
 
     // Szanse na rzadkość zależą od poziomu (tier): pospolity / rzadki / bardzo rzadki.
@@ -162,13 +195,15 @@ public class ExpeditionManager : MonoBehaviour
         var rarity = roll < odds[0] ? FlowerRarity.Pospolity
                    : roll < odds[0] + odds[1] ? FlowerRarity.Rzadki
                    : FlowerRarity.BardzoRzadki;
-        var pool = all.FindAll(f => f != null && f.rarity == rarity);
+        // Kwiaty sezonowe tylko w swojej porze roku.
+        var now = GameClock.Now;
+        var pool = all.FindAll(f => f != null && f.rarity == rarity && f.InSeason(now));
+        if (pool.Count == 0) pool = all.FindAll(f => f != null && f.InSeason(now));
         if (pool.Count == 0) pool = all.FindAll(f => f != null);
         return pool[Random.Range(0, pool.Count)];
     }
 
-    public static string RarityName(FlowerRarity r) =>
-        r == FlowerRarity.Pospolity ? "Common" : r == FlowerRarity.Rzadki ? "Rare" : "Very rare";
+    public static string RarityName(FlowerRarity r) => L.Rarity(r);
 
     // Przycisk testowy - w edytorze nie ma GPS, więc "chodzimy" przyciskiem.
     public void DebugWalk(float meters) => AddDistance(meters);
@@ -285,7 +320,7 @@ public class ExpeditionManager : MonoBehaviour
         if (!TryStartLocation())
         {
             Gps = GpsState.Unavailable;
-            if (!Application.isEditor) Farm.Message("Turn on location (GPS) to count your steps.");
+            if (!Application.isEditor) Farm.Message(L.T("Turn on location (GPS) to count your steps."));
             Farm.Changed();
             yield break;
         }

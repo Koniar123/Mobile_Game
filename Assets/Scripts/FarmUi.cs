@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -35,11 +36,22 @@ public class FarmUI : MonoBehaviour
     float shownPetals = -1;     // licznik płatków "dobiega" do prawdziwej wartości
     float petalsPunch;          // krótkie powiększenie licznika, gdy płatków przybywa
 
+    Button waterAllButton;
+    TMP_Text waterAllText;
+    RectTransform buyPlotRect;
+    Vector2 buyAnchorMax, buyOffsetMax;
+    Coroutine toastAnim;
+
     void Start()
     {
         farm = FarmManager.Instance;
         farm.OnChanged += Refresh;
         farm.OnMessage += ShowToast;
+        farm.OnHarvested += OnHarvested;
+        farm.OnSold += OnSold;
+        farm.OnStreakLost += OnStreakLost;
+        farm.OnStreakMilestone += OnStreakMilestone;
+        L.OnChanged += OnLanguageChanged;
 
         buyPlotButton.onClick.AddListener(farm.BuyPlot);
         nextDayButton.onClick.AddListener(farm.DebugNextDay);
@@ -49,50 +61,205 @@ public class FarmUI : MonoBehaviour
         nextDayButton.gameObject.SetActive(testMode);
         resetButton.gameObject.SetActive(testMode);
 
+        // Wygląd i język tekstów ze sceny.
+        L.LocalizeScene();
+        UiKit.StyleScene();
+
+        BuildMenuButton();
+        BuildStreakButton();
+        BuildWaterAllButton();
+
         toastPanel.SetActive(false);
         seedPicker.Close();
         Refresh();
-        ShowStartTips();
-    }
-
-    // Przy pierwszym uruchomieniu krótki samouczek, potem codziennie podpowiedź z rynku.
-    void ShowStartTips()
-    {
-        var d = farm.Data;
-        if (!d.tipsShown)
-        {
-            ShowToast("Welcome to your Flower Farm!");
-            ShowToast("Tap Plant on an empty plot to sow seeds.");
-            ShowToast("Water every day - flowers grow only on watered days.");
-            ShowToast("Seeds are found on walks - go on an expedition!");
-            ShowToast("Sell your harvest at the Market - that's how you earn petals!");
-            d.tipsShown = true;
-            farm.Save();
-        }
-        else if (farm.DemandFlower != null)
-        {
-            ShowToast($"Today's market demand: {farm.DemandFlower.displayName} (2x price)");
-        }
+        StartCoroutine(StartOfDay());
     }
 
     void OnDestroy()
     {
+        L.OnChanged -= OnLanguageChanged;
         if (farm == null) return;
         farm.OnChanged -= Refresh;
         farm.OnMessage -= ShowToast;
+        farm.OnHarvested -= OnHarvested;
+        farm.OnSold -= OnSold;
+        farm.OnStreakLost -= OnStreakLost;
+        farm.OnStreakMilestone -= OnStreakMilestone;
     }
+
+    void OnLanguageChanged()
+    {
+        Refresh();
+        foreach (var v in plotViews) v.Refresh();
+    }
+
+    // ---------------- PRZYCISKI DODAWANE Z KODU ----------------
+
+    // Przycisk menu (ustawienia) w górnym pasku: trzy kreski.
+    void BuildMenuButton()
+    {
+        var topBar = petalsText.transform.parent != null ? petalsText.transform.parent.parent : null;
+        if (topBar == null) return;
+        var b = UiKit.Btn(topBar, "", Theme.CardDark, Settings.Open, 110, 40, "MenuButton");
+        UiKit.Size(b, 110, 110, 0);
+        var lines = UiKit.VStack(b.transform, 12, 0, "Icon");
+        lines.childAlignment = TextAnchor.MiddleCenter;
+        lines.childForceExpandWidth = false;
+        var lrt = (RectTransform)lines.transform;
+        UiKit.Stretch(lrt, 30);
+        for (int i = 0; i < 3; i++)
+        {
+            var bar = UiKit.Panel(lines.transform, Theme.Text, "Bar");
+            UiKit.Size(bar, 9, 50);
+            bar.raycastTarget = false;
+        }
+    }
+
+    // Dotknięcie licznika serii otwiera kalendarz serii.
+    void BuildStreakButton()
+    {
+        var pill = streakText.transform.parent;
+        if (pill == null) return;
+        var b = pill.GetComponent<Button>();
+        if (b == null) b = pill.gameObject.AddComponent<Button>();
+        b.transition = Selectable.Transition.None;
+        b.onClick.AddListener(Settings.OpenStreak);
+    }
+
+    // "Podlej wszystkie" obok "Kup grządkę" - pojawia się, gdy spragnionych roślin jest kilka.
+    void BuildWaterAllButton()
+    {
+        buyPlotRect = (RectTransform)buyPlotButton.transform;
+        buyAnchorMax = buyPlotRect.anchorMax;
+        buyOffsetMax = buyPlotRect.offsetMax;
+
+        waterAllButton = Instantiate(buyPlotButton, buyPlotButton.transform.parent);
+        waterAllButton.name = "WaterAllButton";
+        waterAllButton.onClick = new Button.ButtonClickedEvent();
+        waterAllButton.onClick.AddListener(() => farm.WaterAll());
+        waterAllText = waterAllButton.GetComponentInChildren<TMP_Text>();
+        if (waterAllButton.targetGraphic != null) waterAllButton.targetGraphic.color = Theme.Green;
+
+        var rt = (RectTransform)waterAllButton.transform;
+        rt.anchorMin = new Vector2(0.6f, rt.anchorMin.y);
+        rt.anchorMax = new Vector2(1f, rt.anchorMax.y);
+        rt.offsetMin = new Vector2(10, rt.offsetMin.y);
+        rt.offsetMax = new Vector2(buyOffsetMax.x, rt.offsetMax.y);
+        waterAllButton.gameObject.SetActive(false);
+    }
+
+    void LayoutBottomButtons(int thirsty)
+    {
+        if (waterAllButton == null) return;
+        bool split = thirsty >= 2;
+        waterAllButton.gameObject.SetActive(split);
+        if (split)
+        {
+            buyPlotRect.anchorMax = new Vector2(0.6f, buyAnchorMax.y);
+            buyPlotRect.offsetMax = new Vector2(-10, buyOffsetMax.y);
+            waterAllText.text = L.F("Water all ({0})", thirsty);
+        }
+        else
+        {
+            buyPlotRect.anchorMax = buyAnchorMax;
+            buyPlotRect.offsetMax = buyOffsetMax;
+        }
+    }
+
+    // ---------------- POCZĄTEK DNIA ----------------
+
+    // Przy pierwszym uruchomieniu samouczek (Tutorial), potem codzienne podpowiedzi i oferty.
+    IEnumerator StartOfDay()
+    {
+        yield return null;   // niech scena się poukłada
+        if (Tutorial.Active) yield break;
+
+        if (farm.CanRepairStreak && farm.Data.lostStreakDay == GameClock.Today - 1)
+            Settings.OfferStreakRepair(farm.Data.lostStreak);
+
+        if (farm.DemandFlower != null)
+            ShowToast(L.F("Today's market demand: {0} (2x price)", L.Name(farm.DemandFlower)));
+        int orders = Orders.OpenCount;
+        if (orders > 0) ShowToast(L.F("New customer orders at the Market: {0}", orders));
+        int dead = farm.Data.plots.FindAll(p => !p.IsEmpty && p.dead).Count;
+        if (dead > 0) ShowToast(L.T("Some plants withered - tap them to revive."));
+
+        yield return new WaitForSecondsRealtime(1.5f);
+        var shop = farm.GetComponent<ShopManager>();
+        if (shop != null && Dialog.OpenCount == 0) shop.MaybeOfferStarterPack();
+    }
+
+    // ---------------- ZDARZENIA ----------------
+
+    void OnHarvested(int plot, FlowerData f, int count)
+    {
+        // Kwiaty lecą do zakładki "Storage".
+        if (plot < plotViews.Count && f != null && f.icon != null)
+            FlyFx.Fly(f.icon, Color.white, plotViews[plot].FlowerRect, FindTab("Tab_Magazyn"), count);
+
+        // Podwój zbiór za reklamę - maksymalnie 2 razy dziennie, nigdy w samouczku.
+        var ads = AdsManager.Instance;
+        var d = farm.Data;
+        if (d.doubleHarvestDay != GameClock.Today) { d.doubleHarvestDay = GameClock.Today; d.doubleHarvestUsed = 0; }
+        if (Tutorial.Active || ads == null || !ads.CanShowAd || count < 2 || d.doubleHarvestUsed >= 2) return;
+        StartCoroutine(OfferDoubleHarvest(f, count));
+    }
+
+    IEnumerator OfferDoubleHarvest(FlowerData f, int count)
+    {
+        yield return new WaitForSecondsRealtime(0.9f);
+        if (Dialog.OpenCount > 0) yield break;
+        var ads = AdsManager.Instance;
+        Dialog.Show(L.T("Great harvest!"),
+            L.F("Watch a short ad to get +{0}x {1}.", count, L.Name(f)),
+            Dialog.Btn(L.T("Double it!"), Theme.Green, () => ads.ShowRewarded(() =>
+            {
+                farm.Data.doubleHarvestUsed++;
+                farm.GiveBonusFlowers(f, count);
+            })),
+            Dialog.Btn(L.T("No thanks")));
+    }
+
+    void OnSold(int total)
+    {
+        var pill = petalsText.transform.parent as RectTransform;
+        var from = FindTab("Tab_Rynek");
+        if (pill != null && from != null)
+            FlyFx.Fly(UiKit.Petal, Theme.Pink, from, pill, Mathf.Clamp(total / 5, 2, 7), 70);
+    }
+
+    void OnStreakLost(int lost) => StartCoroutine(Delayed(1f, () => Settings.OfferStreakRepair(lost)));
+
+    void OnStreakMilestone(int streak)
+    {
+        if (streak >= 7) StartCoroutine(Delayed(2.5f, () => { if (Dialog.OpenCount == 0) Settings.MaybeAskForRating(); }));
+    }
+
+    static IEnumerator Delayed(float seconds, System.Action action)
+    {
+        yield return new WaitForSecondsRealtime(seconds);
+        action();
+    }
+
+    static RectTransform FindTab(string name)
+    {
+        foreach (var b in FindObjectsByType<Button>(FindObjectsSortMode.None))
+            if (b.name == name) return (RectTransform)b.transform;
+        return null;
+    }
+
+    // ---------------- ODŚWIEŻANIE ----------------
 
     void Update()
     {
         AnimatePetals();
-
         if (toastTimer > 0)
         {
             toastTimer -= Time.deltaTime;
             if (toastTimer <= 0)
             {
                 if (toastQueue.Count > 0) ShowNext();
-                else toastPanel.SetActive(false);
+                else HideToast();
             }
         }
     }
@@ -112,13 +279,23 @@ public class FarmUI : MonoBehaviour
                 view.Setup(i, this);
                 plotViews.Add(view);
             }
+            UiKit.StyleScene();
         }
         foreach (var v in plotViews) v.Refresh();
 
-        if (shownPetals < 0) { shownPetals = d.petals; petalsText.text = $"{d.petals} petals"; }
-        streakText.text = $"Streak: {farm.CurrentStreak} days";
-        dateText.text = GameClock.Now.ToString("MMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture);
-        buyPlotText.text = $"Buy plot ({farm.NextPlotPrice} petals)";
+        if (shownPetals < 0) { shownPetals = d.petals; petalsText.text = L.Petals(d.petals); }
+        else if (Mathf.RoundToInt(shownPetals) == d.petals) petalsText.text = L.Petals(d.petals);
+        int streak = farm.CurrentStreak;
+        streakText.text = L.F("Streak: {0}", L.Days(streak));
+        dateText.text = L.Date(GameClock.Now);
+
+        buyPlotButton.interactable = farm.CanBuyPlot;
+        buyPlotText.text = farm.CanBuyPlot
+            ? L.F("Buy plot ({0})", L.Petals(farm.NextPlotPrice))
+            : L.T("All plots unlocked!");
+
+        int thirsty = d.plots.FindAll(p => farm.IsThirsty(p)).Count;
+        LayoutBottomButtons(thirsty);
     }
 
     void AnimatePetals()
@@ -131,7 +308,7 @@ public class FarmUI : MonoBehaviour
             // Duże zmiany liczą się szybciej, małe - widać każdy płatek.
             float speed = Mathf.Max(20f, Mathf.Abs(target - shownPetals) * 4f);
             shownPetals = Mathf.MoveTowards(shownPetals, target, speed * Time.unscaledDeltaTime);
-            petalsText.text = $"{Mathf.RoundToInt(shownPetals)} petals";
+            petalsText.text = L.Petals(Mathf.RoundToInt(shownPetals));
         }
         if (petalsPunch > 0)
         {
@@ -146,6 +323,8 @@ public class FarmUI : MonoBehaviour
         if (waterGame != null) waterGame.Open(plotIndex);
         else FarmManager.Instance.Water(plotIndex);
     }
+
+    // ---------------- KOMUNIKATY ----------------
 
     // Komunikaty ustawiają się w kolejce, żeby jeden nie zasłaniał drugiego.
     void ShowToast(string message)
@@ -163,5 +342,35 @@ public class FarmUI : MonoBehaviour
         toastPanel.SetActive(true);
         // Gdy w kolejce coś czeka, pokazujemy krócej.
         toastTimer = toastQueue.Count > 0 ? toastSeconds * 0.7f : toastSeconds;
+        if (toastAnim != null) StopCoroutine(toastAnim);
+        toastAnim = StartCoroutine(SlideToast(true));
+    }
+
+    void HideToast()
+    {
+        if (toastAnim != null) StopCoroutine(toastAnim);
+        toastAnim = StartCoroutine(SlideToast(false));
+    }
+
+    // Komunikat wjeżdża z góry i płynnie się pojawia / znika.
+    IEnumerator SlideToast(bool show)
+    {
+        var group = toastPanel.GetComponent<CanvasGroup>();
+        if (group == null) group = toastPanel.AddComponent<CanvasGroup>();
+        group.blocksRaycasts = false;
+        var t = toastPanel.transform;
+        float time = show ? 0.22f : 0.18f;
+        for (float a = 0; a < 1f; a += Time.unscaledDeltaTime / time)
+        {
+            float e = show ? 1f - (1f - a) * (1f - a) : a * a;
+            group.alpha = show ? e : 1f - e;
+            float s = show ? Mathf.Lerp(0.9f, 1f, e) : Mathf.Lerp(1f, 0.95f, e);
+            t.localScale = new Vector3(s, s, 1f);
+            yield return null;
+        }
+        group.alpha = show ? 1f : 0f;
+        t.localScale = Vector3.one;
+        if (!show) toastPanel.SetActive(false);
+        toastAnim = null;
     }
 }

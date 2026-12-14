@@ -16,7 +16,7 @@ public class ShopManager : MonoBehaviour
         Farm.AddPetals(amount);
         Farm.Save();
         GameFeel.Play(Sfx.Coin, true);
-        Farm.Message($"Thank you! +{amount} petals");
+        Farm.Message(L.F("Thank you! +{0}", L.Petals(amount)));
     }
 
     public void BuyStreakFreeze()
@@ -25,7 +25,7 @@ public class ShopManager : MonoBehaviour
         Farm.Data.streakFreezes++;
         Farm.Save();
         Farm.Changed();
-        Farm.Message($"Streak freeze bought! You have {Farm.Data.streakFreezes}.");
+        Farm.Message(L.F("Streak freeze bought! You have {0}. It protects your streak and your plants for one missed day.", Farm.Data.streakFreezes));
     }
 
     // Lucky Charm: lepsze szanse na rzadkie kwiaty na całej wyprawie.
@@ -33,7 +33,7 @@ public class ShopManager : MonoBehaviour
     {
         var exp = ExpeditionManager.Instance;
         if (exp == null) return;
-        if (exp.CharmActive || exp.CharmReady) { Farm.Message("You already have an active Lucky Charm."); return; }
+        if (exp.CharmActive || exp.CharmReady) { Farm.Message(L.T("You already have an active Lucky Charm.")); return; }
         if (!Farm.SpendPetals(luckyCharmPrice)) return;
         exp.ActivateCharm();
         Farm.Save();
@@ -53,9 +53,62 @@ public class ShopManager : MonoBehaviour
             var f = exp.PickFlower(2);
             if (f == null) continue;
             Farm.AddItem(f.id, ItemType.Nasiono, 1);
-            names.Add(f.displayName);
+            names.Add(L.Name(f));
         }
         Farm.Save();
-        Farm.Message("Mystery seeds: " + string.Join(", ", names) + "!");
+        GameFeel.Play(Sfx.Seed, true);
+        Farm.Message(L.F("Mystery seeds: {0}!", string.Join(", ", names)));
+    }
+
+    // ---------------- PAKIET STARTOWY ----------------
+
+    public const string StarterPackId = "starter_pack";
+    public const int StarterPetals = 300;
+
+    // Jednorazowa oferta: płatki, Lucky Charm, rzadkie nasiona i zamrożenia serii.
+    public void GrantStarterPack()
+    {
+        var d = Farm.Data;
+        if (d.starterPackBought) return;
+        d.starterPackBought = true;
+        Farm.AddPetals(StarterPetals);
+        d.streakFreezes += 2;
+        var exp = ExpeditionManager.Instance;
+        if (exp != null)
+        {
+            if (!exp.CharmActive && !exp.CharmReady) exp.ActivateCharm();
+            for (int i = 0; i < 2; i++)
+            {
+                var f = exp.PickFlower(2);
+                if (f != null) Farm.AddItem(f.id, ItemType.Nasiono, 1);
+            }
+        }
+        GameFeel.Play(Sfx.LevelUp, true);
+        Farm.Message(L.T("Starter pack unlocked - have fun in your garden!"));
+        Farm.Save();
+        Farm.Changed();
+    }
+
+    // Oferta pokazuje się co kilka dni, od 2. dnia gry, aż do zakupu.
+    public void MaybeOfferStarterPack()
+    {
+        var d = Farm.Data;
+        var iap = GetComponent<IapManager>();
+        if (d.starterPackBought || iap == null || !iap.IsReady || Tutorial.Active) return;
+        if (d.careDays.Count < 2 || GameClock.Today - d.starterOfferDay < 3) return;
+        d.starterOfferDay = GameClock.Today;
+        Farm.Save();
+        ShowStarterPack();
+    }
+
+    public void ShowStarterPack()
+    {
+        var iap = GetComponent<IapManager>();
+        string price = iap != null ? iap.PriceOf(StarterPackId) : null;
+        Dialog.Show(L.T("Starter pack"),
+            L.F("One-time offer for new gardeners:\n\n+{0}\n+ Lucky Charm\n+ 2 rare seeds\n+ 2 streak freezes", L.Petals(StarterPetals)),
+            Dialog.Btn(string.IsNullOrEmpty(price) ? L.T("Buy") : L.F("Buy for {0}", price), Theme.Green,
+                () => { if (iap != null) iap.BuyPack(StarterPackId); }),
+            Dialog.Btn(L.T("Maybe later")));
     }
 }
