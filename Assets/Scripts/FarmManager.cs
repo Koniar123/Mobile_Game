@@ -64,6 +64,10 @@ public class FarmManager : MonoBehaviour
         if (d.categoryRewards == null) d.categoryRewards = new List<int>();
         if (d.journalLevels == null) d.journalLevels = new List<int>();
         if (d.goldenAtlas == null) d.goldenAtlas = new List<string>();
+        if (d.decorations == null) d.decorations = new List<string>();
+        if (d.skinsOwned == null) d.skinsOwned = new List<string>();
+        if (string.IsNullOrEmpty(d.skin)) d.skin = "classic";
+        if (d.gardenLevel < 1) d.gardenLevel = 1;
         foreach (var p in d.plots) if (p.grewNowDay == 0 && p.plantedDay > 0) p.grewNowDay = -1;
         if (d.expeditionActive && d.expeditionStartDay < 0) d.expeditionStartDay = GameClock.Today;
     }

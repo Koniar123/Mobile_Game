@@ -86,6 +86,7 @@ public static class Journal
             if (f != null) { Farm.AddItem(f.id, ItemType.Nasiono, 1); seed = " + " + L.Name(f); }
         }
         Chests.Give(1);
+        GardenLevel.Add(GardenLevel.XpJournal);
         Fx.Confetti(50);
         GameFeel.Play(Sfx.LevelUp, true);
         Farm.Message(L.F("Journal goal complete! +{0}{1}", L.Petals(Reward(level)), seed) + " + " + L.T("garden chest"));
