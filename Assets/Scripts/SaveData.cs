@@ -91,5 +91,13 @@ public class SaveData
     public int starterOfferDay = -1;     // kiedy ostatnio pokazano ofertę pakietu startowego
     public int doubleHarvestDay = -1;    // dzień, w którym liczymy "podwój zbiór" za reklamę
     public int doubleHarvestUsed;
+    public int firstDay = -1;            // pierwszy dzień gry (do mierzenia powrotów: dzień 1, 7, 30)
+    public int expeditionStartDay = -1;  // dzień startu wyprawy (wyprawa kończy się sama następnego dnia)
+    // Statystyki do "Dziennika ogrodnika" (cele bez końca)
+    public int totalHarvested;           // zebrane kwiaty
+    public int totalSold;                // sprzedane i dostarczone kwiaty
+    public float totalMeters;            // przebyta droga na wyprawach
+    public int totalPerfect;             // idealne podlania
+    public List<int> journalLevels = new List<int>();   // poziom każdego celu dziennika
     public long debugOffsetTicks;
 }

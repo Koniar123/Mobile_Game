@@ -34,7 +34,10 @@ public class FarmManager : MonoBehaviour
         GameClock.DebugOffsetTicks = Data.debugOffsetTicks;
         GameClock.FloorTicks = Data.maxSeenTicks;
         lastKnownDay = GameClock.Today;
+        if (Data.firstDay < 0) Data.firstDay = GameClock.Today;
         CheckAllPlots();
+        Analytics.Event("session_start", "day", GameClock.Today - Data.firstDay, "streak", CurrentStreak,
+                        "plots", Data.plots.Count, "species", Data.atlas.Count);
     }
 
     SaveData NewGame()
@@ -55,6 +58,8 @@ public class FarmManager : MonoBehaviour
         if (d.careDays == null) d.careDays = new List<int>();
         if (d.orders == null) d.orders = new List<OrderSave>();
         if (d.categoryRewards == null) d.categoryRewards = new List<int>();
+        if (d.journalLevels == null) d.journalLevels = new List<int>();
+        if (d.expeditionActive && d.expeditionStartDay < 0) d.expeditionStartDay = GameClock.Today;
     }
 
     void Update()
@@ -163,6 +168,7 @@ public class FarmManager : MonoBehaviour
         if (quality >= 2)
         {
             p.perfectWaters++;
+            Data.totalPerfect++;
             if (p.hearts < 3) p.hearts++;
         }
         if (!IsBloomed(p))
@@ -214,6 +220,7 @@ public class FarmManager : MonoBehaviour
         bool tutorialPlant = p.fastBloom;
         int seeds = tutorialPlant || (p.hearts == 3 && UnityEngine.Random.value < seedReturnChance + Upgrades.SeedChanceBonus) ? 1 : 0;
         AddItem(f.id, ItemType.Kwiat, flowers);
+        Data.totalHarvested += flowers;
         if (seeds > 0) AddItem(f.id, ItemType.Nasiono, seeds);
 
         ClearPlot(plotIndex);
@@ -222,6 +229,7 @@ public class FarmManager : MonoBehaviour
         Message(seeds > 0
             ? L.F("Harvested {0}x {1}{2} and found a seed!", flowers, L.Name(f), bonusText)
             : L.F("Harvested {0}x {1}{2}", flowers, L.Name(f), bonusText));
+        Analytics.Event("harvest", "flower", f.id, "count", flowers, "hearts", p.hearts);
         OnHarvested?.Invoke(plotIndex, f, flowers);
     }
 
@@ -309,6 +317,7 @@ public class FarmManager : MonoBehaviour
         Data.plots.Add(new PlotSave());
         GameFeel.Play(Sfx.LevelUp, true);
         Message(L.F("New plot unlocked! You now have {0} plots.", Data.plots.Count));
+        Analytics.Event("buy_plot", "plots", Data.plots.Count);
         Changed();
         Save();
     }
@@ -345,7 +354,11 @@ public class FarmManager : MonoBehaviour
         if (!Data.careDays.Contains(today)) Data.careDays.Add(today);
         while (Data.careDays.Count > 60) Data.careDays.RemoveAt(0);
 
-        if (Data.streak == 1 && Data.lostStreakDay == today) OnStreakLost?.Invoke(Data.lostStreak);
+        if (Data.streak == 1 && Data.lostStreakDay == today)
+        {
+            Analytics.Event("streak_lost", "streak", Data.lostStreak);
+            OnStreakLost?.Invoke(Data.lostStreak);
+        }
 
         // Za pełny tydzień / dwa tygodnie / miesiąc - rzadsze nasiona w prezencie.
         int seeds = StreakMilestoneSeeds(Data.streak);
@@ -410,6 +423,7 @@ public class FarmManager : MonoBehaviour
         Data.lostStreak = 0;
         GameFeel.Play(Sfx.LevelUp, true);
         Message(L.F("Streak repaired: {0}!", L.Days(Data.streak)));
+        Analytics.Event("streak_repaired", "streak", Data.streak, "ad", free ? 1 : 0);
         Changed();
         Save();
         return true;
@@ -450,6 +464,7 @@ public class FarmManager : MonoBehaviour
         int total = SellPrice(f) * count;
         TakeItem(id, ItemType.Kwiat, count);
         Data.petals += total;
+        Data.totalSold += count;
         GameFeel.Play(Sfx.Coin, true);
         Message(L.F("Sold {0}x {1} for {2}", count, L.Name(f), L.Petals(total)));
         OnSold?.Invoke(total);

@@ -28,7 +28,9 @@ public class ReminderManager : MonoBehaviour
         AndroidNotificationCenter.RegisterNotificationChannel(new AndroidNotificationChannel(
             ChannelId, L.T("Watering reminders"), L.T("Reminds you to water your flowers"), Importance.Default));
 
-        // Android 13+ wymaga zgody na powiadomienia.
+        // Android 13+ wymaga zgody na powiadomienia. Pytamy dopiero po samouczku -
+        // w pierwszych sekundach gry ludzie odruchowo odmawiają.
+        while (Tutorial.Active) yield return new WaitForSecondsRealtime(1f);
         var request = new PermissionRequest();
         while (request.Status == PermissionStatus.RequestPending) yield return null;
 #endif

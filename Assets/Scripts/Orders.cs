@@ -125,9 +125,10 @@ public static class Orders
             return;
         }
 
-        foreach (var l in o.lines) Farm.TakeItem(l.flowerId, ItemType.Kwiat, l.count);
+        foreach (var l in o.lines) { Farm.TakeItem(l.flowerId, ItemType.Kwiat, l.count); D.totalSold += l.count; }
         o.done = true;
         D.ordersCompleted++;
+        Analytics.Event("order_delivered", "total", D.ordersCompleted);
         Farm.AddPetals(o.reward);
 
         string seedName = "";

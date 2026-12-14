@@ -33,6 +33,14 @@ Kod sprawdzony kompilatorem C# (Android i bez definicji), ale **nie był uruchom
 | 7 Ocena w sklepie | Prośba o ocenę po 7 dniach serii (raz), przycisk „Oceń” w ustawieniach | `Settings.cs` |
 | 7.1 Polityka prywatności | Gotowa strona PL/EN | `docs/privacy-policy.html` |
 
+### Trzecia sesja ✅
+- **Dziennik ogrodnika** – 7 celów z poziomami bez końca i nagrodami (menu ☰).
+- **Udostępnianie** – zaproś znajomych, pochwal się rzadkim znaleziskiem i długą serią.
+- **Pomiar zdarzeń** (`Analytics.cs`) gotowy pod Firebase.
+- Wyprawa kończy się sama następnego dnia (wcześniej można było jej nie wyłączać i stale mieć najrzadsze kwiaty).
+- Zgoda na powiadomienia dopiero po samouczku.
+- Plan wydania i marketingu: [marketing.md](marketing.md).
+
 ### Do zrobienia w domu (wymaga Unity albo kont)
 
 1. **Unity:** otwórz projekt, poczekaj na import, sprawdź konsolę (Console) – powinno być 0 błędów.

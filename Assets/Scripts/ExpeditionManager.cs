@@ -56,9 +56,29 @@ public class ExpeditionManager : MonoBehaviour
 
     void Awake() => Instance = this;
 
+    // Bardzo rzadkie znalezisko - UI pokazuje okienko z możliwością pochwalenia się.
+    public static event System.Action<FlowerData> OnRareFind;
+
     void Start()
     {
-        if (Active) StartCoroutine(StartTracking());
+        if (!Active) return;
+        if (D.expeditionStartDay != GameClock.Today) StartCoroutine(EndStaleExpedition());
+        else StartCoroutine(StartTracking());
+    }
+
+    // Wyprawa trwa najwyżej do końca dnia. Inaczej wystarczyłoby jej nie wyłączać
+    // i stale mieć najrzadsze kwiaty. Kroki zrobione w kieszeni najpierw doliczamy.
+    IEnumerator EndStaleExpedition()
+    {
+        yield return StartCoroutine(StartTracking());
+        if (UsingSteps)
+        {
+            float wait = 3f;
+            while (wait > 0 && D.expeditionLastSteps < 0) { nextStepRead = 0; ReadSteps(); wait -= 0.5f; yield return new WaitForSecondsRealtime(0.5f); }
+            nextStepRead = 0;
+            ReadSteps();
+        }
+        StopExpedition();
     }
 
     // ---------------- WYPRAWA ----------------
@@ -75,6 +95,7 @@ public class ExpeditionManager : MonoBehaviour
         D.expeditionCharm = D.luckyCharmReady;
         D.luckyCharmReady = false;
         D.expeditionLastSteps = -1;
+        D.expeditionStartDay = GameClock.Today;
 
         StartCoroutine(StartTracking());
         Farm.Message(D.expeditionCharm
@@ -88,6 +109,8 @@ public class ExpeditionManager : MonoBehaviour
     {
         if (!Active) return;
         Farm.Message(L.F("Expedition ended: {0} m walked, seeds found: {1}.", Mathf.RoundToInt(D.expeditionMeters), D.expeditionFinds.Count));
+        Analytics.Event("expedition_end", "meters", Mathf.RoundToInt(D.expeditionMeters), "finds", D.expeditionFinds.Count,
+                        "steps", UsingSteps ? 1 : 0);
         D.expeditionActive = false;
         D.expeditionCharm = false;
         D.expeditionLastSteps = -1;
@@ -143,6 +166,7 @@ public class ExpeditionManager : MonoBehaviour
         if (!Active || meters <= 0) return;
         int tierBefore = Tier;
         D.expeditionMeters += meters;
+        D.totalMeters += meters;
         CountDailyWalk(meters);
 
         while (D.expeditionMeters >= D.expeditionNextFind)
@@ -175,6 +199,7 @@ public class ExpeditionManager : MonoBehaviour
         D.expeditionFinds.Add(f.id);
         GameFeel.Play(Sfx.Seed, true);
         Farm.Message(L.F("You found {0} seeds! ({1})", L.Name(f), L.Rarity(f.rarity)));
+        if (f.rarity == FlowerRarity.BardzoRzadki) OnRareFind?.Invoke(f);
     }
 
     // Szanse na rzadkość zależą od poziomu (tier): pospolity / rzadki / bardzo rzadki.
@@ -368,6 +393,8 @@ public class ExpeditionManager : MonoBehaviour
         if (Screen.sleepTimeout != sleep) Screen.sleepTimeout = sleep;
 
         if (!Active) return;
+        // Wyprawa z wczoraj (gra była otwarta przez północ) - kończymy ją.
+        if (D.expeditionStartDay != GameClock.Today && !ending) { ending = true; StartCoroutine(EndToday()); return; }
         if (UsingSteps) { ReadSteps(); return; }
         if (Gps != GpsState.Running) return;
 
@@ -389,6 +416,14 @@ public class ExpeditionManager : MonoBehaviour
         float speed = seconds > 0 ? (float)(meters / seconds) : 999f;
         if (speed <= maxWalkSpeed) AddDistance(meters);
         Remember(p);
+    }
+
+    bool ending;
+
+    IEnumerator EndToday()
+    {
+        yield return StartCoroutine(EndStaleExpedition());
+        ending = false;
     }
 
     void Remember(LocationInfo p)

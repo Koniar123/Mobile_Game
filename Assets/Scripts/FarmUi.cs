@@ -41,6 +41,8 @@ public class FarmUI : MonoBehaviour
     RectTransform buyPlotRect;
     Vector2 buyAnchorMax, buyOffsetMax;
     Coroutine toastAnim;
+    GameObject menuBadge;     // czerwona kropka: w dzienniku czeka nagroda
+    int lastJournalReady = -1;
 
     void Start()
     {
@@ -52,6 +54,7 @@ public class FarmUI : MonoBehaviour
         farm.OnStreakLost += OnStreakLost;
         farm.OnStreakMilestone += OnStreakMilestone;
         L.OnChanged += OnLanguageChanged;
+        ExpeditionManager.OnRareFind += OnRareFind;
 
         buyPlotButton.onClick.AddListener(farm.BuyPlot);
         nextDayButton.onClick.AddListener(farm.DebugNextDay);
@@ -78,6 +81,7 @@ public class FarmUI : MonoBehaviour
     void OnDestroy()
     {
         L.OnChanged -= OnLanguageChanged;
+        ExpeditionManager.OnRareFind -= OnRareFind;
         if (farm == null) return;
         farm.OnChanged -= Refresh;
         farm.OnMessage -= ShowToast;
@@ -100,7 +104,7 @@ public class FarmUI : MonoBehaviour
     {
         var topBar = petalsText.transform.parent != null ? petalsText.transform.parent.parent : null;
         if (topBar == null) return;
-        var b = UiKit.Btn(topBar, "", Theme.CardDark, Settings.Open, 110, 40, "MenuButton");
+        var b = UiKit.Btn(topBar, "", Theme.CardDark, Settings.OpenMenu, 110, 40, "MenuButton");
         UiKit.Size(b, 110, 110, 0);
         var lines = UiKit.VStack(b.transform, 12, 0, "Icon");
         lines.childAlignment = TextAnchor.MiddleCenter;
@@ -113,6 +117,26 @@ public class FarmUI : MonoBehaviour
             UiKit.Size(bar, 9, 50);
             bar.raycastTarget = false;
         }
+
+        var badge = UiKit.Panel(b.transform, Theme.Red, "Badge", false);
+        badge.sprite = UiKit.Circle;
+        badge.raycastTarget = false;
+        var brt = badge.rectTransform;
+        brt.anchorMin = brt.anchorMax = new Vector2(1, 1);
+        brt.sizeDelta = new Vector2(34, 34);
+        brt.anchoredPosition = new Vector2(-10, -10);
+        menuBadge = badge.gameObject;
+        menuBadge.SetActive(false);
+    }
+
+    // Dziennik: kropka na menu i komunikat, gdy nowy cel jest do odebrania.
+    void UpdateJournalBadge()
+    {
+        int ready = Journal.ReadyCount;
+        if (menuBadge != null) menuBadge.SetActive(ready > 0);
+        if (lastJournalReady >= 0 && ready > lastJournalReady && !Tutorial.Active)
+            ShowToast(L.T("Journal goal complete! Claim your reward in the menu."));
+        lastJournalReady = ready;
     }
 
     // Dotknięcie licznika serii otwiera kalendarz serii.
@@ -233,7 +257,36 @@ public class FarmUI : MonoBehaviour
 
     void OnStreakMilestone(int streak)
     {
-        if (streak >= 7) StartCoroutine(Delayed(2.5f, () => { if (Dialog.OpenCount == 0) Settings.MaybeAskForRating(); }));
+        // 7 dni: prośba o ocenę (gracz jest zadowolony). Dalsze kamienie milowe: pochwal się znajomym.
+        if (streak == 7) StartCoroutine(Delayed(2.5f, () => { if (Dialog.OpenCount == 0) Settings.MaybeAskForRating(); }));
+        else if (streak >= 14) StartCoroutine(Delayed(2.5f, () =>
+        {
+            if (Dialog.OpenCount > 0) return;
+            Dialog.Show(L.F("{0} streak!", L.Days(streak)),
+                L.T("That's real dedication. Show your friends what you're growing!"),
+                Dialog.Btn(L.T("Share"), Theme.Purple, () => Share.Text(
+                    L.F("My Flower Farm streak: {0}! Can you beat it?", L.Days(streak)) + "\n" + Share.StoreLink)),
+                Dialog.Btn(L.T("Not now")));
+        }));
+    }
+
+    // Bardzo rzadkie nasiono z wyprawy - duża chwila, warto ją świętować (i się nią pochwalić).
+    void OnRareFind(FlowerData f)
+    {
+        StartCoroutine(Delayed(0.6f, () =>
+        {
+            var d = Dialog.Show(L.T("Very rare find!"), L.F("You found {0} seeds. Only a few gardeners ever see one!", L.Name(f)),
+                Dialog.Btn(L.T("Share"), Theme.Purple, () => Share.RareFind(f)),
+                Dialog.Btn(L.T("Great!"), Theme.Green));
+            if (d != null && f.icon != null)
+            {
+                var img = UiKit.Panel(d.Content, Color.white, "Icon", false);
+                img.sprite = f.icon;
+                img.preserveAspect = true;
+                UiKit.Size(img, 220);
+            }
+            GameFeel.Play(Sfx.LevelUp, true);
+        }));
     }
 
     static IEnumerator Delayed(float seconds, System.Action action)
@@ -297,6 +350,7 @@ public class FarmUI : MonoBehaviour
 
         int thirsty = d.plots.FindAll(p => farm.IsThirsty(p)).Count;
         LayoutBottomButtons(thirsty);
+        UpdateJournalBadge();
     }
 
     void AnimatePetals()

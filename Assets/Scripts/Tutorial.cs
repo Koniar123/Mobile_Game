@@ -53,6 +53,7 @@ public class Tutorial : MonoBehaviour
     void SetStep(int step)
     {
         D.tutorialStep = step;
+        Analytics.Tutorial(step);
         FarmManager.Instance.Save();
     }
 
