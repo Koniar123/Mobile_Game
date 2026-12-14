@@ -123,6 +123,7 @@ public static class PageDecor
             trt.offsetMin = new Vector2(left, 0);
             trt.offsetMax = new Vector2(-24, -10);
             titleText.color = Color.white;
+            UiKit.Outline(titleText);
             titleText.alignment = TextAlignmentOptions.BottomLeft;
             titleText.enableAutoSizing = true;
             titleText.fontSizeMax = Mathf.Max(48, titleText.fontSize);

@@ -120,7 +120,13 @@ public class TabBar : MonoBehaviour
             Color bg = active ? activeColor : idleColor;
             if (tab.button.targetGraphic != null) tab.button.targetGraphic.color = bg;
             if (i < labels.Count && labels[i] != null)
-                labels[i].color = Theme.IsDark(bg) ? Color.white : Theme.Text;   // zawsze czytelny napis
+            {
+                bool light = Theme.IsDark(bg);
+                labels[i].color = light ? Color.white : Theme.Text;   // zawsze czytelny napis
+                if (light) UiKit.Outline(labels[i]);
+                else labels[i].fontSharedMaterial = labels[i].font == UiKit.HeadFont && UiKit.CleanHeadMaterial != null
+                    ? UiKit.CleanHeadMaterial : labels[i].font.material;
+            }
 
             var rt = (RectTransform)tab.button.transform;
             rt.sizeDelta = new Vector2(rt.sizeDelta.x, active ? activeHeight : idleHeight);
