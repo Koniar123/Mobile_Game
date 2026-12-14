@@ -88,12 +88,11 @@ public static class Rivals
 
     static float nextPush, nextPull;
     static readonly HashSet<string> followSynced = new HashSet<string>();
-    static bool started;
 
     public static void Start()
     {
-        if (started || Farm == null) return;
-        started = true;
+        if (Farm == null || Farm.Data == null) return;
+        if (UnityEngine.Object.FindAnyObjectByType<RivalsClock>() != null) return;   // zegar już chodzi
         var go = new GameObject("RivalsClock");
         UnityEngine.Object.DontDestroyOnLoad(go);
         go.AddComponent<RivalsClock>();

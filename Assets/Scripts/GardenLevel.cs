@@ -69,13 +69,13 @@ public static class GardenLevel
 
     // ---------------- PUNKTY ----------------
 
-    static bool hooked;
+    static FarmManager hooked;   // farma, pod którą już się podpięliśmy (działa też bez przeładowania domeny)
 
     // Podpinamy się pod zdarzenia farmy - wtedy punkty liczą się same.
     public static void Init()
     {
-        if (hooked || Farm == null) return;
-        hooked = true;
+        if (Farm == null || Farm.Data == null || hooked == Farm) return;
+        hooked = Farm;
         Farm.OnPlanted += _ => Add(XpPlant);
         Farm.OnWatered += (_, quality) => Add(XpWater + (quality >= 2 ? XpPerfect : 0));
         Farm.OnHarvested += (_, f, count) => Add(XpHarvest + (f != null ? 3 * (int)f.rarity : 0));
