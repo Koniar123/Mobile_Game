@@ -133,11 +133,16 @@ Do nagrywania: telefon w trybie dewelopera bez paska powiadomień, a w edytorze 
 
 | ID | Typ | Co daje | Sugerowana cena |
 |---|---|---|---|
-| petals_small / petals_medium / petals_large | zużywalny | płatki | jak dotąd |
-| starter_pack | zużywalny | pakiet startowy | jak dotąd |
-| season_pass | zużywalny (kupowany co miesiąc) | Złota ścieżka przepustki w tym miesiącu | ok. 14,99 zł |
-| skin_sakura (Jesienny klon), skin_night, skin_winter, skin_ocean | niezużywalny | wygląd ogrodu | ok. 7,99 zł |
-| skins_all | niezużywalny | wszystkie płatne wyglądy | ok. 19,99 zł |
+| petals_small | zużywalny | 300 płatków | **9,99 zł** |
+| petals_medium | zużywalny | 900 płatków („Popularne”, +20%) | **24,99 zł** |
+| petals_large | zużywalny | 2200 płatków („Najlepsza oferta”, +47%) | **49,99 zł** |
+| starter_pack | zużywalny (raz) | 800 płatków, 3 rzadkie nasiona, 2 skrzynki, 3 zamrożenia serii, amulet | **19,99 zł** |
+| season_pass | zużywalny (kupowany co miesiąc) | Złota ścieżka przepustki w tym miesiącu | **19,99 zł** |
+| skin_sakura (Jesienny klon), skin_night, skin_winter, skin_ocean | niezużywalny | wygląd ogrodu | **9,99 zł** |
+| skins_all | niezużywalny | wszystkie płatne wyglądy | **29,99 zł** |
+
+Najtańszy zakup w grze kosztuje ok. 10 zł. Ceny ustawia się w Google Play Console (Monetyzacja → Produkty → Produkty w aplikacji);
+w grze wyświetla się cena ze sklepu, a te w kodzie (`IapManager.FallbackPrices`) są tylko zapasowe.
 
 Zasady uczciwości (ważne dla oceny w sklepie i dla rodziców): wyglądy nic nie dają w grze,
 przepustkę da się skończyć bez płacenia, szanse w skrzynkach są pokazane w grze.

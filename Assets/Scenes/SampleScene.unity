@@ -19813,11 +19813,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IapManager
   packs:
   - productId: petals_small
-    petals: 100
+    petals: 300
   - productId: petals_medium
-    petals: 600
+    petals: 900
   - productId: petals_large
-    petals: 1300
+    petals: 2200
   fakeStoreInDevelopmentBuilds: 1
 --- !u!114 &6524130640678338561
 MonoBehaviour:

@@ -24,9 +24,9 @@ public class IapManager : MonoBehaviour
 
     [SerializeField] List<PetalPack> packs = new List<PetalPack>
     {
-        new PetalPack { productId = "petals_small", petals = 100 },
-        new PetalPack { productId = "petals_medium", petals = 600 },
-        new PetalPack { productId = "petals_large", petals = 1300 },
+        new PetalPack { productId = "petals_small", petals = 300 },     // 9,99 zł
+        new PetalPack { productId = "petals_medium", petals = 900 },    // 24,99 zł (+20%)
+        new PetalPack { productId = "petals_large", petals = 2200 },    // 49,99 zł (+47%)
     };
     [SerializeField] bool fakeStoreInDevelopmentBuilds = true;
 
@@ -37,6 +37,52 @@ public class IapManager : MonoBehaviour
 
     public bool IsReady => ready && store != null;
 
+    // Ceny zapasowe (zanim sklep poda prawdziwe). Prawdziwe ceny ustawia się w Google Play Console.
+    static readonly Dictionary<string, string> FallbackPrices = new Dictionary<string, string>
+    {
+        { "petals_small", "9,99 zł" }, { "petals_medium", "24,99 zł" }, { "petals_large", "49,99 zł" },
+        { "starter_pack", "19,99 zł" },
+    };
+
+    // Napisy na kafelkach paczek: liczba płatków, cena i znaczek "Popularne" / "Najlepsza oferta".
+    public void UpdatePackLabels()
+    {
+        var row = GameObject.Find("Canvas/SafeArea/Pages");
+        var packRow = row != null ? row.transform.Find("Page_Sklep/Card/PackRow") : null;
+        if (packRow == null) return;
+        foreach (var pack in packs)
+        {
+            var b = packRow.Find("Pack_" + pack.productId);
+            var text = b != null ? b.GetComponentInChildren<TMPro.TMP_Text>(true) : null;
+            if (text == null) continue;
+            string price = PriceOf(pack.productId);
+            if (string.IsNullOrEmpty(price)) FallbackPrices.TryGetValue(pack.productId, out price);
+            text.text = L.Petals(pack.petals) + "\n" + price;
+            string tag = pack.productId == "petals_large" ? L.T("Best value") : pack.productId == "petals_medium" ? L.T("Popular") : null;
+            if (tag != null && b.Find("Tag") == null)
+            {
+                var badge = UiKit.Panel(b, pack.productId == "petals_large" ? Theme.Red : Theme.Accent, "Tag");
+                badge.raycastTarget = false;
+                var brt = badge.rectTransform;
+                brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 1f);
+                brt.sizeDelta = new Vector2(200, 44);
+                brt.anchoredPosition = new Vector2(0, -4);
+                var lbl = UiKit.Label(badge.transform, tag, 24, Color.white, true);
+                lbl.name = "TagText";
+                UiKit.Stretch(lbl.rectTransform, 4);
+                lbl.enableAutoSizing = true;
+                lbl.fontSizeMin = 14;
+                lbl.fontSizeMax = 24;
+            }
+            var tagText = b.Find("Tag/TagText");
+            if (tag != null && tagText != null) tagText.GetComponent<TMPro.TMP_Text>().text = tag;
+        }
+    }
+
+    void OnDestroy() => L.OnChanged -= UpdatePackLabels;
+
+    public static string Fallback(string productId) => FallbackPrices.TryGetValue(productId, out var p) ? p : null;
+
     // Cena w walucie gracza (np. "4,99 zł"), gdy sklep już ją podał.
     public string PriceOf(string productId) =>
         products.TryGetValue(productId, out var p) && p != null && p.metadata != null ? p.metadata.localizedPriceString : null;
@@ -44,6 +90,8 @@ public class IapManager : MonoBehaviour
     async void Start()
     {
         shop = GetComponent<ShopManager>();
+        UpdatePackLabels();
+        L.OnChanged += UpdatePackLabels;
         try
         {
             if (fakeStoreInDevelopmentBuilds && Debug.isDebugBuild && !Application.isEditor)
@@ -60,6 +108,7 @@ public class IapManager : MonoBehaviour
             {
                 foreach (var p in fetched) if (p != null && p.definition != null) products[p.definition.id] = p;
                 ready = true;
+                UpdatePackLabels();
                 store.FetchPurchases();
             };
             store.OnProductsFetchFailed += f => Debug.LogWarning("Products fetch failed: " + f.FailureReason);

@@ -90,6 +90,7 @@ public class FarmUI : MonoBehaviour
         Safe(CreateLivingGarden, "LivingGarden");
         Safe(StylePills, "Pills");
         Safe(PageDecor.Apply, "PageDecor");
+        Safe(() => { var sm = FindAnyObjectByType<ShopManager>(); if (sm != null) sm.BuildStarterButton(); }, "StarterButton");
         Safe(Skins.Apply, "Skins");
         GardenLevel.OnLevelUp += OnGardenLevelUp;
         Rivals.OnUpdated += UpdateRaceButton;
