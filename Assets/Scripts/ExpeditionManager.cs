@@ -61,7 +61,7 @@ public class ExpeditionManager : MonoBehaviour
 
     void Start()
     {
-        if (!Active) return;
+        if (!Active) { if (D.walkTracking) StartCoroutine(StartPassive(false)); return; }
         if (D.expeditionStartDay != GameClock.Today) StartCoroutine(EndStaleExpedition());
         else StartCoroutine(StartTracking());
     }
@@ -86,6 +86,7 @@ public class ExpeditionManager : MonoBehaviour
     public void StartExpedition()
     {
         if (Active) return;
+        ReadPassiveSteps(true);   // kroki zrobione przed startem wyprawy też się liczą
 
         D.expeditionActive = true;
         D.expeditionMeters = 0;
@@ -115,7 +116,7 @@ public class ExpeditionManager : MonoBehaviour
         D.expeditionCharm = false;
         D.expeditionLastSteps = -1;
         StopGps();
-        StopSteps();
+        if (!D.walkTracking) StopSteps();   // przy liczeniu w tle krokomierz zostaje włączony
         Farm.Changed();
         Farm.Save();
     }
@@ -137,6 +138,8 @@ public class ExpeditionManager : MonoBehaviour
     public float WalkedToday => D.walkDay == GameClock.Today ? D.walkMetersToday : 0f;
     public bool GoalClaimedToday => D.walkDay == GameClock.Today && D.walkGoalClaimed;
 
+    static readonly int[] ChestKm = { 1, 3, 5 };
+
     void CountDailyWalk(float meters)
     {
         if (D.walkDay != GameClock.Today)
@@ -144,8 +147,18 @@ public class ExpeditionManager : MonoBehaviour
             D.walkDay = GameClock.Today;
             D.walkMetersToday = 0;
             D.walkGoalClaimed = false;
+            D.walkChestKm = 0;
         }
         D.walkMetersToday += meters;
+
+        // Skrzynki za 1, 3 i 5 km dziennego spaceru (z wyprawą czy bez).
+        foreach (int km in ChestKm)
+        {
+            if (D.walkChestKm >= km || D.walkMetersToday < km * 1000f) continue;
+            D.walkChestKm = km;
+            Chests.Give(1, L.F("{0} km today! Walking reward: +1 garden chest!", km));
+        }
+
         if (D.walkGoalClaimed || D.walkMetersToday < DailyGoalMeters) return;
 
         // Cel osiągnięty: 2 nasiona, w tym jedno z wyższej półki.
@@ -170,15 +183,7 @@ public class ExpeditionManager : MonoBehaviour
     {
         if (!Active || meters <= 0) return;
         float room = DailyCapMeters - WalkedToday;
-        if (room <= 0)
-        {
-            if (D.stepCapDay != GameClock.Today)
-            {
-                D.stepCapDay = GameClock.Today;
-                Farm.Message(L.T("Wow, you walked 15 km today! Rewards are back tomorrow - rest is good for you too."));
-            }
-            return;
-        }
+        if (room <= 0) { CapMessage(); return; }
         meters = Mathf.Min(meters, room);
         int tierBefore = Tier;
         D.expeditionMeters += meters;
@@ -195,7 +200,6 @@ public class ExpeditionManager : MonoBehaviour
         {
             D.expeditionKm++;
             Farm.Message(L.F("{0} km walked! Keep going for rarer flowers.", D.expeditionKm));
-            Chests.Give(1, L.T("+1 garden chest for every kilometre!"));
         }
 
         if (Tier > tierBefore)
@@ -262,13 +266,14 @@ public class ExpeditionManager : MonoBehaviour
 
     // ---------------- KROKOMIERZ ----------------
 
-    IEnumerator StartSteps()
+    IEnumerator StartSteps(bool ask = true)
     {
         if (UsingSteps) yield break;
 
 #if UNITY_ANDROID && !UNITY_EDITOR
         if (!Permission.HasUserAuthorizedPermission(ActivityPermission))
         {
+            if (!ask) yield break;
             bool answered = false;
             var callbacks = new PermissionCallbacks();
             callbacks.PermissionGranted += _ => answered = true;
@@ -319,6 +324,8 @@ public class ExpeditionManager : MonoBehaviour
         if (steps <= 0) return;                          // czujnik jeszcze nic nie podał
 
         long now = System.DateTime.UtcNow.Ticks;
+        D.passiveSteps = steps;                          // liczenie w tle zacznie od tego miejsca
+        D.passiveTicks = now;
         if (D.expeditionLastSteps < 0 || steps < D.expeditionLastSteps)
         {
             // Początek wyprawy albo telefon był zrestartowany - zaczynamy liczyć od teraz.
@@ -336,6 +343,101 @@ public class ExpeditionManager : MonoBehaviour
         D.expeditionLastSteps = steps;
         D.expeditionLastStepsTicks = now;
         AddDistance(Mathf.Min(delta, allowed) * stepLength);
+    }
+
+    // ---------------- KROKI W TLE (bez wyprawy) ----------------
+    // Najczęstszy powód porzucenia gry: "chodziłem cały dzień, ale zapomniałem włączyć wyprawę".
+    // Dlatego krokomierz liczy też bez wyprawy: po otwarciu gry doliczamy kroki zrobione od ostatniego razu
+    // (cel dzienny, skrzynki za km, szukanie nasion). Wyprawa daje do tego Lucky Charm i GPS.
+
+    public bool WalkTracking => D.walkTracking && UsingSteps;
+
+    public void EnableWalkTracking()
+    {
+        D.walkTracking = true;
+        Farm.Save();
+        StartCoroutine(StartPassive(true));
+    }
+
+    IEnumerator StartPassive(bool ask)
+    {
+        yield return StartCoroutine(StartSteps(ask));
+        if (ask)
+            Farm.Message(UsingSteps
+                ? L.T("Step counting is on! Just walk - your steps count even without an expedition.")
+                : L.T("No step counter on this phone - use an expedition with GPS to count your walk."));
+        nextPassiveRead = 0;
+        Farm.Changed();
+    }
+
+    float nextPassiveRead;
+
+    void ReadPassiveSteps(bool force)
+    {
+        if (Active || !D.walkTracking || !UsingSteps) return;
+        if (!force && Time.unscaledTime < nextPassiveRead) return;
+        nextPassiveRead = Time.unscaledTime + 30f;
+
+        var counter = StepCounter.current;
+        if (counter == null) return;
+        int steps = counter.stepCounter.ReadValue();
+        if (steps <= 0) { nextPassiveRead = Time.unscaledTime + 1f; return; }   // czujnik jeszcze nic nie podał
+
+        long now = System.DateTime.UtcNow.Ticks;
+        long since = now - D.passiveTicks;
+        // Pierwszy odczyt, restart telefonu albo przerwa dłuższa niż doba - zaczynamy liczyć od teraz.
+        bool fresh = D.passiveSteps < 0 || steps < D.passiveSteps || since > System.TimeSpan.TicksPerDay || since < 0;
+        int delta = steps - D.passiveSteps;
+        D.passiveSteps = steps;
+        D.passiveTicks = now;
+        if (fresh || delta <= 0) { Farm.Save(); return; }
+
+        int allowed = (int)(since / (double)System.TimeSpan.TicksPerSecond * maxStepsPerSecond) + 10;
+        AddPassive(Mathf.Min(delta, allowed) * stepLength);
+    }
+
+    void AddPassive(float meters)
+    {
+        float room = DailyCapMeters - WalkedToday;
+        if (room <= 0) { CapMessage(); Farm.Save(); return; }
+        meters = Mathf.Min(meters, room);
+
+        float before = WalkedToday;
+        D.totalMeters += meters;
+        CountDailyWalk(meters);
+        float after = WalkedToday;
+
+        // Szukanie nasion co kawałek dziennej drogi; im dalej dziś, tym rzadsze kwiaty (jak na wyprawie).
+        float every = SearchEveryMeters;
+        var found = new List<string>();
+        for (float m = (Mathf.Floor(before / every) + 1) * every; m <= after; m += every)
+        {
+            if (Random.value > findChance) continue;
+            var f = PickFlower(m < 1000 ? 0 : m < 3000 ? 1 : 2);
+            if (f == null) continue;
+            Farm.AddItem(f.id, ItemType.Nasiono, 1);
+            found.Add(L.Name(f));
+            if (f.rarity == FlowerRarity.BardzoRzadki) OnRareFind?.Invoke(f);
+        }
+
+        // Jeden zbiorczy komunikat zamiast kilkunastu.
+        if (found.Count > 0)
+        {
+            GameFeel.Play(Sfx.Seed, true);
+            Farm.Message(L.F("Your steps counted: +{0} m! Seeds found: {1}", Mathf.RoundToInt(meters), string.Join(", ", found)));
+        }
+        else if (meters >= 100)
+            Farm.Message(L.F("Your steps counted: +{0} m!", Mathf.RoundToInt(meters)));
+        Analytics.Event("walk_passive", "meters", Mathf.RoundToInt(meters), "finds", found.Count);
+        Farm.Changed();
+        Farm.Save();
+    }
+
+    void CapMessage()
+    {
+        if (D.stepCapDay == GameClock.Today) return;
+        D.stepCapDay = GameClock.Today;
+        Farm.Message(L.T("Wow, you walked 15 km today! Rewards are back tomorrow - rest is good for you too."));
     }
 
     // ---------------- GPS ----------------
@@ -409,7 +511,7 @@ public class ExpeditionManager : MonoBehaviour
         int sleep = Active && !UsingSteps ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting;
         if (Screen.sleepTimeout != sleep) Screen.sleepTimeout = sleep;
 
-        if (!Active) return;
+        if (!Active) { ReadPassiveSteps(false); return; }
         // Wyprawa z wczoraj (gra była otwarta przez północ) - kończymy ją.
         if (D.expeditionStartDay != GameClock.Today && !ending) { ending = true; StartCoroutine(EndToday()); return; }
         if (UsingSteps) { ReadSteps(); return; }
@@ -465,7 +567,7 @@ public class ExpeditionManager : MonoBehaviour
     void OnApplicationPause(bool paused)
     {
         // Po powrocie do gry wznawiamy GPS (system mógł go wyłączyć).
-        if (!paused) nextStepRead = 0;   // po powrocie od razu doliczamy kroki zrobione w kieszeni
+        if (!paused) { nextStepRead = 0; nextPassiveRead = 0; }   // po powrocie od razu doliczamy kroki zrobione w kieszeni
         if (!paused && Active && !UsingSteps && Gps != GpsState.Running) StartCoroutine(StartTracking());
     }
 }

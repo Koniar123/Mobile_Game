@@ -8856,8 +8856,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FarmManager
   database: {fileID: 11400000, guid: d19cea4b695cd0949865a8a957f5920e, type: 2}
   startPlots: 4
-  maxPlots: 12
-  seedReturnChance: 0.5
+  maxPlots: 20
+  seedReturnChance: 0.35
 --- !u!4 &1206121412
 Transform:
   m_ObjectHideFlags: 0

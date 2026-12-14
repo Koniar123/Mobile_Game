@@ -28,6 +28,15 @@ public class ExplorePage : MonoBehaviour
         testWalkButton.onClick.AddListener(() => ExpeditionManager.Instance.DebugWalk(250f));
         testWalkButton.gameObject.SetActive(Application.isEditor || Debug.isDebugBuild);
         if (miniGameButton != null) miniGameButton.onClick.AddListener(() => miniGame.Open());
+        // Napis o krokomierzu jest też przyciskiem "włącz liczenie kroków w tle".
+        gpsText.raycastTarget = true;
+        var trackButton = gpsText.gameObject.AddComponent<Button>();
+        trackButton.transition = Selectable.Transition.None;
+        trackButton.onClick.AddListener(() =>
+        {
+            var e = ExpeditionManager.Instance;
+            if (e != null && !e.Active && !e.WalkTracking) e.EnableWalkTracking();
+        });
         // Opis wyprawy bywa długi (cel dzienny, kwiaty sezonowe) - zmniejsza się, zamiast wychodzić poza kartę.
         foreach (var t in new[] { statusText, findsText })
         {
@@ -67,10 +76,12 @@ public class ExplorePage : MonoBehaviour
         bool active = exp.Active;
         float kmStart = exp.NextKmMeters - 1000f;
         float progress = Mathf.Clamp01((exp.Meters - kmStart) / 1000f);
-        progressFill.anchorMax = new Vector2(active ? progress : 0f, 1f);
+        // Bez wyprawy pasek pokazuje dzisiejszy spacer względem celu dziennego.
+        if (!active) progress = Mathf.Clamp01(exp.WalkedToday / ExpeditionManager.DailyGoalMeters);
+        progressFill.anchorMax = new Vector2(progress, 1f);
         distanceText.text = active
             ? L.F("{0} m walked", Mathf.RoundToInt(exp.Meters))
-            : "0 m";
+            : L.F("{0} m today", Mathf.RoundToInt(exp.WalkedToday));
 
         string[] zones =
         {
@@ -84,7 +95,8 @@ public class ExplorePage : MonoBehaviour
             statusText.text = $"{zones[exp.Tier]}{charm}\n<color={Theme.AccentHex}>" +
                 (exp.UsingSteps ? L.T("You can lock your phone - your steps still count.") : L.T("Keep the app open while you walk.")) + "</color>";
         else
-            statusText.text = L.T("Walk to find seeds. The longer you walk, the rarer the flowers (1 km, 3 km).") + charm;
+            statusText.text = L.T("Walk to find seeds. The longer you walk, the rarer the flowers (1 km, 3 km).") + "\n" +
+                L.T("Chests for 1, 3 and 5 km every day!") + charm;
 
         // Dzienny cel spaceru.
         string goal = exp.GoalClaimedToday
@@ -124,7 +136,10 @@ public class ExplorePage : MonoBehaviour
 
     string GpsLabel()
     {
-        if (!exp.Active) return L.T("Your steps are counted only during an expedition.");
+        if (!exp.Active)
+            return exp.WalkTracking
+                ? L.T("Steps count all day. An expedition adds GPS and Lucky Charm.")
+                : $"<u>{L.T("Tap here to count your steps all day")}</u>";
         if (exp.UsingSteps) return L.T("Step counter: counting your steps");
         switch (exp.Gps)
         {

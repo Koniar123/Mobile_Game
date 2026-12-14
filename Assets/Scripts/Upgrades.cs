@@ -1,24 +1,20 @@
 using UnityEngine;
 
 // Stałe ulepszenia ogrodu kupowane za płatki - długoterminowy cel gracza.
-// Każde ma 3 poziomy, razem 15 poziomów. Im więcej poziomów, tym wyższy tytuł ogrodnika.
+// Każde ma 8 poziomów (koszt rośnie x1,9), razem 40. Pierwsze 3 poziomy dają najwięcej, dalsze - mniej,
+// ale nadal coś. Dzięki temu płatki mają sens przez miesiące, a nie 2 tygodnie.
 public static class Upgrades
 {
     public enum Id { RichSoil, GreenThumb, ExplorerBoots, MarketStall, WateringCan }
 
-    public const int MaxLevel = 3;
+    public const int MaxLevel = 8;
     public static readonly int Count = System.Enum.GetValues(typeof(Id)).Length;
 
     static readonly string[] Names = { "Rich Soil", "Green Thumb", "Explorer Boots", "Market Stall", "Golden Watering Can" };
     static readonly string[] Icons = { "EmptySoil", "Up_GreenThumb", "Up_Boots", "Up_Stall", "Up_Can" };
-    static readonly int[][] Costs =
-    {
-        new[] { 30, 100, 200 },   // Rich Soil
-        new[] { 20, 80, 160 },    // Green Thumb
-        new[] { 30, 120, 250 },   // Explorer Boots
-        new[] { 40, 150, 300 },   // Market Stall
-        new[] { 15, 60, 120 },    // Golden Watering Can
-    };
+    static readonly int[] BaseCost = { 30, 20, 30, 40, 15 };   // Rich Soil, Green Thumb, Boots, Stall, Can
+
+    static int CostAt(Id id, int level) => Mathf.RoundToInt(BaseCost[(int)id] * Mathf.Pow(1.9f, level));
 
     static SaveData D => FarmManager.Instance.Data;
 
@@ -34,19 +30,19 @@ public static class Upgrades
     }
 
     public static bool IsMax(Id id) => Level(id) >= MaxLevel;
-    public static int Cost(Id id) => IsMax(id) ? 0 : Costs[(int)id][Level(id)];
+    public static int Cost(Id id) => IsMax(id) ? 0 : CostAt(id, Level(id));
 
     // Co daje dany poziom (0 = brak ulepszenia).
     public static string Effect(Id id, int level)
     {
         switch (id)
         {
-            case Id.RichSoil: return L.F("+{0} from every harvest", L.Flowers(level));
-            case Id.GreenThumb: return L.F("+{0}% chance to get a seed back at harvest", level * 10);
+            case Id.RichSoil: return L.F("+{0} from every harvest", L.Flowers(FlowersAt(level)));
+            case Id.GreenThumb: return L.F("+{0}% chance to get a seed back at harvest", Mathf.RoundToInt(SeedChanceAt(level) * 100));
             case Id.ExplorerBoots: return L.F("Search for seeds every {0} m (instead of 200 m)", SearchMeters(200f, level).ToString("0"));
-            case Id.MarketStall: return L.F("+{0}% Market prices", level * 10);
+            case Id.MarketStall: return L.F("+{0}% Market prices", Mathf.RoundToInt((SellAt(level) - 1f) * 100));
             default:
-                string size = level == 0 ? "Normal" : level == 1 ? "Bigger" : level == 2 ? "Much bigger" : "Huge";
+                string size = level == 0 ? "Normal" : level <= 2 ? "Bigger" : level <= 5 ? "Much bigger" : "Huge";
                 return L.F("{0} perfect zone when watering", L.T(size));
         }
     }
@@ -87,18 +83,23 @@ public static class Upgrades
         {
             int t = TotalLevels;
             if (t >= Count * MaxLevel) return L.T("Master Gardener");
-            if (t >= 10) return L.T("Expert Gardener");
-            if (t >= 6) return L.T("Skilled Gardener");
-            if (t >= 3) return L.T("Gardener");
+            if (t >= 24) return L.T("Expert Gardener");
+            if (t >= 12) return L.T("Skilled Gardener");
+            if (t >= 4) return L.T("Gardener");
             return L.T("Beginner");
         }
     }
 
     // ---- Efekty używane w grze ----
-    public static int ExtraFlowers => Level(Id.RichSoil);
-    public static float SeedChanceBonus => Level(Id.GreenThumb) * 0.1f;
-    public static float SellMultiplier => 1f + Level(Id.MarketStall) * 0.1f;
+    // Pierwsze 3 poziomy - pełny efekt, dalsze - połowa (malejące korzyści).
+    static int FlowersAt(int l) => Mathf.Min(l, 3) + Mathf.Max(0, l - 3) / 2;
+    static float SeedChanceAt(int l) => 0.08f * Mathf.Min(l, 3) + 0.04f * Mathf.Max(0, l - 3);
+    static float SellAt(int l) => 1f + 0.1f * Mathf.Min(l, 3) + 0.05f * Mathf.Max(0, l - 3);
+
+    public static int ExtraFlowers => FlowersAt(Level(Id.RichSoil));
+    public static float SeedChanceBonus => SeedChanceAt(Level(Id.GreenThumb));
+    public static float SellMultiplier => SellAt(Level(Id.MarketStall));
     public static float SearchMeters(float baseMeters) => SearchMeters(baseMeters, Level(Id.ExplorerBoots));
-    static float SearchMeters(float baseMeters, int level) => Mathf.Max(80f, baseMeters - 30f * level);
-    public static float PerfectZoneBonus => Level(Id.WateringCan) * 0.06f;
+    static float SearchMeters(float baseMeters, int level) => Mathf.Max(80f, baseMeters - 20f * level);
+    public static float PerfectZoneBonus => Level(Id.WateringCan) * 0.03f;
 }

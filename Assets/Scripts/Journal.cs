@@ -30,7 +30,7 @@ public static class Journal
     {
         new Goal { text = "Harvest {0} flowers",          value = d => d.totalHarvested,             threshold = l => Grow(10, l) },
         new Goal { text = "Sell or deliver {0} flowers",  value = d => d.totalSold,                  threshold = l => Grow(20, l) },
-        new Goal { text = "Walk {0} km on expeditions",   value = d => (int)(d.totalMeters / 1000f), threshold = l => Grow(2, l) },
+        new Goal { text = "Walk {0} km",                  value = d => (int)(d.totalMeters / 1000f), threshold = l => Grow(2, l) },
         new Goal { text = "Water perfectly {0} times",    value = d => d.totalPerfect,               threshold = l => Grow(5, l) },
         new Goal { text = "Deliver {0} customer orders",  value = d => d.ordersCompleted,            threshold = l => Grow(3, l) },
         new Goal { text = "Reach a {0} streak",           value = d => d.bestStreak,
@@ -38,6 +38,7 @@ public static class Journal
                    format = n => L.Days(n) },
         new Goal { text = "Discover {0} species",         value = d => d.atlas.Count,
                    threshold = l => Mathf.Min(3 + 3 * l, int.MaxValue) },
+        new Goal { text = "Find {0} golden flowers",      value = d => d.goldenFound,                threshold = l => Grow(1, l) },
     };
 
     static FarmManager Farm => FarmManager.Instance;
